@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sadhana Inventory</title>
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Sadhana Inventory</h1>
+      <p class="lede">Every mixer, PA column, microphone, stand and cable on the register, with serial numbers, where each lives and what it does.</p>
+      <p class="who" id="who" hidden></p>
+    </div>
+    <div class="stats" id="stats" hidden>
+      <div><b id="sTotal">0</b><span>Items</span></div>
+      <div class="on"><b id="sOk">0</b><span>Operational</span></div>
+      <div class="warn"><b id="sBad">0</b><span>Need attention</span></div>
+      <div><b id="sCats">0</b><span>Categories</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="msg" role="status" hidden><div class="wrap"><span id="msgText"></span><button type="button" class="btn small" id="msgBtn" hidden></button></div></div>
+
+<section class="signin" id="signin">
+  <div class="panel">
+    <h2>Sign in to view the inventory</h2>
+    <p>This inventory lives in a private Google Sheet. Sign in with the Google account the sheet is shared with. People with edit access can change items here; everyone else sees it read-only.</p>
+    <button type="button" class="btn primary" id="signinBtn" disabled>Sign in with Google</button>
+    <p class="fine" id="signinNote">Loading Google sign-in…</p>
+    <button type="button" class="linkbtn" id="settingsBtn1">Settings</button>
+  </div>
+</section>
+
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search every column" aria-label="Search inventory">
+    <select id="st" aria-label="Filter by status" hidden><option value="">Any status</option></select>
+    <div class="seg" id="view" role="group" aria-label="Layout"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
+    <button type="button" class="btn primary" id="addBtn" hidden>Add item</button>
+    <div class="tools">
+      <button type="button" class="btn" id="reloadBtn" title="Reload from the sheet">Reload</button>
+      <button type="button" class="btn" id="settingsBtn2">Settings</button>
+      <button type="button" class="btn" id="signoutBtn">Sign out</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<main id="main" hidden>
+  <div class="wrap">
+    <div id="list"></div>
+    <p class="none" id="none" hidden>Nothing matches that search.</p>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <form method="dialog" class="dlg" id="dForm" novalidate>
+    <div class="dhead">
+      <div><div class="id" id="dId"></div><h2 id="dTitle"></h2></div>
+      <button type="button" class="x" id="dClose" aria-label="Close">×</button>
+    </div>
+    <div class="dbody" id="dBody"></div>
+    <p class="ferr" id="dErr" hidden></p>
+    <div class="dfoot" id="dFoot"></div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="sTitle">
+  <form method="dialog" class="dlg" id="sForm">
+    <div class="dhead"><h2 id="sTitle">Settings</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      <p class="fine">Saved in this browser only. Defaults come from <code>config.js</code>; URL parameters such as <code>?SPREADSHEET_ID=…</code> override both.</p>
+      <label class="fld"><span>Client ID</span><input name="CLIENT_ID" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span>Spreadsheet ID or link</span><input name="SPREADSHEET_ID" autocomplete="off" spellcheck="false" placeholder="Paste the sheet's URL or ID"></label>
+      <label class="fld"><span>Tab name (empty = first tab)</span><input name="SHEET_NAME" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="dfoot">
+      <button type="button" class="btn" id="sReset">Use defaults</button>
+      <button type="submit" class="btn primary" value="save">Save and reload</button>
+    </div>
+  </form>
+</dialog>
+
+<footer><div class="wrap">Data comes live from the Google Sheet. Who can view or edit is controlled by the sheet's Share settings in Google Drive.</div></footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="https://accounts.google.com/gsi/client" async onload="window.onGisLoad&&window.onGisLoad()"></script>
+</body>
+</html>
