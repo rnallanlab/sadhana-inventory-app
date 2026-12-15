@@ -29,9 +29,24 @@ A web page (GitHub Pages) that shows and edits an equipment inventory kept in a 
 No inventory data is stored in this repo.
 
 ```
-index.html  styles.css  app.js  config.js   ← the page (GitHub Pages)
+index.html  styles.css  config.js  js/   ← the page (GitHub Pages)
 apps-script/Code.gs  apps-script/appsscript.json   ← the backend (paste into the sheet's Apps Script)
+release.sh                                          ← bumps the ?v= number before a push
 ```
+
+The page's code is split into small ES modules in `js/`, with no build step:
+
+| File | What it holds |
+|---|---|
+| `main.js` | Starts the app and connects buttons to the code below |
+| `state.js` | Shared constants and one `state` object for everything that changes |
+| `util.js`, `msg.js` | DOM helpers, the banner |
+| `auth.js`, `api.js`, `load.js` | Google sign-in, calls to the Apps Script, loading the sheet |
+| `data.js`, `icons.js` | Reading columns and item fields, category icons |
+| `inventory.js` | Filters, Grid and List views, item cards |
+| `handover.js`, `summary.js` | Hand over, accept, holders; Summary and History pages |
+| `detail.js`, `photos.js`, `sets.js` | The item dialog, photos, items that belong together |
+| `wiring.js`, `menu.js`, `settings.js` | Diagrams, menu and search, the setup dialog |
 
 ## Configuration (`config.js`)
 
@@ -106,8 +121,14 @@ This needs the current `apps-script/Code.gs`: paste it into the script editor, t
 
 ## Releasing changes
 
-`index.html` loads `app.js`, `styles.css` and `config.js` with a `?v=` number. Bump that number
-in all three whenever you change any of them, so phones never mix a new page with an old script.
+Before every push that changes the page, run:
+
+```
+./release.sh
+```
+
+It gives `index.html` and every file in `js/` the same new `?v=` number, so a phone with an old
+cached file never mixes it with a new page. Changing `styles.css` or `config.js` needs it too.
 
 ## Handover emails
 
