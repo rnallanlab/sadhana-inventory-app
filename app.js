@@ -294,23 +294,41 @@ const ICON = {
   CBL: `<svg viewBox="0 0 64 64" ${P}><path d="M10 50c10 0 10-14 22-14s12-14 22-14"/><rect x="4" y="44" width="10" height="12" rx="2"/><rect x="50" y="16" width="10" height="12" rx="2"/></svg>`,
   MIC: `<svg viewBox="0 0 64 64" ${P}><circle cx="40" cy="20" r="11"/><path d="M32 28L12 52l4 4 24-20"/></svg>`,
   STN: `<svg viewBox="0 0 64 64" ${P}><path d="M32 8v42M18 58l14-8 14 8"/><circle cx="32" cy="10" r="4"/></svg>`,
+  POW: `<svg viewBox="0 0 64 64" ${P}><path d="M24 6v12M40 6v12"/><path d="M16 18h32v10a16 16 0 0 1-32 0z"/><path d="M32 44v14"/></svg>`,
+  PROT: `<svg viewBox="0 0 64 64" ${P}><path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z"/><path d="M22 32l7 7 13-14"/></svg>`,
+  BOX: `<svg viewBox="0 0 64 64" ${P}><path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/></svg>`,
+  ALL: `<svg viewBox="0 0 64 64" ${P}><rect x="8" y="8" width="20" height="20" rx="3"/><rect x="36" y="8" width="20" height="20" rx="3"/><rect x="8" y="36" width="20" height="20" rx="3"/><rect x="36" y="36" width="20" height="20" rx="3"/></svg>`,
 };
+// One icon per category, picked by keywords in its name (subcategory first, so
+// "Cabling & Hardware / Stands" gets the stand). Unknown categories get a box.
+const CAT_ICONS = [
+  [/mix|console|mixer/, "MIX"], [/micro|\bmics?\b/, "MIC"], [/\bpa\b|speaker|monitor|amplif/, "PA"],
+  [/stand|tripod|mount/, "STN"], [/power|plug|extension|battery|charger/, "POW"],
+  [/protect|case|cover|bag/, "PROT"], [/cabl|audio|xlr|wire|lead|snake/, "CBL"], [/accessor/, "ACC"],
+];
+function catIcon(c) {
+  for (const t of [short(c), c]) {
+    const l = String(t).toLowerCase();
+    for (const [re, k] of CAT_ICONS) if (re.test(l)) return ICON[k];
+  }
+  return ICON.BOX;
+}
 function iconFor(r) {
+  if (val(r, "cat")) return catIcon(val(r, "cat"));
   const p = val(r, "id").split("-")[0].toUpperCase();
-  if (ICON[p]) return ICON[p];
-  const c = (val(r, "cat") + " " + val(r, "name")).toLowerCase();
-  return /mix|console/.test(c) ? ICON.MIX : /microphone|\bmic\b/.test(c) && !/stand|cable/.test(c) ? ICON.MIC
-    : /stand/.test(c) ? ICON.STN : /cable|power/.test(c) ? ICON.CBL : /\bpa\b|speaker/.test(c) ? ICON.PA : ICON.ACC;
+  return ICON[p] || catIcon(val(r, "name"));
 }
 const catOf = r => val(r, "cat") || "Uncategorised";
 const short = c => c.split(" / ").pop();
-const parent = c => c.includes(" / ") ? c.split(" / ")[0] + " · " : "";
 
 function buildFilters() {
   const cats = [...new Set(rows.map(catOf))];
   if (cur !== "All" && !cats.includes(cur)) cur = "All";
   $("chips").replaceChildren(...(roles.cat == null ? [] : ["All", ...cats].map(c =>
-    el("button", { type: "button", "aria-pressed": String(c === cur), onclick: () => { cur = c; buildFilters(); render(); } }, c === "All" ? "All" : short(c)))));
+    el("button", { type: "button", "aria-pressed": String(c === cur), title: c === "All" ? "All categories" : c,
+      onclick: () => { cur = c; buildFilters(); render(); } },
+      svg(c === "All" ? ICON.ALL : catIcon(c)), c === "All" ? "All" : short(c),
+      el("small", {}, c === "All" ? rows.length : rows.filter(r => catOf(r) === c).length)))));
   const st = $("st"), keep = st.value;
   st.hidden = roles.status == null;
   const sts = [...new Set(rows.map(r => val(r, "status")).filter(Boolean))].sort();
@@ -345,14 +363,11 @@ function render() {
   if (view === "cards") loadThumbs();
 }
 
+// All items in one grid. Items of the same category stay next to each other;
+// the category buttons above do the filtering.
+const ordered = list => [...groups(list).values()].flat();
 function cards(list) {
-  const frag = document.createDocumentFragment();
-  for (const [c, g] of groups(list)) {
-    frag.append(el("section", { class: "grp" },
-      el("h2", {}, short(c), " ", el("small", {}, parent(c) + g.length)),
-      el("div", { class: "grid" }, g.map(card))));
-  }
-  return frag;
+  return el("div", { class: "grid" }, ordered(list).map(card));
 }
 function card(r) {
   const sc = statusClass(val(r, "status"));
@@ -369,7 +384,8 @@ function card(r) {
     onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
     cardPic(r),
     el("div", { class: "body" },
-      el("div", { class: "id" }, val(r, "id")),
+      el("div", { class: "top" }, el("span", { class: "id" }, val(r, "id")),
+        roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, svg(catIcon(val(r, "cat"))), short(val(r, "cat"))) : null),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
       meta.length ? el("dl", { class: "meta" }, meta) : null,
       val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
@@ -411,19 +427,15 @@ function quickAdd(r) {
 }
 
 function table(list) {
-  const cols = headers.map((h, i) => i).filter(i => i !== roles.cat);
-  const tbody = el("tbody");
-  for (const [c, g] of groups(list)) {
-    if (roles.cat != null) tbody.append(el("tr", { class: "grow" }, el("td", { colspan: cols.length }, short(c), el("small", {}, parent(c) + g.length))));
-    for (const r of g) {
-      tbody.append(el("tr", { tabindex: "0", onclick: () => openDetail(r), onkeydown: e => { if (e.key === "Enter") openDetail(r); } },
-        cols.map(i => {
-          if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
-          if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
-          return el("td", { class: i === roles.id ? "idc" : r.v[i].length > 60 ? "long" : null }, r.v[i]);
-        })));
-    }
-  }
+  const cols = headers.map((h, i) => i);
+  const tbody = el("tbody", {}, ordered(list).map(r =>
+    el("tr", { tabindex: "0", onclick: () => openDetail(r), onkeydown: e => { if (e.key === "Enter") openDetail(r); } },
+      cols.map(i => {
+        if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
+        if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
+        if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, svg(catIcon(r.v[i])), short(r.v[i])));
+        return el("td", { class: i === roles.id ? "idc" : r.v[i].length > 60 ? "long" : null }, r.v[i]);
+      }))));
   return el("div", { class: "tbl" }, el("table", {},
     el("thead", {}, el("tr", {}, cols.map(i => el("th", { scope: "col" }, label(headers[i], i))))), tbody));
 }
