@@ -753,6 +753,12 @@ function openSend() {
   paint();
 }
 
+// Small picture (or the category icon when there is no photo) so a receiver can tell items apart.
+function hthumb(r) {
+  const id = photoOf(r), u = id && thumbs.get(id);
+  return u ? el("span", { class: "hthumb" }, el("img", { src: u, alt: "" }))
+    : el("span", { class: "hthumb", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r)));
+}
 function openAccept(h) {
   const picks = [], list = waitingOf(h);
   const accept = el("button", { type: "button", class: "btn primary" });
@@ -770,7 +776,8 @@ function openAccept(h) {
     got.checked = true; got.addEventListener("change", paint);
     picks.push({ id, got, bad });
     return el("div", { class: "hrow" },
-      el("label", { class: "hitem" }, got, el("span", {}, r ? titleOf(r) : id, el("small", {}, id))),
+      el("label", { class: "hitem" }, got, r ? hthumb(r) : null,
+        el("span", {}, r ? titleOf(r) : id, el("small", {}, [id, r && roles.sn != null && val(r, "sn") ? "Serial " + val(r, "sn") : "", r && roles.loc != null ? val(r, "loc") : ""].filter(Boolean).join(" · ")))),
       el("label", { class: "hbad" }, bad, "Damaged"));
   });
   const note = el("input", { id: "hNote", maxlength: "500", placeholder: "Anything missing or damaged? (optional)" });
