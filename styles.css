@@ -180,7 +180,7 @@ figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
 .wiring details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:8px}
 .wiring summary{font:700 18px Archivo,Inter,sans-serif;cursor:pointer;min-height:48px;padding:12px 0}
 .wiring .dscroll{overflow-x:auto;border-radius:8px}
-.wiring img{display:block;width:100%;min-width:760px;max-width:1000px;height:auto;margin:0 auto}
+.wiring img{display:block;width:100%;min-width:1000px;max-width:1344px;height:auto;margin:0 auto}
 .wiring .fine{margin:8px 0 12px}
 .wiring a{color:var(--acc)}
 
