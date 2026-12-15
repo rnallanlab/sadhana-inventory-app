@@ -103,7 +103,7 @@ function signOut() {
   if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
   idToken = null; tokenExp = 0; started = false;
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
-  headers = []; rows = []; roles = {};
+  headers = []; rows = []; roles = {}; curSet = "";
   $("list").replaceChildren();
   for (const id of ["bar", "main", "stats", "who", "addBtn"]) $(id).hidden = true;
   $("signin").hidden = false;
@@ -148,6 +148,7 @@ const ROLE_NAMES = {
   loc: ["location", "where"], status: ["status", "condition"],
   notes: ["keyspecificationsnotes", "notes", "specs", "keyspecifications", "description"],
   photo: ["photos", "photo", "picture", "pictures", "image", "images"],
+  set: ["set", "setname", "kit", "bundle"],
 };
 function detectRoles(h) {
   const n = h.map(norm), r = {};
@@ -168,6 +169,56 @@ const photoIdOf = v => (String(v || "").match(/[-\w]{25,}/) || [""])[0];
 const photoOf = r => r && roles.photo != null ? photoIdOf(r.v[roles.photo]) : "";
 const thumbs = new Map(), fulls = new Map(); // drive id -> data: URL (null = couldn't load)
 let thumbBusy = false;
+
+// ---------- Sets ----------
+// Items with the same value in the "Set" column belong together (e.g. a PA and its cover).
+let curSet = "";
+const setOf = r => val(r, "set");
+const sameSet = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const members = name => rows.filter(r => setOf(r) && sameSet(setOf(r), name));
+const needsAttention = list => roles.status != null && list.some(r => val(r, "status") && statusClass(val(r, "status")) !== "ok");
+const LINK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></svg>`;
+function setTag(name) {
+  const bad = needsAttention(members(name));
+  return el("button", { type: "button", class: "settag" + (bad ? " bad" : ""),
+    title: bad ? `${name}: a part needs attention` : `Show everything in ${name}`,
+    onclick: e => { e.stopPropagation(); showSet(name); }, onkeydown: e => e.stopPropagation() },
+    svg(LINK), name, bad ? " \u00b7 Needs attention" : "");
+}
+function showSet(name) {
+  curSet = name; cur = "All"; $("q").value = ""; $("st").value = "";
+  if ($("detail").open) $("detail").close();
+  buildFilters(); render();
+  window.scrollTo({ top: 0 });
+}
+function setBar() {
+  const list = members(curSet);
+  return el("div", { class: "setbar" },
+    el("span", {}, "Showing set ", el("b", {}, curSet), ` (${list.length})`, needsAttention(list) ? el("span", { class: "pill bad" }, "Needs attention") : null),
+    el("button", { type: "button", class: "btn small", onclick: () => { curSet = ""; render(); } }, "Show all items"));
+}
+// "In this set" list in the item details.
+function setList(r) {
+  const name = setOf(r);
+  if (!name) return "";
+  const all = members(name), others = all.filter(x => x !== r);
+  const ids = others.map(photoOf).filter(id => id && !thumbs.has(id)).slice(0, 24);
+  if (ids.length) api("photos", { ids, size: "thumb" })
+    .then(res => { ids.forEach(id => thumbs.set(id, res.images?.[id] || null)); paintThumbs(); })
+    .catch(() => { /* the category icon stays */ });
+  const item = x => {
+    const pid = photoOf(x), k = keyFor(x), pic = el("span", { class: "spic", style: tint(k) });
+    if (pid && thumbs.get(pid)) pic.append(el("img", { src: thumbs.get(pid), alt: "" }));
+    else { pic.append(ico(k)); if (pid && !thumbs.has(pid)) pic.dataset.ph = pid; }
+    const st = val(x, "status");
+    return el("li", {}, el("button", { type: "button", class: "sitem", onclick: () => { openDetail(x); $("dBody").scrollTop = 0; } },
+      pic, el("span", { class: "sname" }, titleOf(x), el("small", {}, val(x, "id"))),
+      st ? el("span", { class: "pill " + statusClass(st) }, st) : null));
+  };
+  return el("section", { class: "setsec" },
+    el("h3", {}, "In this set: " + name, needsAttention(all) ? el("span", { class: "pill bad" }, "Needs attention") : null),
+    others.length ? el("ul", {}, others.map(item)) : el("p", { class: "fine" }, "No other items have this set name yet."));
+}
 
 async function loadThumbs() {
   if (thumbBusy) return;
@@ -347,7 +398,7 @@ function buildFilters() {
 
 function filtered() {
   const q = $("q").value.trim().toLowerCase(), st = $("st").value;
-  return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st)
+  return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st) && (!curSet || sameSet(setOf(r), curSet))
     && (!q || r.v.join(" \u0001 ").toLowerCase().includes(q)));
 }
 function groups(list) {
@@ -361,9 +412,10 @@ function skeleton() {
 }
 
 function render() {
+  if (curSet && !members(curSet).length) curSet = "";
   const list = filtered();
   $("none").hidden = list.length > 0 || rows.length === 0;
-  $("list").replaceChildren(view === "table" ? table(list) : cards(list));
+  $("list").replaceChildren(curSet ? setBar() : "", view === "table" ? table(list) : cards(list));
   if (!rows.length) $("list").replaceChildren(el("p", { class: "none" }, canEdit ? "The sheet has no items yet. Use “Add item” to add the first one." : "The sheet has no items yet."));
   if (view === "cards") loadThumbs();
 }
@@ -393,6 +445,7 @@ function card(r) {
         roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, ico(catKey(val(r, "cat"))), short(val(r, "cat"))) : null),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
       meta.length ? el("dl", { class: "meta" }, meta) : null,
+      setOf(r) ? el("div", {}, setTag(setOf(r))) : null,
       val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
 }
 
@@ -438,6 +491,7 @@ function table(list) {
       cols.map(i => {
         if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
         if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
+        if (i === roles.set) return el("td", { class: "catc" }, setOf(r) ? setTag(setOf(r)) : "");
         if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, ico(catKey(r.v[i])), short(r.v[i])));
         return el("td", { class: i === roles.id ? "idc" : r.v[i].length > 60 ? "long" : null }, r.v[i]);
       }))));
@@ -467,10 +521,11 @@ function openDetail(r, mode = "view", keepPhoto = false) {
   if (mode === "view") {
     const pid = photoOf(r);
     body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => [el("dt", {}, label(h, i)),
-      el("dd", {}, i === roles.photo ? (pid ? photoLink(pid, titleOf(r)) : "—")
-        : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]) : (r.v[i] || "—"))])));
+      el("dd", {}, i === roles.set && setOf(r) ? setTag(setOf(r))
+        : i === roles.photo ? (pid ? photoLink(pid, titleOf(r)) : "—")
+        : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]) : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
-      canEdit ? el("button", { type: "button", class: "btn primary", onclick: () => openDetail(r, "edit") }, "Edit") : null,
+      canEdit ? el("button", { type: "button", class: "btn primary", onclick: () => openDetail(r, "edit") }, "Edit") : "",
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
     body.replaceChildren(photoField(r), ...headers.map((h, i) => {
@@ -483,7 +538,13 @@ function openDetail(r, mode = "view", keepPhoto = false) {
         if (isAdd) input.required = true;
         else { input.readOnly = true; input.title = "The Item ID identifies the row, so it can't be changed here. Change it in the sheet if needed."; }
       }
-      return el("label", { class: "fld" }, el("span", {}, label(h, i) + (i === roles.id ? (isAdd ? " (required, must be unique)" : " (fixed)") : "")), input);
+      let options = null;
+      if (i === roles.set) {
+        input.setAttribute("list", "setNames");
+        input.placeholder = "Items with the same set name belong together";
+        options = el("datalist", { id: "setNames" }, [...new Map(rows.map(setOf).filter(Boolean).reverse().map(n => [n.toLowerCase(), n])).values()].sort().map(n => el("option", { value: n })));
+      }
+      return el("label", { class: "fld" }, el("span", {}, label(h, i) + (i === roles.id ? (isAdd ? " (required, must be unique)" : " (fixed)") : "")), input, options);
     }));
     foot.replaceChildren(
       el("button", { type: "button", class: "btn", onclick: () => isAdd ? $("detail").close() : openDetail(r) }, "Cancel"),

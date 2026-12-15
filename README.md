@@ -68,6 +68,8 @@ Row 1 holds column names; each row below is one item. Columns are read dynamical
 
 `ItemID` (required, unique; identifies the row when saving) · `Category` (use `Group / Subgroup`) · `BrandModel` · `SerialNumber` · `Location` · `Status` (`Operational` = green; `Missing`, `Broken`, `Retired`, `Lost` = red; anything else = amber) · `KeySpecificationsNotes` · `Photos` (managed by the app: holds the photo's Drive link; edit photos from the app, not by typing in this column)
 
+**Sets:** add a column named `Set` to group items that work together (for example a PA stand, its extensions, cover and bag). Give them the same name. Cards then show a set tag (tap it to see only that set), item details list the other parts, and the set is marked **Needs attention** if any part's status isn't OK. A set doesn't add items or change counts.
+
 ## How saving works
 
 - **Edits:** the script finds the item's row by `ItemID` at save time, so sorting or inserting rows can't misdirect a save. Only changed cells are written. A field someone else changed since the page loaded is refused, and the user is asked to reload. The ID itself can't be changed from the app.
