@@ -373,6 +373,7 @@ async function loadValues() {
   const res = await api("load");
   canEdit = res.role === "editor";
   me = low(res.email);
+  $("profileLetter").textContent = (res.email || "?").trim().charAt(0).toUpperCase();
   // An older Apps Script sends no list of people: then there is nothing to hand over to.
   people = res.people || []; handovers = res.handovers || [];
   $("who").replaceChildren("Signed in as ", el("b", { text: res.email || "you" }),
@@ -466,11 +467,6 @@ function buildFilters() {
   }));
   $("filterBtn").hidden = roles.cat == null;
   sync();
-  $("stats").hidden = false;
-  $("sTotal").textContent = rows.length;
-  $("sOk").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) === "ok").length;
-  $("sBad").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) !== "ok").length;
-  $("sCats").textContent = roles.cat == null ? "–" : cats.length;
   const bad = roles.status == null ? 0 : rows.filter(needsWork).length;
   if (!bad) attnOnly = false;
   $("sBad").textContent = bad;
@@ -490,11 +486,10 @@ function showDiagram(name) {
 function showTab(name) {
   tab = name === "wiring" || name === "sum" || name === "history" ? name : "inv";
   try { localStorage.setItem("inv.tab", tab === "history" ? "inv" : tab); } catch { /* ignore */ }
-  // "sum" is a view of its own only on phones; wider screens show it above the items.
   document.body.dataset.tab = tab;
-  const panel = tab === "wiring" ? "wiring" : tab === "history" ? "historyPg" : "inv";
-  for (const id of ["inv", "wiring", "historyPg"]) $(id).hidden = id !== panel;
-  $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === panel)));
+  const panel = { wiring: "wiring", history: "historyPg", sum: "summaryPg" }[tab] || "inv";
+  for (const id of ["inv", "wiring", "historyPg", "summaryPg"]) $(id).hidden = id !== panel;
+  $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
 }
 
 function filtered() {
@@ -558,7 +553,8 @@ function card(r) {
       el("div", { class: "top" }, el("span", { class: "id" }, val(r, "id")),
         roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, ico(catKey(val(r, "cat"))), short(val(r, "cat"))) : null),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
-      meta.length ? el("dl", { class: "meta" }, meta) : null,
+      el("div", { class: "mrow" }, meta.length ? el("dl", { class: "meta" }, meta) : el("span"),
+        el("span", { class: "cicon", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r)))),
       setOf(r) ? el("div", {}, setTag(setOf(r))) : null,
       val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
 }
@@ -566,7 +562,7 @@ function card(r) {
 function cardPic(r) {
   const id = photoOf(r), u = id && thumbs.get(id);
   if (u) return el("div", { class: "ic pic" }, el("img", { src: u, alt: "" }));
-  const k = keyFor(r), n = el("div", { class: "ic", style: tint(k) }, ico(k));
+  const k = keyFor(r), n = el("div", { class: "ic", style: tint(k) }); // the icon itself sits beside the details, with or without a photo
   if (id && !thumbs.has(id)) n.dataset.ph = id;
   if (!id && canEdit) n.append(quickAdd(r));
   return n;
@@ -644,30 +640,29 @@ function whatsApp(to, n, note) {
 }
 
 // Pending handovers and who has what, above both panels.
+const waitingOf = h => h.waiting || h.items; // an older script sends no "waiting" list
 function handPanel() {
   const out = [];
   for (const h of handovers.filter(h => h.status === "pending")) {
     const mine = h.from === me, forMe = h.to === me;
-    const line = forMe ? `${Who(h.from)} is sending you ${itemCount(h.items.length)}.`
-      : mine ? `Waiting for ${who(h.to)} to accept ${itemCount(h.items.length)}.`
-      : `${Who(h.from)} → ${who(h.to)}: ${itemCount(h.items.length)} waiting to be accepted.`;
+    const n = itemCount(waitingOf(h).length), more = h.received?.length ? " more" : ""; // some may have been accepted already
+    const line = forMe ? `${Who(h.from)} is sending you ${n.replace(/^(\d+)/, "$1" + more)}.`
+      : mine ? `Waiting for ${who(h.to)} to accept ${n.replace(/^(\d+)/, "$1" + more)}.`
+      : `${Who(h.from)} → ${who(h.to)}: ${n}${more} waiting to be accepted.`;
     out.push(el("div", { class: "hcard" + (forMe ? " forme" : "") },
       el("div", {}, el("b", {}, line), h.note ? el("div", { class: "fine" }, h.note) : null),
       el("div", { class: "hbtns" },
         forMe ? el("button", { type: "button", class: "btn primary", onclick: () => openAccept(h) }, "Check and accept") : null,
-        mine ? whatsApp(h.to, h.items.length, h.note) : null,
+        mine ? whatsApp(h.to, waitingOf(h).length, h.note) : null,
         !forMe && (mine || canEdit) ? el("button", { type: "button", class: "btn", onclick: e => cancelHandover(h, e.target) }, "Cancel") : null)));
   }
-  const held = new Map();
-  for (const r of rows) { const e = holderOf(r); if (e) held.set(e, (held.get(e) || 0) + 1); }
-  if (held.size) out.push(el("p", { class: "holders" }, el("span", {}, "Who has it:"),
-    [...held].sort((a, b) => b[1] - a[1]).map(([e, n]) => el("span", { class: "holder" }, Who(e), el("b", {}, n)))));
   $("handWrap").replaceChildren(...out);
   $("hand").hidden = !out.length;
   $("handBtn").hidden = !sendable().length;
   $("histBtn").hidden = !handovers.length;
   $("userBtn").hidden = !canEdit || !people.length; // only editors; needs the newer script
   renderHistory();
+  renderSummary();
 }
 
 function handDialog(title, body, foot) {
@@ -746,14 +741,18 @@ function openSend() {
 }
 
 function openAccept(h) {
-  const picks = [];
+  const picks = [], list = waitingOf(h);
   const accept = el("button", { type: "button", class: "btn primary" });
+  const rest = el("button", { type: "button", class: "btn" });
   const paint = () => {
-    const n = picks.filter(p => p.got.checked).length;
-    accept.textContent = n ? "Accept " + itemCount(n) : "Nothing arrived: decline";
+    const n = picks.filter(p => p.got.checked).length, left = list.length - n;
+    accept.disabled = !n;
+    accept.textContent = !n ? "Tick what arrived" : left ? `Accept ${itemCount(n)} now` : `Accept all ${n}`;
+    rest.hidden = !left;
+    rest.textContent = n ? `Accept ${n}, the rest didn't arrive` : "Nothing arrived: close it";
     for (const p of picks) { p.bad.disabled = !p.got.checked; if (!p.got.checked) p.bad.checked = false; }
   };
-  const items = h.items.map(id => {
+  const items = list.map(id => {
     const r = itemById(id), got = el("input", { type: "checkbox" }), bad = el("input", { type: "checkbox" });
     got.checked = true; got.addEventListener("change", paint);
     picks.push({ id, got, bad });
@@ -762,19 +761,24 @@ function openAccept(h) {
       el("label", { class: "hbad" }, bad, "Damaged"));
   });
   const note = el("input", { id: "hNote", maxlength: "500", placeholder: "Anything missing or damaged? (optional)" });
-  accept.addEventListener("click", () => {
+  const go = (btn, finish) => {
     const received = picks.filter(p => p.got.checked).map(p => p.id), damaged = picks.filter(p => p.bad.checked).map(p => p.id);
-    handAction(accept, "accept", { id: h.id, received, damaged, note: note.value.trim() }, () => {
+    handAction(btn, "accept", { id: h.id, received, damaged, note: note.value.trim(), finish }, res => {
       $("handDlg").close();
-      const left = h.items.length - received.length;
-      showMsg(received.length ? `You now have ${itemCount(received.length)}.` + (left ? ` ${itemCount(left)} marked as not received.` : "")
-        : "Declined. The items stay with " + who(h.from) + ".", "ok");
+      const got = received.length ? `You now have ${itemCount(received.length)}.` : "";
+      showMsg(res.closed
+        ? (received.length ? got + (res.notReceived.length ? ` ${itemCount(res.notReceived.length)} marked as not received.` : "")
+          : "Closed. The items stay with " + who(h.from) + ".")
+        : `${got} ${itemCount(res.remaining)} still waiting for you to accept.`, "ok");
     });
-  });
+  };
+  accept.addEventListener("click", () => go(accept, false));
+  rest.addEventListener("click", () => go(rest, true));
   handDialog("From " + who(h.from), [
-    el("p", {}, "Untick anything that didn't arrive."), h.note ? el("p", { class: "fine" }, h.note) : null,
+    el("p", {}, "Tick what has arrived. Anything unticked stays waiting, so you can come back for it."),
+    h.note ? el("p", { class: "fine" }, h.note) : null,
     el("div", { class: "hlist" }, items), el("label", { class: "fld" }, el("span", {}, "Note"), note)],
-    [closeBtn("Later"), accept]);
+    [closeBtn("Later"), rest, accept]);
   paint();
 }
 
@@ -825,6 +829,39 @@ function renderHistory() {
     : el("p", { class: "fine" }, "No handovers yet."),
     el("p", { class: "fine" }, handovers.length > last.length
       ? `Showing the latest ${last.length}. The Handovers tab in the sheet has every record.` : "The Handovers tab in the sheet has every record."));
+}
+// Summary page: the total, who holds what, and what is in flight (sent but not yet accepted).
+function renderSummary() {
+  $("sTotal").textContent = rows.length;
+  const people = new Map(), at = e => { if (!people.has(e)) people.set(e, { own: [], out: [], inn: [] }); return people.get(e); };
+  const flying = [], unassigned = [];
+  for (const r of rows) {
+    const from = holderOf(r), to = sendingTo(r);
+    if (to) { flying.push({ r, from, to }); at(from || "?").out.push(r); at(to).inn.push(r); }
+    else if (from) at(from).own.push(r);
+    else unassigned.push(r);
+  }
+  const name = e => e === "?" ? "Unknown" : Who(e);
+  const th = t => el("th", {}, t), td = (t, c) => el("td", c ? { class: c } : {}, t);
+  const table = (head, body) => el("div", { class: "tbl" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map(th))), el("tbody", {}, body)));
+  const list = rs => rs.map(r => `${titleOf(r)} (${val(r, "id")})`).join(", ");
+  const order = [...people].sort((a, b) => (b[1].own.length + b[1].out.length) - (a[1].own.length + a[1].out.length));
+  const blocks = [];
+  if (!people.size) {
+    blocks.push(el("p", { class: "fine" }, "Nobody holds items yet. Use Hand over in the menu to record who has what."));
+  } else {
+    blocks.push(el("h3", {}, "By person"),
+      table(["Person", "In possession", "Sending", "Receiving", "Attention"], order.map(([e, p]) =>
+        el("tr", {}, td(name(e), "nm"), td(p.own.length), td(p.out.length), td(p.inn.length), td(p.own.concat(p.out).filter(needsWork).length || "")))),
+      el("h3", {}, "In flight"),
+      flying.length ? table(["Item", "From", "To"], flying.map(f => el("tr", {}, td(`${titleOf(f.r)} (${val(f.r, "id")})`), td(name(f.from || "?")), td(name(f.to)))))
+        : el("p", { class: "fine" }, "Nothing in flight."),
+      el("h3", {}, "In possession"),
+      ...(order.some(([, p]) => p.own.length) ? order.filter(([, p]) => p.own.length).map(([e, p]) => el("div", { class: "pos" }, el("b", {}, `${name(e)} · ${p.own.length}`), el("div", { class: "fine" }, list(p.own))))
+        : [el("p", { class: "fine" }, "Nothing is in anyone's hands right now.")]));
+    if (unassigned.length) blocks.push(el("p", { class: "fine" }, `Not assigned to anyone yet: ${list(unassigned)}.`));
+  }
+  $("sumBody").replaceChildren(...blocks);
 }
 function openHistory() { renderHistory(); showTab("history"); window.scrollTo({ top: 0 }); }
 

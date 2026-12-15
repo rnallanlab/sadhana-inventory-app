@@ -41,7 +41,7 @@ const SHEET_NAME = "";
 const ACCESS_SHEET = "Access";
 // Handover history, one row each. Created on the first handover.
 const HANDOVER_SHEET = "Handovers";
-const HANDOVER_HEADERS = ["ID", "Sent", "From", "To", "Items", "Note", "Status", "Closed", "Not received", "Reply"];
+const HANDOVER_HEADERS = ["ID", "Sent", "From", "To", "Items", "Note", "Status", "Closed", "Not received", "Reply", "Received"];
 const WITH_HEADERS = ["with", "heldby", "holder"];
 const TO_HEADERS = ["sendingto", "pendingto"];
 const STATUS_HEADERS = ["status", "condition"];
@@ -360,7 +360,7 @@ function handoverRows_() {
   if (!sh) return [];
   return sh.getDataRange().getDisplayValues().slice(1).map((v, i) => ({
     row: i + 2, id: v[0], sent: v[1], from: String(v[2]).toLowerCase(), to: String(v[3]).toLowerCase(),
-    items: lines_(v[4]), note: v[5] || "", status: v[6], closed: v[7] || "", notReceived: lines_(v[8]), reply: v[9] || "",
+    items: lines_(v[4]), note: v[5] || "", status: v[6], closed: v[7] || "", notReceived: lines_(v[8]), reply: v[9] || "", received: lines_(v[10]),
   })).filter(h => h.id);
 }
 
@@ -368,7 +368,25 @@ function handoverRows_() {
 function handovers_() {
   const all = handoverRows_().reverse();
   const closed = all.filter(h => h.status !== "pending").slice(0, HISTORY_LIMIT);
-  return all.filter(h => h.status === "pending").concat(closed).map(h => { delete h.row; return h; });
+  const waiting = waiting_();
+  return all.filter(h => h.status === "pending").concat(closed).map(h => {
+    delete h.row;
+    // Items still waiting for the receiver; the others were accepted in an earlier step.
+    h.waiting = h.status === "pending" ? h.items.filter(id => waiting[id] === h.to) : [];
+    return h;
+  });
+}
+
+// itemId -> who it is waiting to be accepted by ("Sending to" column), without changing the sheet.
+function waiting_() {
+  const vals = sheet_().getDataRange().getDisplayValues();
+  const headers = headerRow_(vals), tc = findCol_(headers, TO_HEADERS), idc = idCol_(headers), out = {};
+  if (tc < 0) return out;
+  for (let i = 1; i < vals.length; i++) {
+    const to = String(vals[i][tc] || "").trim().toLowerCase();
+    if (to) out[String(vals[i][idc] || "").trim()] = to;
+  }
+  return out;
 }
 
 function note_(v) {
@@ -468,29 +486,42 @@ function close_(h, status, notReceived, reply) {
   put(7, status); put(8, now_()); put(9, notReceived.join("\n")); put(10, reply);
 }
 
-// Only the named receiver can accept. Items left unticked stay with the sender.
-// req: { id: handoverId, received: [itemId...], damaged: [itemId...], note }
+// Only the named receiver can accept, in one go or several. Ticked items move to the receiver.
+// Unticked ones stay waiting, unless finish is true: then they go back to the sender as
+// "Not received" and the handover closes. It also closes once every item is accepted.
+// req: { id: handoverId, received: [itemId...], damaged: [itemId...], note, finish }
 function accept_(req, user) {
-  const received = itemIds_(req.received), damaged = itemIds_(req.damaged), note = note_(req.note);
+  const received = itemIds_(req.received), damaged = itemIds_(req.damaged), note = note_(req.note), finish = req.finish === true;
   return withLock_(() => {
     const h = pending_(req.id);
     if (h.to !== user.email) fail_("forbidden", "Only " + h.to + " can accept this handover.");
     const inv = holdings_();
-    const missing = [];
+    const missing = [], got = [];
+    let remaining = 0;
     h.items.forEach(id => {
       const r = inv.find(id);
-      if (r < 0 || inv.get(r, inv.tc).toLowerCase() !== user.email) return; // corrected in the sheet since
-      const got = received.indexOf(id) >= 0;
-      inv.set(r, inv.tc, "");
-      if (got) inv.set(r, inv.wc, user.email); else missing.push(id);
-      if (inv.stc < 0) return;
-      if (!got) inv.set(r, inv.stc, "Not received");
-      else if (damaged.indexOf(id) >= 0) inv.set(r, inv.stc, "Needs repair");
-      else if (inv.get(r, inv.stc) === "Not received") inv.set(r, inv.stc, "Operational");
+      if (r < 0 || inv.get(r, inv.tc).toLowerCase() !== user.email) return; // accepted earlier, or corrected in the sheet since
+      if (received.indexOf(id) >= 0) {
+        inv.set(r, inv.tc, ""); inv.set(r, inv.wc, user.email); got.push(id);
+        if (inv.stc < 0) return;
+        if (damaged.indexOf(id) >= 0) inv.set(r, inv.stc, "Needs repair");
+        else if (inv.get(r, inv.stc) === "Not received") inv.set(r, inv.stc, "Operational");
+      } else if (finish) {
+        inv.set(r, inv.tc, ""); missing.push(id);
+        if (inv.stc >= 0) inv.set(r, inv.stc, "Not received");
+      } else remaining++;
     });
-    const none = !h.items.some(id => received.indexOf(id) >= 0);
-    close_(h, none ? "declined" : "accepted", missing, note);
-    return { ok: true, notReceived: missing };
+    const log = ss_().getSheetByName(HANDOVER_SHEET);
+    const all = h.received.concat(got);
+    if (!String(log.getDataRange().getDisplayValues()[0][10] || "")) log.getRange(1, 11).setValue("Received");
+    if (all.length) log.getRange(h.row, 11).setValue(all.join("\n"));
+    const reply = [h.reply, note].filter(Boolean).join(" | ");
+    if (!remaining) {
+      close_(h, all.length ? "accepted" : "declined", missing, reply);
+      return { ok: true, notReceived: missing, remaining: 0, closed: true };
+    }
+    if (reply !== h.reply) writeCell_(log.getRange(h.row, 10), reply);
+    return { ok: true, notReceived: [], remaining: remaining, closed: false };
   });
 }
 
