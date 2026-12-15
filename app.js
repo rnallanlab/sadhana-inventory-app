@@ -105,7 +105,7 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = "";
   $("list").replaceChildren();
-  for (const id of ["bar", "main", "stats", "who", "addBtn"]) $(id).hidden = true;
+  for (const id of ["wiring", "bar", "main", "stats", "who", "addBtn"]) $(id).hidden = true;
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   showMsg("Signed out.", "");
@@ -302,7 +302,8 @@ async function start() {
     started = false;
     return;
   }
-  for (const id of ["bar", "main"]) $(id).hidden = false;
+  for (const id of ["wiring", "bar", "main"]) $(id).hidden = false;
+  $("wiringImg").src = "diagram.svg"; // only fetched once signed in
   skeleton();
   try { await loadValues(); } catch (e) { fail(e); }
 }
@@ -683,6 +684,9 @@ $("q").addEventListener("input", render);
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+// Remember whether the diagram was collapsed.
+if (localStorage.getItem("inv.wiring") === "closed") $("wiringBox").open = false;
+$("wiringBox").addEventListener("toggle", () => { try { localStorage.setItem("inv.wiring", $("wiringBox").open ? "open" : "closed"); } catch { /* ignore */ } });
 // Reuse this tab's sign-in after a page reload, while it's still valid.
 try { const t = sessionStorage.getItem(SS_TOKEN); if (t && setToken(t)) { started = true; start(); } } catch { /* ignore */ }
 if (window.google?.accounts?.id) initGis();
