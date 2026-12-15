@@ -143,7 +143,7 @@ const colL = i => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s
 
 // ---------- Data ----------
 let headers = [], rows = [], roles = {}, canEdit = false;
-let cur = "All", view = location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : (localStorage.getItem(LS_VIEW) || "cards");
+let cur = new Set(), view = location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : (localStorage.getItem(LS_VIEW) || "cards");
 
 // Columns are dynamic: Row 1 is the header. Known names give the card its layout;
 // every column is still searchable and shown in the table and detail view.
@@ -195,7 +195,7 @@ function setTag(name) {
     svg(LINK), name, bad ? " \u00b7 Needs attention" : "");
 }
 function showSet(name) {
-  curSet = name; cur = "All"; attnOnly = false; $("q").value = ""; $("st").value = "";
+  curSet = name; cur.clear(); attnOnly = false; $("q").value = "";
   if ($("detail").open) $("detail").close();
   buildFilters(); render();
   window.scrollTo({ top: 0 });
@@ -446,16 +446,26 @@ const short = c => c.split(" / ").pop();
 
 function buildFilters() {
   const cats = [...new Set(rows.map(catOf))];
-  if (cur !== "All" && !cats.includes(cur)) cur = "All";
-  $("chips").replaceChildren(...(roles.cat == null ? [] : ["All", ...cats].map(c =>
-    el("button", { type: "button", "aria-pressed": String(c === cur), title: c === "All" ? "All categories" : c,
-      onclick: () => { cur = c; buildFilters(); render(); } },
-      ico(c === "All" ? "ALL" : catKey(c)), c === "All" ? "All" : short(c),
-      el("small", {}, c === "All" ? rows.length : rows.filter(r => catOf(r) === c).length)))));
-  const st = $("st"), keep = st.value;
-  st.hidden = roles.status == null;
-  const sts = [...new Set(rows.map(r => val(r, "status")).filter(Boolean))].sort();
-  st.replaceChildren(el("option", { value: "" }, "Any status"), ...sts.map(s => el("option", { value: s, selected: s === keep }, s)));
+  for (const c of [...cur]) if (!cats.includes(c)) cur.delete(c);
+  // One Filter button with tick boxes: "All" or any mix of categories. The boxes are updated
+  // in place, not rebuilt, so the panel stays open while ticking.
+  const boxes = new Map();
+  const sync = () => {
+    allBox.checked = !cur.size;
+    for (const [c, b] of boxes) b.checked = cur.has(c);
+    $("filterLabel").textContent = cur.size ? `Filter \u00b7 ${cur.size}` : "Filter";
+  };
+  const row = (label, count, box, icon) => el("label", { class: "frow" }, box, icon || "", el("span", {}, label), el("small", {}, count));
+  const allBox = el("input", { type: "checkbox" });
+  allBox.addEventListener("change", () => { cur.clear(); sync(); render(); });
+  $("filterPop").replaceChildren(row("All", rows.length, allBox, ico("ALL")), ...cats.map(c => {
+    const b = el("input", { type: "checkbox", value: c });
+    b.addEventListener("change", () => { b.checked ? cur.add(c) : cur.delete(c); sync(); render(); });
+    boxes.set(c, b);
+    return row(short(c), rows.filter(r => catOf(r) === c).length, b, ico(catKey(c)));
+  }));
+  $("filterBtn").hidden = roles.cat == null;
+  sync();
   $("stats").hidden = false;
   $("sTotal").textContent = rows.length;
   $("sOk").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) === "ok").length;
@@ -488,8 +498,8 @@ function showTab(name) {
 }
 
 function filtered() {
-  const q = $("q").value.trim().toLowerCase(), st = $("st").value;
-  return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st) && (!curSet || sameSet(setOf(r), curSet)) && (!attnOnly || needsWork(r))
+  const q = $("q").value.trim().toLowerCase();
+  return rows.filter(r => (!cur.size || cur.has(catOf(r))) && (!curSet || sameSet(setOf(r), curSet)) && (!attnOnly || needsWork(r))
     && (!q || [...r.v, holding(r)].join(" \u0001 ").toLowerCase().includes(q)));
 }
 function groups(list) {
@@ -976,7 +986,7 @@ $("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("
 $("q").addEventListener("input", () => { if (tab !== "inv") showTab("inv"); render(); });
 // Phone menu: the three lines at the top right.
 // The profile icon opens a second small panel the same way, on every screen size.
-const POPS = { menu: "menuBtn", profile: "profileBtn" };
+const POPS = { menu: "menuBtn", profile: "profileBtn", filterPop: "filterBtn" };
 function togglePop(id, open) {
   for (const [pop, btn] of Object.entries(POPS)) {
     const on = open && pop === id;
@@ -991,7 +1001,6 @@ function toggleMenu(open) {
   const attn = $("menu").querySelector('[data-run="attnBtn"]');
   attn.hidden = $("attnBtn").hidden;
   attn.textContent = `Needs attention (${$("sBad").textContent})`;
-  $("menu").querySelector('[data-run="histBtn"]').hidden = $("histBtn").hidden;
 }
 $("menuBtn").addEventListener("click", () => toggleMenu($("menu").hidden));
 $("menu").addEventListener("click", e => {
@@ -999,16 +1008,16 @@ $("menu").addEventListener("click", e => {
   if (!b) return;
   toggleMenu(false);
   if (b.dataset.tab) { showTab(b.dataset.tab); window.scrollTo({ top: 0 }); }
-  else $(b.dataset.run).click();
+  else if (b.dataset.run) $(b.dataset.run).click();
 });
 $("profileBtn").addEventListener("click", () => togglePop("profile", $("profile").hidden));
-document.addEventListener("click", e => { if (!e.target.closest("#menu, #menuBtn, #profile, #profileBtn")) togglePop("menu", false); });
+document.addEventListener("click", e => { if (!e.target.closest("#menu, #menuBtn, #profile, #profileBtn, #filterPop, #filterBtn")) togglePop("menu", false); });
 document.addEventListener("keydown", e => {
   const open = Object.keys(POPS).find(id => !$(id).hidden);
   if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
 });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
-$("st").addEventListener("change", render);
+$("filterBtn").addEventListener("click", () => togglePop("filterPop", $("filterPop").hidden));
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
 $("pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showDiagram(b.dataset.d); });
@@ -1018,7 +1027,7 @@ showDiagram(lastDiagram);
 // Needs attention: a filter over the inventory, available from either panel.
 $("attnBtn").addEventListener("click", () => {
   attnOnly = tab === "inv" ? !attnOnly : true;
-  if (attnOnly) { cur = "All"; curSet = ""; $("q").value = ""; $("st").value = ""; }
+  if (attnOnly) { cur.clear(); curSet = ""; $("q").value = ""; }
   if (tab !== "inv") showTab("inv");
   buildFilters(); render();
 });

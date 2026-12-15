@@ -18,12 +18,13 @@
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <nav class="menu" id="menu" aria-label="Menu" hidden>
-      <button type="button" data-tab="inv">Inventory</button>
-      <button type="button" data-tab="sum">Summary</button>
-      <button type="button" data-tab="wiring">Connection diagrams</button>
-      <button type="button" data-run="attnBtn">Needs attention</button>
-      <button type="button" data-run="histBtn">Handover history</button>
-      <button type="button" data-run="reloadBtn">Reload</button>
+      <button type="button" class="phoneonly" data-tab="inv">Inventory</button>
+      <button type="button" class="phoneonly" data-tab="sum">Summary</button>
+      <button type="button" class="phoneonly" data-tab="wiring">Connection diagrams</button>
+      <button type="button" class="phoneonly" data-run="attnBtn">Needs attention</button>
+      <button type="button" id="handBtn" hidden><svg class="baton" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.200"/><path d="M1.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><circle cx="19" cy="8" r="2.200"/><path d="M15.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><rect x="8.500" y="9.500" width="7" height="3" rx="1.500" fill="currentColor"/><path d="M9.500 5h5M12.500 3l2 2-2 2"/></svg>Hand over</button>
+      <button type="button" id="histBtn" hidden>Handover history</button>
+      <button type="button" id="reloadBtn">Reload</button>
     </nav>
     <div class="account" id="account" hidden>
       <input id="q" type="search" placeholder="Search the inventory" aria-label="Search inventory">
@@ -73,16 +74,19 @@
 </section>
 <div class="bar" id="bar">
   <div class="wrap">
-    <select id="st" aria-label="Filter by status" hidden><option value="">Any status</option></select>
+    <div class="filter" id="filterWrap">
+      <button type="button" class="btn" id="filterBtn" aria-expanded="false" aria-controls="filterPop" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+        <span id="filterLabel">Filter</span>
+      </button>
+      <div class="menu filterpop" id="filterPop" role="group" aria-label="Filter by category" hidden></div>
+    </div>
     <div class="seg" id="view" role="group" aria-label="Layout"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
     <button type="button" class="btn primary" id="addBtn" hidden>Add item</button>
-    <button type="button" class="btn primary" id="handBtn" hidden><svg class="baton" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.200"/><path d="M1.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><circle cx="19" cy="8" r="2.200"/><path d="M15.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><rect x="8.500" y="9.500" width="7" height="3" rx="1.500" fill="currentColor"/><path d="M9.500 5h5M12.500 3l2 2-2 2"/></svg>Hand over</button>
+    
     <div class="tools">
-      <button type="button" class="btn" id="histBtn" hidden>History</button>
-      <button type="button" class="btn" id="reloadBtn" title="Reload from the sheet">Reload</button>
       <button type="button" class="btn" id="settingsBtn2" hidden>Settings</button>
     </div>
-    <div class="chips" id="chips"></div>
   </div>
 </div>
 

@@ -25,11 +25,12 @@ header h1{margin-right:auto}
 .role.ed{background:var(--acc);color:var(--acc-ink)}
 .profilebtn{width:44px;padding:0;border-radius:999px}
 .profilebtn svg,.menubtn svg{width:24px;height:24px;flex:none}
-.menu{flex-direction:column;position:absolute;top:calc(100% - 4px);right:12px;z-index:20;min-width:240px;max-width:calc(100vw - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0006;padding:6px}
-.menu button{min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
+.menu{display:flex;flex-direction:column;position:absolute;top:calc(100% - 4px);right:12px;z-index:20;min-width:240px;max-width:calc(100vw - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0006;padding:6px}
+.menubtn{display:inline-flex;padding:0 10px}
+.menu button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
 .menu button:hover{background:var(--ph)}
 .profile{display:flex}
-.btn svg.baton{width:22px;height:22px;flex:none}
+.menu svg.baton{width:22px;height:22px;flex:none}
 header .btn{background:#2b4b48;border-color:#40625e;color:#f2f1ed}
 header input[type=search]{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid #40625e;border-radius:8px;background:#2b4b48;color:#f2f1ed;min-height:44px}
 header input::placeholder{color:#a9c2be}
@@ -85,20 +86,12 @@ header input::placeholder{color:#a9c2be}
 .seg button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%}
-.chips:empty{display:none}
-.chips button{flex:none;font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.chips button{display:inline-flex;align-items:center;gap:6px}
-.chips button svg{width:18px;height:18px;flex:none}
-.chips button small{font-size:12px;opacity:.7}
 .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ctag{display:inline-flex;align-items:center;gap:5px;font:500 12px Inter,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctag svg{width:16px;height:16px;flex:none}
 .ci{color:var(--cc,currentColor)}
 .card .ic:not(.pic){background:color-mix(in srgb,var(--cc,var(--mute)) 13%,var(--card))}
 .card .ic .ci{width:58px;height:58px;opacity:1}
-.chips button[aria-pressed=true] .ci{color:#fff}
 .tbl td.catc{white-space:nowrap}
 .tbl td.catc .ctag{font-size:13px;color:var(--ink)}
 
@@ -249,13 +242,22 @@ a.btn{text-decoration:none}
 .hist li{padding:10px 0;border-top:1px solid var(--line)}
 
 /* Phones: a three-line menu instead of the tab bar, and a short header */
-.menubtn,.menu:not(.profile),.setbar.phone{display:none}
+.setbar.phone{display:none}
+.menu .phoneonly{display:none}
+.filter{position:relative}
+.filter .btn svg{width:18px;height:18px;flex:none}
+.filterpop{right:auto;left:0;top:calc(100% + 6px);max-height:min(60vh,420px);overflow:auto;min-width:260px}
+.frow{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer;font-weight:500}
+.frow:hover{background:var(--ph)}
+.frow input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.frow span{flex:1}
+.frow small{color:var(--mute)}
+.frow svg{width:18px;height:18px;flex:none}
 @media(max-width:700px){
   header{padding:10px 0 12px;border-bottom-width:4px}
   header .wrap{gap:8px}
   header h1{font-size:22px}
-  .menubtn{display:inline-flex;padding:0 10px}
-  .menu:not(.profile){display:flex}
+  .menu .phoneonly{display:flex}
   .menu button[aria-current=true]{background:var(--ph);color:var(--acc)}
   .account{flex-basis:100%;order:1}
   .tabs{display:none}
@@ -270,7 +272,6 @@ a.btn{text-decoration:none}
   .stats div{padding:10px}
   .bar{position:static;padding:8px 0}
   .bar .btn,.bar select,.seg button{min-height:40px;padding:0 12px}
-  #reloadBtn,#histBtn{display:none}
   .tools{margin:0}
   main{padding:14px 0 40px}
   .wiring{padding-top:12px}
