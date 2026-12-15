@@ -105,8 +105,8 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false; me = ""; people = []; handovers = [];
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
-  $("q").value = "";
+  for (const id of ["tabs", "account", "inv", "wiring", "historyPg", "summaryPg", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
+  $("q").value = ""; cur.clear(); $("sumBody").replaceChildren(); $("histBody").replaceChildren(); $("sTotal").textContent = "0";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   if ($("partDlg").open) $("partDlg").close();
