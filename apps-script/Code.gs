@@ -15,7 +15,8 @@
  *      (not listed)                     → refused
  *  - The script reads and writes the sheet as its owner. App users don't need to be
  *    shared on the sheet, and never give the app access to their own Drive.
- *  - The Access tab itself is never sent to the page or writable from it.
+ *  - The page never receives the Access tab itself, only the names of the people on it.
+ *    Editors can add a person or change someone's role from the page ("Add user").
  *
  * Photos: one per item. Editors upload from the page; the script saves them in a
  * private Drive folder ("Sadhana Inventory Photos") and puts the photo's Drive link
@@ -85,6 +86,7 @@ function doPost(e) {
       case "cancel": return json_(cancel_(req, user, role));
       case "update": requireEditor_(role); return json_(update_(req));
       case "add":    requireEditor_(role); return json_(add_(req));
+      case "addUser": requireEditor_(role); return json_(addUser_(req, user));
       case "setPhoto": requireEditor_(role); return json_(setPhoto_(req));
       case "photos": return json_(photos_(req));
       default:       fail_("bad_request", "Unknown action.");
@@ -316,6 +318,39 @@ function people_() {
   const acl = readAcl_(), names = {};
   if (nc >= 0) for (let i = 1; i < vals.length; i++) names[String(vals[i][0] || "").trim().toLowerCase()] = String(vals[i][nc] || "").trim();
   return Object.keys(acl).map(email => ({ email: email, name: names[email] || email.split("@")[0] }));
+}
+
+// req: { email, role: "editor"|"viewer", name }. A new email is added to the Access tab; an
+// email already there gets the new role (and name, if one is given). Editors can't change
+// their own role, so the sheet can't be left without an editor.
+function addUser_(req, user) {
+  const email = String(req.email || "").trim().toLowerCase();
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || email.length > 254) fail_("bad_request", "That doesn't look like an email address.");
+  const role = String(req.role || "").trim().toLowerCase();
+  if (role !== "editor" && role !== "viewer") fail_("bad_request", "Choose Editor or Viewer.");
+  const name = cleanValue_(String(req.name || "").trim());
+  if (name.length > 60) fail_("bad_request", "The name is too long.");
+  if (email === user.email) fail_("bad_request", "You can't change your own role. Ask another editor.");
+  return withLock_(() => {
+    const acc = ss_().getSheetByName(ACCESS_SHEET);
+    const vals = acc.getDataRange().getDisplayValues();
+    const head = (vals[0] || []).map(h => String(h).trim().toLowerCase());
+    let nc = head.indexOf("name");
+    if (nc < 0 && name) { nc = Math.max(2, head.length); acc.getRange(1, nc + 1).setValue("Name"); }
+    let at = -1, last = 0;
+    for (let i = 1; i < vals.length; i++) {
+      const a = String(vals[i][0] || "").trim();
+      if (a) last = i;
+      if (a.toLowerCase() === email) at = i;
+    }
+    const added = at < 0;
+    const rowNo = (added ? last + 2 : at + 1);
+    if (added) acc.getRange(rowNo, 1).setValue(email);
+    writeCell_(acc.getRange(rowNo, 2), role);
+    if (name) writeCell_(acc.getRange(rowNo, nc + 1), name);
+    CacheService.getScriptCache().remove("acl2");
+    return { ok: true, added: added, people: people_() };
+  });
 }
 
 const lines_ = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);

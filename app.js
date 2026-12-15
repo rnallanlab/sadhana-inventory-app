@@ -105,7 +105,7 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false; me = ""; people = []; handovers = [];
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
   $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
@@ -666,6 +666,7 @@ function handPanel() {
   $("hand").hidden = !out.length;
   $("handBtn").hidden = !sendable().length;
   $("histBtn").hidden = !handovers.length;
+  $("userBtn").hidden = !canEdit || !people.length; // only editors; needs the newer script
   renderHistory();
 }
 
@@ -775,6 +776,31 @@ function openAccept(h) {
     el("div", { class: "hlist" }, items), el("label", { class: "fld" }, el("span", {}, "Note"), note)],
     [closeBtn("Later"), accept]);
   paint();
+}
+
+// Editors add people to the Access tab as Editor or Viewer (or change an existing person's role).
+function openAddUser() {
+  const email = el("input", { id: "uEmail", type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off", placeholder: "their Google email" });
+  const name = el("input", { id: "uName", maxlength: "60", autocomplete: "off", placeholder: "Name shown in the app (optional)" });
+  const role = el("select", { id: "uRole" }, el("option", { value: "viewer" }, "Viewer: can look, and hand over items"), el("option", { value: "editor" }, "Editor: can also add and edit items and people"));
+  const add = el("button", { type: "button", class: "btn primary" }, "Add user");
+  const paint = () => { add.disabled = !/^\S+@\S+\.\S+$/.test(email.value.trim()); };
+  email.addEventListener("input", paint);
+  add.addEventListener("click", () => {
+    const who = email.value.trim(), r = role.value;
+    handAction(add, "addUser", { email: who, name: name.value.trim(), role: r }, res => {
+      $("handDlg").close();
+      showMsg(`${who} ${res.added ? "added" : "updated"} as ${r}.`, "ok");
+    });
+  });
+  handDialog("Add user", [
+    el("p", { class: "fine" }, "They must sign in with this Google account. People already listed get the new role."),
+    el("label", { class: "fld" }, el("span", {}, "Email"), email),
+    el("label", { class: "fld" }, el("span", {}, "Name"), name),
+    el("label", { class: "fld" }, el("span", {}, "Role"), role)],
+    [closeBtn("Cancel"), add]);
+  paint();
+  email.focus();
 }
 
 function cancelHandover(h, btn) {
@@ -983,6 +1009,7 @@ $("settingsBtn2").addEventListener("click", openSettings);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
 $("handBtn").addEventListener("click", openSend);
 $("histBtn").addEventListener("click", openHistory);
+$("userBtn").addEventListener("click", openAddUser);
 $("dClose").addEventListener("click", () => $("detail").close());
 buildHotspots();
 document.querySelectorAll("[data-zoom]").forEach(b => {
