@@ -1,50 +1,81 @@
 # Sadhana Inventory
 
-A static web page that shows and edits an equipment inventory kept in a **private Google Sheet**.
-There is no server and no database: people sign in with Google in their browser, and Google's own
-sharing settings decide who can see or change the data.
+A web page (GitHub Pages) that shows and edits an equipment inventory kept in a **private Google Sheet**.
 
-- **Can view:** anyone the sheet is shared with (Viewer or Commenter).
-- **Can edit and add items:** anyone the sheet is shared with as **Editor**. Everyone else gets a read-only page.
-- **Everyone else:** sees *"You do not have permission to view this inventory…"*, even with the page's link.
+- Users click **Sign in with Google**. The page only learns their **name and email**; it never gets access to their Drive or Sheets.
+- A small **Apps Script web app** attached to the sheet (in `apps-script/`) does the actual reading and writing. For every request it:
+  1. verifies the Google sign-in, and
+  2. looks the email up in the sheet's **Access** tab.
+
+**Access tab** (a tab named `Access` in the same spreadsheet):
+
+| Email | Role |
+| --- | --- |
+| you@gmail.com | editor |
+| someone@gmail.com | viewer |
+
+| Role | In the app |
+| --- | --- |
+| `editor` | View, edit items, add items |
+| `viewer` | View only |
+| not listed | *"You do not have permission to view this inventory…"* |
+
+- **No sheet sharing needed:** app users don't need to be shared on the Google Sheet itself. Keep the sheet private (General access: **Restricted**) and its editors to yourself, because anyone who can edit the sheet can edit the Access tab.
+- **When changes apply:** edits to the Access tab take effect within about a minute.
+- **What the app can't touch:** the Access tab is never shown in the app or writable through it.
 
 No inventory data is stored in this repo.
+
+```
+index.html  styles.css  app.js  config.js   ← the page (GitHub Pages)
+apps-script/Code.gs  apps-script/appsscript.json   ← the backend (paste into the sheet's Apps Script)
+```
 
 ## Configuration (`config.js`)
 
 | Key | What it is |
 | --- | --- |
-| `CLIENT_ID` | OAuth 2.0 **Web application** client ID from Google Cloud → Google Auth Platform → Clients. Public by design, not a secret. |
-| `SPREADSHEET_ID` | The ID in the sheet URL: `docs.google.com/spreadsheets/d/<ID>/edit`. |
-| `SHEET_NAME` | Tab to read. Empty = first tab. |
+| `CLIENT_ID` | OAuth 2.0 **Web application** client ID (Google Cloud → Google Auth Platform → Clients). Public by design. Must match `CLIENT_ID` in `apps-script/Code.gs`. |
+| `API_URL` | The Apps Script web app URL, ending in `/exec`. |
 
-Each can also be set per browser in the in-app **Settings** dialog (saved to `localStorage`), or per link with
-URL parameters, e.g. `?SPREADSHEET_ID=…&SHEET_NAME=Inventory`. Order of precedence: URL → Settings → `config.js`.
+Both can be overridden per browser in the in-app **Settings** dialog, or per link with `?API_URL=…`.
+
+## One-time setup
+
+### 1. Google Cloud (OAuth client)
+- **Clients:** a *Web application* client with Authorized JavaScript origins `https://rnallanlab.github.io` and `http://localhost:8080`.
+- **Data Access:** no scopes are needed. Remove any Sheets/Drive scopes added earlier. Sign-in uses only the basic `openid`, `email` and `profile` scopes.
+- **Audience:** while the app is in **Testing**, only listed **Test users** can sign in. With only basic scopes you can click **Publish app** (In production) without Google verification. Then anyone can sign in, and the sheet's Share list alone decides who sees data.
+- **Branding (optional):** set App name to "Sadhana Inventory" so Google's screens show that instead of the domain.
+
+### 2. Deploy the Apps Script backend (as the sheet's owner)
+1. Open the sheet → **Extensions → Apps Script**.
+2. Replace everything in `Code.gs` with `apps-script/Code.gs` from this repo. Save.
+3. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace it with `apps-script/appsscript.json`. Save.
+4. Choose the **`setup`** function in the toolbar and click **Run**. Approve the two permissions: *this spreadsheet* and *connect to an external service*, which is used to verify sign-ins. They're granted by *your* account to *your* script. Google shows "Google hasn't verified this app" for your own script: click **Advanced → Go to … (unsafe)**. `setup` creates the **Access** tab if it's missing. Add yourself there as `editor`.
+5. **Deploy → New deployment** → gear icon → **Web app**. Set **Execute as: Me** and **Who has access: Anyone**, then **Deploy**.
+6. Copy the **Web app URL** (ends in `/exec`) into `API_URL` in `config.js`.
+
+"Who has access: Anyone" is required so the page can call the script. The script itself refuses every request that doesn't carry a valid Google sign-in from someone listed in the Access tab.
+
+**After changing `Code.gs`:** use **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. Creating a *new* deployment gives a new URL.
 
 ## Sheet layout
 
-Row 1 holds the column names; every row below is one item. Columns are read dynamically, so you can add,
-rename or reorder them in the sheet. These names (case and spacing ignored) get special treatment on the cards:
+Row 1 holds column names; each row below is one item. Columns are read dynamically: add, rename or reorder them in the sheet freely. These names (case and spacing ignored) get special treatment on the cards:
 
-`ItemID` (required, unique; identifies the row when saving) · `Category` (use `Group / Subgroup`) · `BrandModel` ·
-`SerialNumber` · `Location` · `Status` (`Operational` = green; `Missing`, `Broken`, `Retired`, `Lost` = red; anything else = amber) ·
-`KeySpecificationsNotes`
+`ItemID` (required, unique; identifies the row when saving) · `Category` (use `Group / Subgroup`) · `BrandModel` · `SerialNumber` · `Location` · `Status` (`Operational` = green; `Missing`, `Broken`, `Retired`, `Lost` = red; anything else = amber) · `KeySpecificationsNotes`
 
-Any other column still shows in the table, the item details, the edit form and search.
+## How saving works
 
-## Google Cloud setup (one time)
+- **Edits:** the script finds the item's row by `ItemID` at save time, so sorting or inserting rows can't misdirect a save. Only changed cells are written. A field someone else changed since the page loaded is refused, and the user is asked to reload. The ID itself can't be changed from the app.
+- **New items:** appended after checking the `ItemID` isn't already used.
+- **Values are stored as typed:** serial numbers keep leading zeros, and text starting with `=`, `+`, `-` or `@` is stored as text, never run as a formula.
+- **Concurrent saves** are serialised with a script lock.
 
-1. Enable the **Google Sheets API** and **Google Drive API** in the project.
-2. **Google Auth Platform → Audience:** user type *External*, publishing status **Testing**. Add every person who should use
-   the app under **Test users** (max 100). Only test users can sign in, and they must *also* be shared on the sheet.
-   Users will see a "Google hasn't verified this app" notice the first time; that's expected for a Testing app.
-3. **Google Auth Platform → Clients:** a *Web application* client with **Authorized JavaScript origins**:
-   `https://rnallanlab.github.io` and `http://localhost:8080`.
+## Sign-in sessions
 
-Scopes requested:
-- `spreadsheets`: read and write the sheet's values.
-- `drive.metadata.readonly`: only to check whether the signed-in user can edit the sheet and to show who is signed in.
-  It can't read file contents.
+Google sign-ins last about an hour. Returning users are usually signed back in automatically. Otherwise a banner with a sign-in button appears, and an open edit form is kept so you can press Save again. A page reload within the hour doesn't ask you to sign in again.
 
 ## Run locally
 
@@ -52,12 +83,4 @@ Scopes requested:
 python3 -m http.server 8080
 ```
 
-Then open <http://localhost:8080>. It must be port 8080 on `localhost`, because that is the origin registered on the OAuth client.
-
-## How saving works
-
-- **Edits** look up the item's row by `ItemID` just before writing, so sorting or inserting rows in the sheet can't misdirect a save.
-  Only changed cells are written. If someone else changed the same field since the page loaded, the save is refused and you're asked to reload.
-- **New items** are appended as a new row after checking the `ItemID` isn't already used.
-- Values are written **as typed** (`RAW`), so serial numbers keep leading zeros and nothing is turned into a formula or date.
-- Google sign-in sessions last about an hour. When one expires, a banner asks you to sign in again; your open edit form is kept, so you can press Save again.
+Open <http://localhost:8080>. It must be `localhost:8080`, the origin registered on the OAuth client.

@@ -27,13 +27,13 @@
   </div>
 </header>
 
-<div class="banner" id="msg" role="status" hidden><div class="wrap"><span id="msgText"></span><button type="button" class="btn small" id="msgBtn" hidden></button></div></div>
+<div class="banner" id="msg" role="status" hidden><div class="wrap"><span id="msgText"></span><button type="button" class="btn small" id="msgBtn" hidden></button><div id="msgGsi"></div></div></div>
 
 <section class="signin" id="signin">
   <div class="panel">
     <h2>Sign in to view the inventory</h2>
-    <p>This inventory lives in a private Google Sheet. Sign in with the Google account the sheet is shared with. People with edit access can change items here; everyone else sees it read-only.</p>
-    <button type="button" class="btn primary" id="signinBtn" disabled>Sign in with Google</button>
+    <p>This inventory lives in a private Google Sheet. Sign in with the Google account the inventory owner gave access to. People with edit access can change items here; everyone else sees it read-only. The app only learns your name and email address.</p>
+    <div class="gsi" id="gsiBtn"></div>
     <p class="fine" id="signinNote">Loading Google sign-in…</p>
     <button type="button" class="linkbtn" id="settingsBtn1">Settings</button>
   </div>
@@ -77,10 +77,9 @@
   <form method="dialog" class="dlg" id="sForm">
     <div class="dhead"><h2 id="sTitle">Settings</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     <div class="dbody">
-      <p class="fine">Saved in this browser only. Defaults come from <code>config.js</code>; URL parameters such as <code>?SPREADSHEET_ID=…</code> override both.</p>
+      <p class="fine">Saved in this browser only. Defaults come from <code>config.js</code>; URL parameters such as <code>?API_URL=…</code> override both.</p>
       <label class="fld"><span>Client ID</span><input name="CLIENT_ID" autocomplete="off" spellcheck="false"></label>
-      <label class="fld"><span>Spreadsheet ID or link</span><input name="SPREADSHEET_ID" autocomplete="off" spellcheck="false" placeholder="Paste the sheet's URL or ID"></label>
-      <label class="fld"><span>Tab name (empty = first tab)</span><input name="SHEET_NAME" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span>API URL (Apps Script web app, ends in /exec)</span><input name="API_URL" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
     </div>
     <div class="dfoot">
       <button type="button" class="btn" id="sReset">Use defaults</button>
@@ -89,7 +88,7 @@
   </form>
 </dialog>
 
-<footer><div class="wrap">Data comes live from the Google Sheet. Who can view or edit is controlled by the sheet's Share settings in Google Drive.</div></footer>
+<footer><div class="wrap">Data comes live from a private Google Sheet. The inventory owner decides who can view or edit.</div></footer>
 
 <script src="config.js"></script>
 <script src="app.js"></script>

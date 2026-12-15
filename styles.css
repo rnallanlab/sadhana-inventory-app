@@ -45,6 +45,8 @@ header h1{font-size:clamp(32px,5vw,52px);font-weight:800}
 .panel p{color:var(--mute);margin:0 0 20px}
 .fine{font-size:13px;color:var(--mute)}
 .panel .fine{margin:14px 0 4px}
+.gsi{display:flex;justify-content:center;min-height:44px}
+#msgGsi:empty{display:none}
 
 /* Toolbar */
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}

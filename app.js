@@ -2,21 +2,11 @@
 "use strict";
 
 // ---------- Config ----------
-// Sheets: read + write values. drive.metadata.readonly: only used to ask Drive
-// whether the signed-in user can edit the sheet (capabilities.canEdit) and who
-// they are. It cannot read file contents.
-const SCOPES = [
-  "https://www.googleapis.com/auth/spreadsheets",
-  "https://www.googleapis.com/auth/drive.metadata.readonly",
-];
-const KEYS = ["CLIENT_ID", "SPREADSHEET_ID", "SHEET_NAME"];
-const LS_CFG = "inv.config", LS_VIEW = "inv.view";
-const SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/";
-const DRIVE = "https://www.googleapis.com/drive/v3/";
-const NO_ACCESS = "You do not have permission to view this inventory. Ask the sheet owner to share the Google Sheet with your Google account.";
-
-// Accept a full sheet URL as well as a bare ID.
-const sheetIdFrom = s => (String(s).match(/\/spreadsheets\/d\/([\w-]+)/) || [])[1] || String(s).trim();
+// The page only uses "Sign in with Google" (name + email). All sheet access goes
+// through the Apps Script API (API_URL), which checks the sign-in against the
+// sheet's Access tab and reads/writes the sheet as its owner.
+const KEYS = ["CLIENT_ID", "API_URL"];
+const LS_CFG = "inv.config", LS_VIEW = "inv.view", SS_TOKEN = "inv.idtoken";
 
 function loadConfig() {
   const base = window.APP_CONFIG || {};
@@ -25,7 +15,6 @@ function loadConfig() {
   const qs = new URLSearchParams(location.search);
   const c = {};
   for (const k of KEYS) c[k] = String(qs.get(k) ?? saved[k] ?? base[k] ?? "").trim();
-  c.SPREADSHEET_ID = sheetIdFrom(c.SPREADSHEET_ID);
   return c;
 }
 let cfg = loadConfig();
@@ -51,54 +40,69 @@ function showMsg(text, kind = "", action) {
   $("msgText").textContent = text;
   $("msg").className = "banner " + kind;
   $("msg").hidden = false;
+  $("msgGsi").replaceChildren();
   const b = $("msgBtn");
   if (action) { b.textContent = action.label; b.onclick = action.fn; b.hidden = false; } else b.hidden = true;
 }
-const hideMsg = () => { $("msg").hidden = true; };
+const hideMsg = () => { $("msg").hidden = true; $("msgGsi").replaceChildren(); };
 
 // ---------- Auth (Google Identity Services token client) ----------
-let tokenClient = null, token = null, tokenExp = 0, started = false;
+let idToken = null, tokenExp = 0, gisReady = false, started = false;
+
+// Decode the ID token's payload for display and expiry only. The API verifies it with Google.
+function claims(jwt) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); }
+  catch { return {}; }
+}
 
 window.onGisLoad = initGis;
 function initGis() {
-  if (tokenClient || !window.google?.accounts?.oauth2) return;
+  if (gisReady || !window.google?.accounts?.id) return;
   if (!cfg.CLIENT_ID) { $("signinNote").textContent = "No Client ID set. Open Settings to add one."; return; }
-  tokenClient = google.accounts.oauth2.initTokenClient({
+  google.accounts.id.initialize({
     client_id: cfg.CLIENT_ID,
-    scope: SCOPES.join(" "),
-    callback: onToken,
-    error_callback: onTokenError,
+    callback: onCredential,
+    auto_select: true,            // returning users are signed in without a click
+    use_fedcm_for_prompt: true,
+    itp_support: true,
+    cancel_on_tap_outside: false,
   });
-  $("signinBtn").disabled = false;
-  $("signinNote").textContent = cfg.SPREADSHEET_ID ? "" : "No sheet set yet. Open Settings to paste the sheet link.";
+  gisReady = true;
+  renderGsi($("gsiBtn"));
+  $("signinNote").textContent = cfg.API_URL ? "" : "No API URL set yet. Open Settings to add the Apps Script web app URL.";
+  if (!idToken) google.accounts.id.prompt();
 }
-function signIn() { if (tokenClient) tokenClient.requestAccessToken(); }
+function renderGsi(target) {
+  if (!gisReady) return;
+  target.replaceChildren();
+  google.accounts.id.renderButton(target, { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with", logo_alignment: "left" });
+}
 
-function onToken(r) {
-  if (r.error) { showMsg("Sign-in failed: " + r.error, "err"); return; }
-  if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...SCOPES)) {
-    showMsg("Both permissions are needed (Google Sheets, and Drive file info to check edit access). Please sign in again and tick both boxes.", "err",
-      { label: "Sign in again", fn: signIn });
-    return;
-  }
-  token = r.access_token;
-  tokenExp = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000;
+function setToken(jwt) {
+  const c = claims(jwt);
+  if (!c.exp || c.exp * 1000 < Date.now() + 60000) return false;
+  idToken = jwt;
+  tokenExp = c.exp * 1000 - 60000;
+  try { sessionStorage.setItem(SS_TOKEN, jwt); } catch { /* ignore */ }
+  return true;
+}
+function onCredential(r) {
+  if (!r?.credential || !setToken(r.credential)) { showMsg("Sign-in failed. Please try again.", "err"); return; }
   hideMsg();
   if (!started) { started = true; start(); }
   else showMsg("Signed in again. You can retry what you were doing.", "ok");
 }
-function onTokenError(e) {
-  if (e?.type === "popup_failed_to_open") showMsg("The Google sign-in popup was blocked. Allow popups for this site, then try again.", "err");
-  else if (e?.type === "popup_closed") showMsg("Sign-in was closed before it finished.", "");
-  else showMsg("Sign-in failed. Please try again.", "err");
-}
 function expired() {
-  token = null;
-  showMsg("Your Google session has expired (sessions last about an hour).", "", { label: "Sign in again", fn: signIn });
+  idToken = null;
+  try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
+  showMsg("Your Google sign-in has expired (they last about an hour). Sign in again to continue:", "");
+  renderGsi($("msgGsi"));
+  if (gisReady) google.accounts.id.prompt(); // usually signs straight back in
 }
 function signOut() {
-  if (token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(token, () => {});
-  token = null; tokenExp = 0; started = false;
+  if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+  idToken = null; tokenExp = 0; started = false;
+  try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {};
   $("list").replaceChildren();
   for (const id of ["bar", "main", "stats", "who", "addBtn"]) $(id).hidden = true;
@@ -107,28 +111,32 @@ function signOut() {
   showMsg("Signed out.", "");
 }
 
-// ---------- API ----------
+// ---------- API (Apps Script web app) ----------
 class AuthError extends Error {}
-class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 
-async function api(url, opts = {}) {
-  if (!token || Date.now() > tokenExp) { expired(); throw new AuthError("Session expired. Sign in again, then retry."); }
-  const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: "Bearer " + token } });
-  if (r.status === 401) { expired(); throw new AuthError("Session expired. Sign in again, then retry."); }
-  if (!r.ok) {
-    let m = r.statusText;
-    try { m = (await r.json()).error?.message || m; } catch { /* not JSON */ }
-    throw new HttpError(r.status, m);
+async function api(action, extra = {}) {
+  if (!idToken || Date.now() > tokenExp) { expired(); throw new AuthError("Your sign-in expired. Sign in again, then retry."); }
+  let r;
+  try {
+    // text/plain keeps this a "simple" request: Apps Script can't answer CORS preflights.
+    r = await fetch(cfg.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken, action, ...extra }) });
+  } catch {
+    throw new ApiError("network", "Couldn't reach the inventory service. Check your connection. If this keeps happening, the Apps Script web app may not be deployed with access set to \u201cAnyone\u201d.");
   }
-  return r.json();
+  let j;
+  try { j = await r.json(); }
+  catch { throw new ApiError("server", `The inventory service sent an unexpected reply (HTTP ${r.status}). Check the API URL in Settings.`); }
+  if (!j.ok) {
+    if (j.code === "auth") { expired(); throw new AuthError(j.error); }
+    throw new ApiError(j.code || "server", j.error || "Something went wrong.");
+  }
+  return j;
 }
-const jsonBody = body => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const quote = name => "'" + name.replace(/'/g, "''") + "'";
 const colL = i => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
-const sid = () => encodeURIComponent(cfg.SPREADSHEET_ID);
 
 // ---------- Data ----------
-let headers = [], rows = [], roles = {}, sheetName = "", canEdit = false;
+let headers = [], rows = [], roles = {}, canEdit = false;
 let cur = "All", view = location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : (localStorage.getItem(LS_VIEW) || "cards");
 
 // Columns are dynamic: Row 1 is the header. Known names give the card its layout;
@@ -153,42 +161,28 @@ const label = (h, i) => h || "Column " + colL(i);
 
 async function start() {
   $("signin").hidden = true;
-  if (!cfg.SPREADSHEET_ID) {
-    showMsg("No Google Sheet is set. Open Settings and paste the sheet's link.", "", { label: "Settings", fn: openSettings });
+  if (!cfg.API_URL) {
+    showMsg("No API URL is set. Open Settings and paste the Apps Script web app URL.", "", { label: "Settings", fn: openSettings });
     $("signin").hidden = false;
     started = false;
     return;
   }
   for (const id of ["bar", "main"]) $(id).hidden = false;
   skeleton();
-  try {
-    const [meta, file, about] = await Promise.all([
-      api(`${SHEETS}${sid()}?fields=properties.title,sheets.properties(title)`),
-      api(`${DRIVE}files/${sid()}?fields=capabilities(canEdit)&supportsAllDrives=true`).catch(e => { if (e instanceof AuthError) throw e; return null; }),
-      api(`${DRIVE}about?fields=user(displayName,emailAddress)`).catch(e => { if (e instanceof AuthError) throw e; return null; }),
-    ]);
-    const tabs = (meta.sheets || []).map(s => s.properties.title);
-    sheetName = cfg.SHEET_NAME || tabs[0];
-    if (!tabs.includes(sheetName)) throw new Error(`The sheet has no tab named “${cfg.SHEET_NAME}”. Tabs: ${tabs.join(", ")}.`);
-    canEdit = !!file?.capabilities?.canEdit;
-    const u = about?.user;
-    $("who").replaceChildren("Signed in as ", el("b", { text: u?.emailAddress || u?.displayName || "you" }),
-      el("span", { class: "role" + (canEdit ? " ed" : ""), text: canEdit ? "Can edit" : "View only" }));
-    $("who").hidden = false;
-    $("addBtn").hidden = !canEdit;
-    await loadValues();
-  } catch (e) { fail(e); }
+  try { await loadValues(); } catch (e) { fail(e); }
 }
 
 async function loadValues() {
-  const res = await api(`${SHEETS}${sid()}/values/${encodeURIComponent(quote(sheetName))}`);
-  const vals = res.values || [];
-  headers = (vals[0] || []).map(h => String(h).trim());
-  if (!headers.length) throw new Error(`Row 1 of “${sheetName}” is empty. Put column names (ItemID, Category, …) in row 1.`);
+  const res = await api("load");
+  canEdit = res.role === "editor";
+  $("who").replaceChildren("Signed in as ", el("b", { text: res.email || "you" }),
+    el("span", { class: "role" + (canEdit ? " ed" : ""), text: canEdit ? "Can edit" : "View only" }));
+  $("who").hidden = false;
+  $("addBtn").hidden = !canEdit;
+  headers = (res.headers || []).map(h => String(h));
+  if (!headers.length) throw new Error(`Row 1 of \u201c${res.sheetName}\u201d is empty. Put column names (ItemID, Category, \u2026) in row 1.`);
   roles = detectRoles(headers);
-  rows = vals.slice(1)
-    .map((r, i) => ({ row: i + 2, v: headers.map((_, j) => String(r[j] ?? "")) }))
-    .filter(r => r.v.some(x => x.trim()));
+  rows = (res.rows || []).map(r => ({ row: r.row, v: headers.map((_, j) => String(r.v[j] ?? "")) }));
   buildFilters();
   render();
 }
@@ -196,7 +190,7 @@ async function loadValues() {
 function fail(e) {
   if (e instanceof AuthError) return; // banner already shown
   $("list").replaceChildren();
-  if (e instanceof HttpError && (e.status === 403 || e.status === 404)) showMsg(NO_ACCESS, "err", { label: "Sign out", fn: signOut });
+  if (e instanceof ApiError && e.code === "forbidden") showMsg(e.message, "err", { label: "Sign out", fn: signOut });
   else showMsg(e.message || String(e), "err", { label: "Retry", fn: reload });
 }
 async function reload() { hideMsg(); try { await loadValues(); } catch (e) { fail(e); } }
@@ -359,13 +353,6 @@ function openDetail(r, mode = "view") {
 
 function dErr(msg) { $("dErr").textContent = msg; $("dErr").hidden = false; }
 
-// Fetch the ID column fresh and return the sheet row numbers holding this ID.
-async function rowsWithId(id) {
-  const col = colL(roles.id);
-  const res = await api(`${SHEETS}${sid()}/values/${encodeURIComponent(`${quote(sheetName)}!${col}:${col}`)}`);
-  return (res.values || []).map((r, i) => [String(r[0] ?? "").trim(), i + 1]).filter(([v, n]) => n > 1 && v === id).map(([, n]) => n);
-}
-
 async function save(isAdd) {
   if (!canEdit) return;
   const vals = headers.map((_, i) => String($("dBody").querySelector(`[data-i="${i}"]`).value));
@@ -375,38 +362,25 @@ async function save(isAdd) {
       const id = vals[roles.id].trim();
       if (!id) { dErr("Item ID is required."); return; }
       vals[roles.id] = id;
-      if ((await rowsWithId(id)).length) { dErr(`An item with ID “${id}” already exists.`); return; }
-      // RAW keeps values exactly as typed (no number/date/formula conversion, so serials keep leading zeros).
-      await api(`${SHEETS}${sid()}/values/${encodeURIComponent(quote(sheetName) + "!A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-        jsonBody({ values: [vals] }));
+      // The API re-checks the ID is unique and writes values exactly as typed.
+      await api("add", { headers, values: vals });
       await loadValues();
       const added = rows.find(r => val(r, "id") === id);
       if (added) openDetail(added); else $("detail").close();
-      showMsg(`Added “${id}” to the sheet.`, "ok");
+      showMsg(`Added \u201c${id}\u201d to the sheet.`, "ok");
     } else {
       const id = val(dRow, "id");
-      const changed = headers.map((_, i) => i).filter(i => vals[i] !== dRow.v[i]);
-      if (!changed.length) { openDetail(dRow); return; }
-      // The row may have moved since the page loaded (sorting, inserts): find it by ID right before writing.
-      const found = await rowsWithId(id);
-      if (found.length !== 1) { dErr(found.length ? `Two rows in the sheet share the ID “${id}”. Fix that in the sheet first.` : `“${id}” is no longer in the sheet. Reload to see the latest data.`); return; }
-      const n = found[0], last = colL(headers.length - 1);
-      // Refuse to overwrite a field someone else changed since this page loaded.
-      const now = (await api(`${SHEETS}${sid()}/values/${encodeURIComponent(`${quote(sheetName)}!A${n}:${last}${n}`)}`)).values?.[0] || [];
-      const clash = changed.filter(i => String(now[i] ?? "") !== dRow.v[i]);
-      if (clash.length) { dErr(`Someone else changed ${clash.map(i => label(headers[i], i)).join(", ")} since you loaded the page. Close this, press Reload, and make your edit again.`); return; }
-      await api(`${SHEETS}${sid()}/values:batchUpdate`, jsonBody({
-        valueInputOption: "RAW",
-        data: changed.map(i => ({ range: `${quote(sheetName)}!${colL(i)}${n}`, values: [[vals[i]]] })),
-      }));
+      const changes = headers.map((_, i) => i).filter(i => vals[i] !== dRow.v[i]).map(i => ({ i, old: dRow.v[i], val: vals[i] }));
+      if (!changes.length) { openDetail(dRow); return; }
+      // The API finds the row by ID and refuses fields someone else changed since this page loaded.
+      await api("update", { headers, id, changes });
       await loadValues();
       const fresh = rows.find(r => val(r, "id") === id);
       if (fresh) openDetail(fresh); else $("detail").close();
-      showMsg(`Saved changes to “${id}”.`, "ok");
+      showMsg(`Saved changes to \u201c${id}\u201d.`, "ok");
     }
   } catch (e) {
-    if (e instanceof HttpError && e.status === 403) dErr("Google refused the change: your account can view this sheet but not edit it.");
-    else dErr(e.message || String(e));
+    dErr(e instanceof AuthError ? "Your sign-in expired. Sign in again with the banner above, then press Save again." : (e.message || String(e)));
   } finally { if (btn.isConnected) btn.disabled = false; }
 }
 
@@ -419,7 +393,6 @@ function openSettings() {
 $("sForm").addEventListener("submit", () => {
   const f = $("sForm"), out = {};
   for (const k of KEYS) out[k] = f.elements[k].value.trim();
-  out.SPREADSHEET_ID = out.SPREADSHEET_ID ? sheetIdFrom(out.SPREADSHEET_ID) : "";
   localStorage.setItem(LS_CFG, JSON.stringify(out));
   location.reload();
 });
@@ -427,7 +400,6 @@ $("sReset").addEventListener("click", () => { localStorage.removeItem(LS_CFG); l
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 
 // ---------- Wire up ----------
-$("signinBtn").addEventListener("click", signIn);
 $("signoutBtn").addEventListener("click", signOut);
 $("reloadBtn").addEventListener("click", reload);
 $("settingsBtn1").addEventListener("click", openSettings);
@@ -438,6 +410,8 @@ $("q").addEventListener("input", render);
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
-if (window.google?.accounts?.oauth2) initGis();
-setTimeout(() => { if (!tokenClient && cfg.CLIENT_ID) $("signinNote").textContent = "Couldn't load Google sign-in. Check your connection or ad-blocker, then reload."; }, 8000);
+// Reuse this tab's sign-in after a page reload, while it's still valid.
+try { const t = sessionStorage.getItem(SS_TOKEN); if (t && setToken(t)) { started = true; start(); } } catch { /* ignore */ }
+if (window.google?.accounts?.id) initGis();
+setTimeout(() => { if (!gisReady && cfg.CLIENT_ID) $("signinNote").textContent = "Couldn't load Google sign-in. Check your connection or ad-blocker, then reload."; }, 8000);
 })();
