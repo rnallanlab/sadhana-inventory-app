@@ -238,8 +238,15 @@ a.btn{text-decoration:none}
 .hitem.head{font-weight:700}
 .hrow{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line)}
 .hbad{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);min-height:44px;cursor:pointer}
-.hist{list-style:none;margin:0;padding:0}
-.hist li{padding:10px 0;border-top:1px solid var(--line)}
+dialog.wide{width:min(900px,calc(100vw - 24px))}
+.hist table{font-size:13px}
+.hist th,.hist td{padding:8px 6px}
+dialog.wide .dbody{padding:12px}
+dialog.wide .dhead{padding:16px 14px 10px}
+.hist .pill{font-size:12px;padding:2px 8px}
+.hist td:nth-child(4){text-align:center}
+.hist th{white-space:nowrap;color:var(--mute);font-weight:600}
+.hist .nowrap{white-space:nowrap}
 
 /* Phones: a three-line menu instead of the tab bar, and a short header */
 .setbar.phone{display:none}

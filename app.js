@@ -669,6 +669,7 @@ function handPanel() {
 }
 
 function handDialog(title, body, foot) {
+  $("handDlg").classList.remove("wide");
   $("hTitle").textContent = title;
   $("hBody").replaceChildren(...body.filter(Boolean));
   $("hFoot").replaceChildren(...foot.filter(Boolean));
@@ -783,13 +784,20 @@ function cancelHandover(h, btn) {
 
 function openHistory() {
   const names = ids => ids.map(id => { const r = itemById(id); return r ? `${titleOf(r)} (${id})` : id; }).join(", ");
-  handDialog("Handover history", [el("ul", { class: "hist" }, handovers.map(h => el("li", {},
-    el("b", {}, `${Who(h.from)} → ${who(h.to)}`), " ",
-    el("span", { class: "pill " + (h.status === "accepted" ? "ok" : h.status === "pending" ? "warn" : "bad") }, h.status),
-    el("div", { class: "fine" }, `${h.sent} · ${itemCount(h.items.length)}${h.note ? " · " + h.note : ""}`),
-    h.notReceived.length ? el("div", { class: "fine" }, "Not received: " + names(h.notReceived)) : null,
-    h.reply ? el("div", { class: "fine" }, "Reply: " + h.reply) : null)))],
+  const last = handovers.slice(0, 5); // newest first
+  const th = t => el("th", {}, t);
+  const notes = h => [h.note, h.notReceived.length ? "Not received: " + names(h.notReceived) : "", h.reply ? "Reply: " + h.reply : ""].filter(Boolean);
+  const table = el("div", { class: "tbl hist" }, el("table", {},
+    el("thead", {}, el("tr", {}, th("Sent"), th("From"), th("To"), th("Items"), th("Status"), th("Notes"))),
+    el("tbody", {}, last.map(h => el("tr", {},
+      el("td", { class: "nowrap" }, ...h.sent.split(" ").flatMap((p, i) => i ? [el("br"), p] : [p.replace(/^\d{4}-/, "")])), el("td", {}, Who(h.from)), el("td", {}, who(h.to)),
+      el("td", { title: names(h.items) }, h.items.length),
+      el("td", {}, el("span", { class: "pill " + (h.status === "accepted" ? "ok" : h.status === "pending" ? "warn" : "bad") }, h.status)),
+      el("td", {}, notes(h).map(n => el("div", {}, n))))))));
+  handDialog("Handover history", [table, el("p", { class: "fine" }, handovers.length > last.length
+    ? `Showing the latest ${last.length}. The Handovers tab in the sheet has every record.` : "The Handovers tab in the sheet has every record.")],
     [closeBtn("Close")]);
+  $("handDlg").classList.add("wide");
 }
 
 // ---------- Detail / edit / add ----------
