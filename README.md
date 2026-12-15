@@ -103,3 +103,8 @@ anything that didn't arrive, and taps **Accept**. Returning items works the same
 
 This needs the current `apps-script/Code.gs`: paste it into the script editor, then
 **Deploy → Manage deployments → Edit → New version**. No new permissions are asked for.
+
+## Releasing changes
+
+`index.html` loads `app.js`, `styles.css` and `config.js` with a `?v=` number. Bump that number
+in all three whenever you change any of them, so phones never mix a new page with an old script.
