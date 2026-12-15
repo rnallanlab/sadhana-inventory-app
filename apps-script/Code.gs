@@ -28,7 +28,8 @@
  * recorded in a "Handovers" tab. Viewers can send and accept their own handovers; editors
  * can also send items nobody holds yet, and cancel a pending handover.
  *
- * Permissions this script needs (see appsscript.json): this spreadsheet only, calling
+ * Permissions this script needs (see appsscript.json): this spreadsheet only, sending the
+ * handover emails, calling
  * Google to verify sign-ins, and Drive access limited to the files this script
  * creates (its photo folder). It can't see anything else in your Drive.
  */
@@ -45,6 +46,10 @@ const HANDOVER_HEADERS = ["ID", "Sent", "From", "To", "Items", "Note", "Status",
 const WITH_HEADERS = ["with", "heldby", "holder"];
 const TO_HEADERS = ["sendingto", "pendingto"];
 const STATUS_HEADERS = ["status", "condition"];
+// Email the receiver when items are handed over. It is sent from the Google account that owns
+// this script (it shows in that account's Sent folder); replies go to the person handing over.
+const EMAIL_RECEIVER = true;
+const APP_URL = "https://rnallanlab.github.io/sadhana-inventory-app/";
 const HISTORY_LIMIT = 20;   // closed handovers sent to the page
 const MAX_NOTE = 500;
 // How long to remember the Access tab, in seconds (changes there apply after this).
@@ -448,7 +453,7 @@ function handover_(req, user, role) {
   if (!Object.prototype.hasOwnProperty.call(readAcl_(), to)) fail_("bad_request", "That person isn't on the access list.");
   if (to === user.email) fail_("bad_request", "Pick someone other than yourself.");
   const note = note_(req.note);
-  return withLock_(() => {
+  const done = withLock_(() => {
     const inv = holdings_();
     // Check every item before changing any, so a refused handover changes nothing.
     const rows = ids.map(id => {
@@ -472,6 +477,24 @@ function handover_(req, user, role) {
     });
     return { ok: true, id: hid };
   });
+  done.emailed = EMAIL_RECEIVER && emailReceiver_(user.email, to, ids, note);
+  return done;
+}
+
+// Best effort: a failed email never undoes the handover. Plain text only.
+function emailReceiver_(from, to, ids, note) {
+  try {
+    const names = {}; people_().forEach(p => { names[p.email] = p.name; });
+    const who = names[from] || from, n = ids.length + (ids.length === 1 ? " item" : " items");
+    MailApp.sendEmail({
+      to: to, replyTo: from, name: "Sadhana Inventory",
+      subject: who + " is handing you " + n,
+      body: who + " is handing you " + n + ": " + ids.join(", ") + "." + (note ? "\n\nNote: " + note : "") +
+        "\n\nSign in to check the items and accept them:\n" + APP_URL +
+        "\n\nYou can reply to this email to reach " + who + ". You only need to accept what has actually arrived."
+    });
+    return true;
+  } catch (err) { console.warn("Could not email %s: %s", to, err); return false; }
 }
 
 function pending_(hid) {

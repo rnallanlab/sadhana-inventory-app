@@ -725,8 +725,10 @@ function openSend() {
   to.addEventListener("change", paint);
   send.addEventListener("click", () => {
     const ids = boxes.filter(b => b.checked).map(b => b.value), target = to.value, text = note.value.trim();
-    handAction(send, "handover", { ids, to: target, note: text }, () => handDialog("Sent to " + who(target), [
-      el("p", {}, `${itemCount(ids.length)} stay with you until ${who(target)} accepts.`)],
+    handAction(send, "handover", { ids, to: target, note: text }, res => handDialog("Sent to " + who(target), [
+      el("p", {}, `${itemCount(ids.length)} stay with you until ${who(target)} accepts.`),
+      el("p", { class: "fine" }, res.emailed ? `We emailed ${who(target)}. You can also tell them on WhatsApp.`
+        : `We couldn't email ${who(target)}, so please tell them yourself, for example on WhatsApp.`)],
       [closeBtn("Done"), whatsApp(target, ids.length, text)]));
   });
   handDialog("Hand over", [

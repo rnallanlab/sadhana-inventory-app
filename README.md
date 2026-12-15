@@ -108,3 +108,12 @@ This needs the current `apps-script/Code.gs`: paste it into the script editor, t
 
 `index.html` loads `app.js`, `styles.css` and `config.js` with a `?v=` number. Bump that number
 in all three whenever you change any of them, so phones never mix a new page with an old script.
+
+## Handover emails
+
+When items are handed over, the receiver gets an email from the Google account that owns the
+script, with the sender as the reply-to. This needs one extra permission (send email): after
+pasting the new `Code.gs`, open the script editor, run any function once (for example `setup`),
+click through Google's approval, then **Deploy → Manage deployments → Edit → New version**.
+A normal Gmail account can send about 100 emails a day. Set `EMAIL_RECEIVER` to `false` in
+`Code.gs` to turn the emails off.
