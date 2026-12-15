@@ -14,12 +14,26 @@
 <header>
   <div class="wrap">
     <h1>Sadhana Inventory</h1>
+    <button type="button" class="btn menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Menu" hidden>
+      <button type="button" data-tab="inv">Inventory</button>
+      <button type="button" data-tab="sum">Summary</button>
+      <button type="button" data-tab="wiring">Connection diagrams</button>
+      <button type="button" data-run="attnBtn">Needs attention</button>
+      <button type="button" data-run="histBtn">Handover history</button>
+      <button type="button" data-run="reloadBtn">Reload</button>
+    </nav>
     <div class="account" id="account" hidden>
-      <div class="whorow">
-        <p class="who" id="who" hidden></p>
-        <button type="button" class="btn small" id="signoutBtn">Sign out</button>
-      </div>
       <input id="q" type="search" placeholder="Search the inventory" aria-label="Search inventory">
+    </div>
+    <button type="button" class="btn profilebtn" id="profileBtn" aria-label="Your account" aria-expanded="false" aria-controls="profile" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7"/></svg>
+    </button>
+    <div class="menu profile" id="profile" hidden>
+      <p class="who" id="who" hidden></p>
+      <button type="button" id="signoutBtn">Sign out</button>
     </div>
   </div>
 </header>
@@ -88,21 +102,21 @@
     </div>
     <div class="diagram" id="wiringBox" hidden>
       <h2>Full diagram: all equipment</h2>
-      <div class="dscroll">
+      <div class="dscroll" data-zoom="wiringImg" title="Tap to enlarge">
         <img id="wiringImg" width="1344" height="756" alt="Six microphones connect by XLR cables to channels 1 to 6 of the Yamaha MG16XU mixer. Two Bose L1 speakers connect to the mixer outputs by quarter-inch cables that are not in the inventory. Both speakers use IEC power cables; the mixer power cord is not listed either.">
       </div>
-      <p class="fine">Swipe sideways on a phone, or <a href="diagram.svg" target="_blank" rel="noopener">open full size</a>.</p>
+      <p class="fine">Tap the diagram to enlarge it, or <a href="diagram.svg" target="_blank" rel="noopener">open it on its own</a>.</p>
     </div>
     <div class="diagram" id="mapBox">
       <h2>Wiring map: coloured lines</h2>
-      <p class="fine">Tap a part to see its picture.</p>
-      <div class="dscroll">
+      <p class="fine">Tap the diagram to enlarge it, then tap a part to see its picture.</p>
+      <div class="dscroll" data-zoom="mapImg" title="Tap to enlarge">
         <div class="hot" id="mapHot">
           <img id="mapImg" width="1200" height="915" alt="Colour-coded map: six XLR mic cables to mixer channels 1 to 6; quarter-inch cables from Stereo Out L and R to channel 2 of each Bose speaker; power cables from both speakers and the mixer to the power strip. Dashed cables are not in the inventory. The four stands, two extension pairs, two slip covers, two travel bags and the spare cable are listed with their equipment or as stored.">
         </div>
       </div>
       <p class="note"><b>Speaker cable:</b> run a ¼″ cable from the mixer's <b>Stereo Out</b> to <b>Channel 2</b> on the Bose, with its switch on Line Level. Channel 1 (XLR) on the Bose is for a microphone only.</p>
-      <p class="fine">Swipe sideways on a phone, or <a href="wiring-map.svg" target="_blank" rel="noopener">open full size</a>.</p>
+      <p class="fine"><a href="wiring-map.svg" target="_blank" rel="noopener">Open the map on its own</a>.</p>
     </div>
   </div>
 </section>
@@ -142,6 +156,11 @@
     <p class="ferr" id="hErr" hidden></p>
     <div class="dfoot" id="hFoot"></div>
   </div>
+</dialog>
+
+<dialog id="zoomDlg" class="zoom" aria-labelledby="zoomTitle">
+  <div class="zhead"><h2 id="zoomTitle"></h2><button type="button" class="btn" data-close>Close</button></div>
+  <div class="zbody" id="zoomBody"></div>
 </dialog>
 
 <dialog id="settings" aria-labelledby="sTitle">

@@ -14,18 +14,24 @@ input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Header */
 header{background:var(--hero);color:#f2f1ed;padding:24px 0 20px;border-bottom:6px solid var(--acc)}
-header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-start;justify-content:space-between}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 header h1{font-size:clamp(30px,4vw,44px);font-weight:800}
-.account{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto;flex:0 1 420px}
-.whorow{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
-.who{font-size:13px;color:#b9bac0;margin:0;text-align:right;overflow-wrap:anywhere}
-.who b{color:#f2f1ed;font-weight:600}
-.role{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#23252b;color:#f2f1ed;margin-left:6px}
+header .wrap{position:relative}
+header h1{margin-right:auto}
+.account{flex:0 1 380px}
+.who{font-size:14px;color:var(--mute);margin:0;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.who b{display:block;color:var(--ink);font-weight:600}
+.role{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--ph);color:var(--ink);margin-top:6px}
 .role.ed{background:var(--acc);color:#fff}
+.profilebtn{width:44px;padding:0;border-radius:999px}
+.profilebtn svg,.menubtn svg{width:24px;height:24px;flex:none}
+.menu{flex-direction:column;position:absolute;top:calc(100% - 4px);right:12px;z-index:20;min-width:240px;max-width:calc(100vw - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0006;padding:6px}
+.menu button{min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
+.menu button:hover{background:var(--ph)}
+.profile{display:flex}
 header .btn{background:#23252b;border-color:#3a3d45;color:#f2f1ed}
 header input[type=search]{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid #3a3d45;border-radius:8px;background:#23252b;color:#f2f1ed;min-height:44px}
 header input::placeholder{color:#9a9ca3}
-@media(max-width:600px){.account{flex-basis:100%;align-items:stretch}.whorow{justify-content:space-between}.who{text-align:left}}
 
 /* Panels */
 .tabs{border-bottom:1px solid var(--line);background:var(--card)}
@@ -196,12 +202,21 @@ figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
 .wiring .dpick{margin-bottom:10px;max-width:100%}
 .diagram{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:8px}
 .diagram h2{font-size:18px;padding:14px 0 12px}
-.wiring .dscroll{overflow-x:auto;border-radius:8px}
-.wiring img{display:block;width:100%;min-width:1000px;max-width:1344px;height:auto;margin:0 auto}
-.hot{position:relative;min-width:900px;max-width:1200px;margin:0 auto}
-.wiring #mapImg{min-width:0;border-radius:8px}
+.wiring .dscroll{border-radius:8px;cursor:zoom-in}
+.wiring img{display:block;width:100%;max-width:1344px;height:auto;margin:0 auto}
+.hot{position:relative;max-width:1200px;margin:0 auto}
+.wiring #mapImg{border-radius:8px}
 .hot button{position:absolute;padding:0;border:2px solid transparent;border-radius:10px;background:transparent;cursor:zoom-in}
 .hot button:hover{border-color:var(--acc);background:#e5322d1f}
+/* Enlarged diagram: full screen, scrolls both ways, pinch-zoom also works */
+dialog.zoom{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;display:none;flex-direction:column;background:#fff}
+dialog.zoom[open]{display:flex}
+.zhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.zhead h2{font-size:18px}
+.zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.zhot{width:max(100%,1100px);max-width:none;margin:0}
+.zhot img{display:block;width:100%;height:auto}
+.zbody .hot{max-width:none}
 .partpics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .partpics figure{margin:0}
 .partpics img{display:block;width:100%;max-height:60dvh;object-fit:contain;background:var(--ph);border-radius:10px}
@@ -231,5 +246,37 @@ a.btn{text-decoration:none}
 .hbad{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);min-height:44px;cursor:pointer}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{padding:10px 0;border-top:1px solid var(--line)}
+
+/* Phones: a three-line menu instead of the tab bar, and a short header */
+.menubtn,.menu:not(.profile),.setbar.phone{display:none}
+@media(max-width:700px){
+  header{padding:10px 0 12px;border-bottom-width:4px}
+  header .wrap{gap:8px}
+  header h1{font-size:22px}
+  .menubtn{display:inline-flex;padding:0 10px}
+  .menu:not(.profile){display:flex}
+  .menu button[aria-current=true]{background:var(--ph);color:var(--acc)}
+  .account{flex-basis:100%;order:1}
+  .tabs{display:none}
+  header input[type=search]{min-height:40px;padding:8px 12px}
+  body[data-tab=wiring] .account{display:none}
+  body[data-tab=inv] .summary,body[data-tab=inv] .holders{display:none}
+  body[data-tab=sum] .bar,body[data-tab=sum] main{display:none}
+  body[data-tab=wiring] .holders{display:none}
+  .setbar.phone{display:flex}
+  .hand{padding-top:10px}
+  .summary{padding:14px 0}
+  .stats div{padding:10px}
+  .bar{position:static;padding:8px 0}
+  .bar .btn,.bar select,.seg button{min-height:40px;padding:0 12px}
+  #reloadBtn,#histBtn{display:none}
+  .tools{margin:0}
+  main{padding:14px 0 40px}
+  .wiring{padding-top:12px}
+  .diagram{padding:0 10px}
+  .hot button{pointer-events:none}
+  .zhot .hot button,.zbody .hot button{pointer-events:auto}
+  .zhot{width:1100px}
+}
 
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}

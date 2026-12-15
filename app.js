@@ -105,11 +105,13 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false; me = ""; people = []; handovers = [];
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "menuBtn", "menu", "profileBtn", "profile"]) $(id).hidden = true;
   $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   if ($("partDlg").open) $("partDlg").close();
+  if ($("zoomDlg").open) $("zoomDlg").close();
+  $("zoomBody").replaceChildren();
   if ($("handDlg").open) $("handDlg").close();
   $("partPics").replaceChildren(); $("handWrap").replaceChildren(); $("hBody").replaceChildren();
   showMsg("Signed out.", "");
@@ -312,12 +314,23 @@ const PARTS = [
   ...[[40, 1], [960, 2]].map(([x, n]) => ({ name: "Bose L1 speaker " + n, box: [x, 500, 200, 130], art: "speaker", match: r => /bose/i.test(titleOf(r)) && keyFor(r) === "PA" })),
   { name: "Power strip", box: [440, 600, 320, 58], art: "power-strip", match: r => /strip|surge|power bar/i.test(titleOf(r)) },
 ];
-function buildHotspots() {
-  $("mapHot").append(...PARTS.map(p => {
+function buildHotspots(box = $("mapHot")) {
+  box.append(...PARTS.map(p => {
     const [x, y, w, h] = p.box;
     return el("button", { type: "button", "aria-label": "Show " + p.name, title: p.name, onclick: () => showPart(p),
       style: `left:${x / 12}%;top:${y / 9.15}%;width:${w / 12}%;height:${h / 9.15}%` });
   }));
+}
+// Tap a diagram to open it large in a full-screen view; close it to go back to fit-to-width.
+function openZoom(imgId) {
+  const src = $(imgId), map = imgId === "mapImg";
+  const img = el("img", { src: src.src, alt: src.alt, width: src.getAttribute("width"), height: src.getAttribute("height") });
+  const body = $("zoomBody");
+  if (map) { const hot = el("div", { class: "hot zhot" }, img); buildHotspots(hot); body.replaceChildren(hot); }
+  else body.replaceChildren(el("div", { class: "zhot" }, img));
+  $("zoomTitle").textContent = map ? "Wiring map" : "Full diagram";
+  $("zoomDlg").showModal();
+  body.scrollTo(0, 0);
 }
 function showPart(p) {
   const d = $("partDlg"), pics = $("partPics"), note = $("partNote");
@@ -348,7 +361,7 @@ async function start() {
     started = false;
     return;
   }
-  for (const id of ["tabs", "account"]) $(id).hidden = false;
+  for (const id of ["tabs", "account", "menuBtn", "profileBtn"]) $(id).hidden = false;
   showTab(tab);
   $("wiringImg").src = "diagram.svg"; // pictures are only fetched once signed in
   $("mapImg").src = "wiring-map.svg";
@@ -465,10 +478,13 @@ function showDiagram(name) {
 
 // The page has two panels; the last one opened is remembered.
 function showTab(name) {
-  tab = name === "wiring" ? "wiring" : "inv";
+  tab = name === "wiring" || name === "sum" ? name : "inv";
   try { localStorage.setItem("inv.tab", tab); } catch { /* ignore */ }
-  for (const id of ["inv", "wiring"]) $(id).hidden = id !== tab;
-  $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  // "sum" is a view of its own only on phones; wider screens show it above the items.
+  document.body.dataset.tab = tab;
+  const panel = tab === "wiring" ? "wiring" : "inv";
+  for (const id of ["inv", "wiring"]) $(id).hidden = id !== panel;
+  $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === panel)));
 }
 
 function filtered() {
@@ -490,7 +506,10 @@ function render() {
   if (curSet && !members(curSet).length) curSet = "";
   const list = filtered();
   $("none").hidden = list.length > 0 || rows.length === 0;
-  $("list").replaceChildren(curSet ? setBar() : "", view === "table" ? table(list) : cards(list));
+  // On phones the filter's own button is inside the menu, so say what is being shown.
+  const attnBar = attnOnly ? el("div", { class: "setbar phone" }, el("span", {}, "Showing items that need attention"),
+    el("button", { type: "button", class: "btn small", onclick: () => $("attnBtn").click() }, "Show all items")) : "";
+  $("list").replaceChildren(attnBar, curSet ? setBar() : "", view === "table" ? table(list) : cards(list));
   if (!rows.length) $("list").replaceChildren(el("p", { class: "none" }, canEdit ? "The sheet has no items yet. Use “Add item” to add the first one." : "The sheet has no items yet."));
   if (view === "cards") loadThumbs();
 }
@@ -947,8 +966,47 @@ $("handBtn").addEventListener("click", openSend);
 $("histBtn").addEventListener("click", openHistory);
 $("dClose").addEventListener("click", () => $("detail").close());
 buildHotspots();
+document.querySelectorAll("[data-zoom]").forEach(b => {
+  b.tabIndex = 0; b.setAttribute("role", "button");
+  b.setAttribute("aria-label", "Enlarge the diagram");
+  b.addEventListener("click", e => { if (!e.target.closest(".hot button")) openZoom(b.dataset.zoom); });
+  b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === b) { e.preventDefault(); openZoom(b.dataset.zoom); } });
+});
 $("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("partDlg").close(); }); // tap outside to close
 $("q").addEventListener("input", () => { if (tab !== "inv") showTab("inv"); render(); });
+// Phone menu: the three lines at the top right.
+// The profile icon opens a second small panel the same way, on every screen size.
+const POPS = { menu: "menuBtn", profile: "profileBtn" };
+function togglePop(id, open) {
+  for (const [pop, btn] of Object.entries(POPS)) {
+    const on = open && pop === id;
+    $(pop).hidden = !on;
+    $(btn).setAttribute("aria-expanded", String(on));
+  }
+}
+function toggleMenu(open) {
+  togglePop("menu", open);
+  if (!open) return;
+  $("menu").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
+  const attn = $("menu").querySelector('[data-run="attnBtn"]');
+  attn.hidden = $("attnBtn").hidden;
+  attn.textContent = `Needs attention (${$("sBad").textContent})`;
+  $("menu").querySelector('[data-run="histBtn"]').hidden = $("histBtn").hidden;
+}
+$("menuBtn").addEventListener("click", () => toggleMenu($("menu").hidden));
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  toggleMenu(false);
+  if (b.dataset.tab) { showTab(b.dataset.tab); window.scrollTo({ top: 0 }); }
+  else $(b.dataset.run).click();
+});
+$("profileBtn").addEventListener("click", () => togglePop("profile", $("profile").hidden));
+document.addEventListener("click", e => { if (!e.target.closest("#menu, #menuBtn, #profile, #profileBtn")) togglePop("menu", false); });
+document.addEventListener("keydown", e => {
+  const open = Object.keys(POPS).find(id => !$(id).hidden);
+  if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
+});
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
