@@ -100,8 +100,11 @@
     </div>
     <div class="diagram" id="mapBox" hidden>
       <h2>Wiring map: coloured lines</h2>
+      <p class="fine">Tap a part to see its picture.</p>
       <div class="dscroll">
-        <img id="mapImg" width="1200" height="760" alt="Colour-coded map: six XLR mic cables to mixer channels 1 to 6; quarter-inch cables from Stereo Out L and R to channel 2 of each Bose speaker; power cables from both speakers and the mixer to the power strip. Dashed cables are not in the inventory.">
+        <div class="hot" id="mapHot">
+          <img id="mapImg" width="1200" height="760" alt="Colour-coded map: six XLR mic cables to mixer channels 1 to 6; quarter-inch cables from Stereo Out L and R to channel 2 of each Bose speaker; power cables from both speakers and the mixer to the power strip. Dashed cables are not in the inventory.">
+        </div>
       </div>
       <p class="fine">Swipe sideways on a phone, or <a href="wiring-map.svg" target="_blank" rel="noopener">open full size</a>.</p>
     </div>
@@ -126,6 +129,13 @@
   <div class="dlg">
     <div class="dhead"><h2 id="pTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     <div class="dbody"><img id="pImg" alt=""><p class="fine" id="pNote"></p></div>
+  </div>
+</dialog>
+
+<dialog id="partDlg" class="photodlg" aria-labelledby="partTitle">
+  <div class="dlg">
+    <div class="dhead"><h2 id="partTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody"><div class="partpics" id="partPics"></div><p class="fine" id="partNote"></p></div>
   </div>
 </dialog>
 

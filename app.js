@@ -109,6 +109,8 @@ function signOut() {
   $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
+  if ($("partDlg").open) $("partDlg").close();
+  $("partPics").replaceChildren();
   showMsg("Signed out.", "");
 }
 
@@ -295,6 +297,45 @@ async function prepPhoto(file) {
     if (!full || full.length > 6e6) throw new Error("That photo couldn't be prepared for upload.");
     return { full, thumb };
   } finally { URL.revokeObjectURL(u); }
+}
+
+// ---------- Wiring map parts ----------
+// Clicking a part of the map shows the photos of the matching inventory items, or a
+// drawing while there are none. Boxes are in the map's own 1200 x 760 coordinates.
+const MICS = ["Vocal 1", "Vocal 2", "Vocal 3", "Vocal 4", "Vocal 5"];
+const PARTS = [
+  ...MICS.map((n, i) => ({ name: n + " (Shure SM58)", box: [75 + 130 * i, 70, 110, 90], art: "vocal-mic", match: r => /sm[\s-]?58/i.test(titleOf(r)) })),
+  { name: "Instrument mic (Shure SM57)", box: [725, 70, 110, 90], art: "instrument-mic", match: r => /sm[\s-]?57/i.test(titleOf(r)) },
+  { name: "Yamaha MG16XU mixer", box: [280, 290, 640, 170], art: "mixer", match: r => /mg[\s-]?16/i.test(titleOf(r)) },
+  ...[[40, 1], [960, 2]].map(([x, n]) => ({ name: "Bose L1 speaker " + n, box: [x, 500, 200, 130], art: "speaker", match: r => /bose/i.test(titleOf(r)) && keyFor(r) === "PA" })),
+  { name: "Power strip", box: [440, 600, 320, 58], art: "power-strip", match: r => /strip|surge|power bar/i.test(titleOf(r)) },
+];
+function buildHotspots() {
+  $("mapHot").append(...PARTS.map(p => {
+    const [x, y, w, h] = p.box;
+    return el("button", { type: "button", "aria-label": "Show " + p.name, title: p.name, onclick: () => showPart(p),
+      style: `left:${x / 12}%;top:${y / 7.6}%;width:${w / 12}%;height:${h / 7.6}%` });
+  }));
+}
+function showPart(p) {
+  const d = $("partDlg"), pics = $("partPics"), note = $("partNote");
+  const shots = rows.filter(r => p.match(r) && photoOf(r)).slice(0, 6);
+  d.dataset.part = p.name;
+  $("partTitle").textContent = p.name;
+  if (shots.length) {
+    note.textContent = "";
+    pics.replaceChildren(...shots.map(r => {
+      const id = photoOf(r), img = el("img", { alt: titleOf(r) }), cap = el("figcaption", {}, titleOf(r) + " · loading…");
+      if (thumbs.get(id)) img.src = thumbs.get(id);
+      fullPhoto(id).then(u => { img.src = u; cap.textContent = titleOf(r); })
+        .catch(e => { if (!(e instanceof AuthError)) cap.textContent = titleOf(r) + ": " + e.message; });
+      return el("figure", {}, img, cap);
+    }));
+  } else {
+    pics.replaceChildren(el("figure", { class: "art" }, el("img", { src: `parts/${p.art}.svg`, alt: "Drawing of " + p.name })));
+    note.textContent = "This is a drawing." + (canEdit ? " Add a photo to this item in the Inventory panel and it will show here instead." : "");
+  }
+  if (!d.open) d.showModal();
 }
 
 async function start() {
@@ -708,6 +749,8 @@ $("settingsBtn1").addEventListener("click", openSettings);
 $("settingsBtn2").addEventListener("click", openSettings);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
 $("dClose").addEventListener("click", () => $("detail").close());
+buildHotspots();
+$("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("partDlg").close(); }); // tap outside to close
 $("q").addEventListener("input", () => { if (tab !== "inv") showTab("inv"); render(); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
 $("st").addEventListener("change", render);

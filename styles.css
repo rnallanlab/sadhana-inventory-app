@@ -199,7 +199,15 @@ figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
 .wiring .dscroll{overflow-x:auto;border-radius:8px}
 .wiring img{display:block;width:100%;min-width:1000px;max-width:1344px;height:auto;margin:0 auto}
 .wiring #guideImg{min-width:760px;max-width:960px}
-.wiring #mapImg{min-width:900px;max-width:1200px;border-radius:8px}
+.hot{position:relative;min-width:900px;max-width:1200px;margin:0 auto}
+.wiring #mapImg{min-width:0;border-radius:8px}
+.hot button{position:absolute;padding:0;border:2px solid transparent;border-radius:10px;background:transparent;cursor:zoom-in}
+.hot button:hover{border-color:var(--acc);background:#e5322d1f}
+.partpics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.partpics figure{margin:0}
+.partpics img{display:block;width:100%;max-height:60dvh;object-fit:contain;background:var(--ph);border-radius:10px}
+.partpics .art img{background:#fff;padding:12px;height:min(60dvh,420px)}
+.partpics figcaption{font-size:13px;color:var(--mute);padding:6px 0}
 .wiring .note{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:light-dark(#fff0d6,#3a2a10);color:light-dark(#6b4100,#ffd08a);font-size:14px}
 .wiring .fine{margin:8px 0 12px}
 .wiring a{color:var(--acc)}
