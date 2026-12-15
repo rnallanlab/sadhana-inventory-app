@@ -147,6 +147,7 @@ const ROLE_NAMES = {
   name: ["brandmodel", "name", "item", "model", "brand", "title"], sn: ["serialnumber", "serial", "sn", "serialno"],
   loc: ["location", "where"], status: ["status", "condition"],
   notes: ["keyspecificationsnotes", "notes", "specs", "keyspecifications", "description"],
+  photo: ["photos", "photo", "picture", "pictures", "image", "images"],
 };
 function detectRoles(h) {
   const n = h.map(norm), r = {};
@@ -158,6 +159,89 @@ function detectRoles(h) {
 }
 const val = (row, role) => roles[role] == null ? "" : String(row.v[roles[role]] ?? "").trim();
 const label = (h, i) => h || "Column " + colL(i);
+const titleOf = r => val(r, "name") || val(r, "id") || "Item";
+
+// ---------- Photos ----------
+// One photo per item. The sheet's Photos cell holds the Drive link; the API serves the
+// picture itself, so the file stays private. Downloaded pictures are kept in memory.
+const photoIdOf = v => (String(v || "").match(/[-\w]{25,}/) || [""])[0];
+const photoOf = r => r && roles.photo != null ? photoIdOf(r.v[roles.photo]) : "";
+const thumbs = new Map(), fulls = new Map(); // drive id -> data: URL (null = couldn't load)
+let thumbBusy = false;
+
+async function loadThumbs() {
+  if (thumbBusy) return;
+  thumbBusy = true;
+  try {
+    for (;;) {
+      if (view !== "cards") break;
+      const need = [...new Set(filtered().map(photoOf).filter(id => id && !thumbs.has(id)))].slice(0, 24);
+      if (!need.length) break;
+      let res;
+      try { res = await api("photos", { ids: need, size: "thumb" }); }
+      catch (e) { if (!(e instanceof AuthError)) need.forEach(id => thumbs.set(id, null)); break; }
+      need.forEach(id => thumbs.set(id, res.images?.[id] || null));
+      paintThumbs();
+    }
+  } finally { thumbBusy = false; paintThumbs(); }
+}
+function paintThumbs() {
+  document.querySelectorAll("[data-ph]").forEach(n => {
+    if (!thumbs.has(n.dataset.ph)) return;
+    const u = thumbs.get(n.dataset.ph);
+    delete n.dataset.ph;
+    if (u) { n.classList.add("pic"); n.replaceChildren(el("img", { src: u, alt: "" })); }
+  });
+}
+async function fullPhoto(id) {
+  if (fulls.get(id)) return fulls.get(id);
+  const res = await api("photos", { ids: [id], size: "full" });
+  const u = res.images?.[id];
+  if (!u) throw new Error("This photo couldn't be loaded. It may have been removed from Drive.");
+  fulls.set(id, u);
+  return u;
+}
+function showPhoto(id, title) {
+  const d = $("photoDlg"), img = $("pImg"), note = $("pNote");
+  d.dataset.id = id;
+  $("pTitle").textContent = title;
+  const quick = fulls.get(id) || thumbs.get(id);
+  img.hidden = !quick; if (quick) img.src = quick;
+  note.textContent = fulls.get(id) ? "" : "Loading photo…";
+  if (!d.open) d.showModal();
+  if (!fulls.get(id)) fullPhoto(id).then(u => { if (d.dataset.id === id) { img.src = u; img.hidden = false; note.textContent = ""; } })
+    .catch(e => { if (d.dataset.id === id && !(e instanceof AuthError)) note.textContent = e.message; });
+}
+const photoLink = (id, title) => el("button", { type: "button", class: "lnk",
+  onclick: e => { e.stopPropagation(); showPhoto(id, title); }, onkeydown: e => e.stopPropagation() }, "View photo");
+
+// Shrink on the phone before upload: ~1600px for viewing, ~400px for cards.
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => res({ i, u });
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Error("This photo can't be opened here. Try a JPEG or PNG (iPhone HEIC photos work when uploaded from the phone).")); };
+    i.src = u;
+  });
+}
+function shrink(img, max, q) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q).split(",")[1];
+}
+async function prepPhoto(file) {
+  if (file.type && !file.type.startsWith("image/")) throw new Error("That file isn't a photo.");
+  const { i, u } = await loadImg(file);
+  try {
+    const full = shrink(i, 1600, 0.82), thumb = shrink(i, 400, 0.72);
+    if (!full || full.length > 6e6) throw new Error("That photo couldn't be prepared for upload.");
+    return { full, thumb };
+  } finally { URL.revokeObjectURL(u); }
+}
 
 async function start() {
   $("signin").hidden = true;
@@ -258,6 +342,7 @@ function render() {
   $("none").hidden = list.length > 0 || rows.length === 0;
   $("list").replaceChildren(view === "table" ? table(list) : cards(list));
   if (!rows.length) $("list").replaceChildren(el("p", { class: "none" }, canEdit ? "The sheet has no items yet. Use “Add item” to add the first one." : "The sheet has no items yet."));
+  if (view === "cards") loadThumbs();
 }
 
 function cards(list) {
@@ -282,12 +367,20 @@ function card(r) {
   return el("article", { class: "card" + (roles.status != null && sc !== "ok" ? " dim" : ""), tabindex: "0", role: "button",
     "aria-label": (val(r, "name") || val(r, "id")) + ", open details",
     onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-    el("div", { class: "ic" }, svg(iconFor(r))),
+    cardPic(r),
     el("div", { class: "body" },
       el("div", { class: "id" }, val(r, "id")),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
       meta.length ? el("dl", { class: "meta" }, meta) : null,
       val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
+}
+
+function cardPic(r) {
+  const id = photoOf(r), u = id && thumbs.get(id);
+  if (u) return el("div", { class: "ic pic" }, el("img", { src: u, alt: "" }));
+  const n = el("div", { class: "ic" }, svg(iconFor(r)));
+  if (id && !thumbs.has(id)) n.dataset.ph = id;
+  return n;
 }
 
 function table(list) {
@@ -299,6 +392,7 @@ function table(list) {
       tbody.append(el("tr", { tabindex: "0", onclick: () => openDetail(r), onkeydown: e => { if (e.key === "Enter") openDetail(r); } },
         cols.map(i => {
           if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
+          if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
           return el("td", { class: i === roles.id ? "idc" : r.v[i].length > 60 ? "long" : null }, r.v[i]);
         })));
     }
@@ -316,23 +410,27 @@ function setView(v) {
 }
 
 // ---------- Detail / edit / add ----------
-let dRow = null, dMode = "view";
+let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
 
-function openDetail(r, mode = "view") {
+function openDetail(r, mode = "view", keepPhoto = false) {
   dRow = r; dMode = mode;
+  if (!keepPhoto) pending = null;
   const isAdd = mode === "add";
   $("dId").textContent = isAdd ? "" : val(r, "id");
   $("dTitle").textContent = isAdd ? "Add item" : (val(r, "name") || val(r, "id") || "Item");
   $("dErr").hidden = true;
   const body = $("dBody"), foot = $("dFoot");
   if (mode === "view") {
-    body.replaceChildren(el("dl", { class: "kv" }, headers.flatMap((h, i) => [el("dt", {}, label(h, i)),
-      el("dd", {}, i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]) : (r.v[i] || "—"))])));
+    const pid = photoOf(r);
+    body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => [el("dt", {}, label(h, i)),
+      el("dd", {}, i === roles.photo ? (pid ? photoLink(pid, titleOf(r)) : "—")
+        : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]) : (r.v[i] || "—"))])));
     foot.replaceChildren(
       canEdit ? el("button", { type: "button", class: "btn primary", onclick: () => openDetail(r, "edit") }, "Edit") : null,
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
-    body.replaceChildren(...headers.map((h, i) => {
+    body.replaceChildren(photoField(r), ...headers.map((h, i) => {
+      if (i === roles.photo) return "";
       const long = i === roles.notes || (r && r.v[i].length > 60);
       const attrs = { name: "c" + i, autocomplete: "off", "data-i": i };
       const input = long ? el("textarea", attrs) : el("input", attrs);
@@ -351,19 +449,74 @@ function openDetail(r, mode = "view") {
   if (mode !== "view") body.querySelector("input:not([readonly]),textarea")?.focus();
 }
 
+function viewPic(r, id) {
+  const img = el("img", { alt: "Photo of " + titleOf(r) }), cap = el("figcaption");
+  const fig = el("figure", { class: "photo", title: "Open larger", onclick: () => showPhoto(id, titleOf(r)) }, img, cap);
+  const set = u => { img.src = u; img.hidden = false; };
+  const quick = fulls.get(id) || thumbs.get(id);
+  if (quick) set(quick); else { img.hidden = true; cap.textContent = "Loading photo…"; }
+  if (!fulls.get(id)) fullPhoto(id).then(u => { set(u); cap.textContent = ""; })
+    .catch(e => { if (!(e instanceof AuthError)) cap.textContent = e.message; });
+  return fig;
+}
+
+// Photo picker in the edit and add forms. The photo uploads when the item is saved.
+function photoField(r) {
+  const id = photoOf(r);
+  const prev = el("div", { class: "pprev" }), note = el("p", { class: "fine" });
+  const input = el("input", { type: "file", accept: "image/*", hidden: true });
+  const pick = el("button", { type: "button", class: "btn", onclick: () => input.click() }, id ? "Replace photo" : "Add photo");
+  const rm = id ? el("button", { type: "button", class: "btn", onclick: () => { pending = pending === "remove" ? null : "remove"; paint(); } }) : null;
+  function paint() {
+    const src = pending && pending !== "remove" ? "data:image/jpeg;base64," + pending.thumb
+      : pending === "remove" ? null : (fulls.get(id) || thumbs.get(id));
+    prev.replaceChildren(src ? el("img", { src, alt: "" })
+      : el("span", {}, pending === "remove" ? "Photo will be removed when you save." : id ? "Loading photo…" : "No photo yet."));
+    note.textContent = pending && pending !== "remove" ? "New photo. It uploads when you save." : "";
+    pick.textContent = pending && pending !== "remove" ? "Choose a different photo" : id ? "Replace photo" : "Add photo";
+    if (rm) rm.textContent = pending === "remove" ? "Keep photo" : "Remove photo";
+  }
+  input.addEventListener("change", async () => {
+    const f = input.files[0];
+    input.value = "";
+    if (!f) return;
+    note.textContent = "Preparing photo…"; pick.disabled = true;
+    try { pending = await prepPhoto(f); paint(); }
+    catch (e) { note.textContent = e.message; }
+    finally { pick.disabled = false; }
+  });
+  paint();
+  if (id && !fulls.get(id)) fullPhoto(id).then(() => { if (prev.isConnected) paint(); })
+    .catch(e => { if (prev.isConnected && !(e instanceof AuthError) && !pending) prev.replaceChildren(el("span", {}, e.message)); });
+  return el("div", { class: "fld photofld" }, el("span", {}, "Photo"), prev, el("div", { class: "pbtns" }, pick, rm, input), note);
+}
+
+async function sendPhoto(id, old, p) {
+  const res = await api("setPhoto", p === "remove" ? { id, old, remove: true }
+    : { id, old, full: { mime: "image/jpeg", data: p.full }, thumb: { mime: "image/jpeg", data: p.thumb } });
+  const nid = photoIdOf(res.photo);
+  if (nid && p !== "remove") { fulls.set(nid, "data:image/jpeg;base64," + p.full); thumbs.set(nid, "data:image/jpeg;base64," + p.thumb); }
+}
+
 function dErr(msg) { $("dErr").textContent = msg; $("dErr").hidden = false; }
 
 async function save(isAdd) {
   if (!canEdit) return;
-  const vals = headers.map((_, i) => String($("dBody").querySelector(`[data-i="${i}"]`).value));
+  const vals = headers.map((_, i) => { const n = $("dBody").querySelector(`[data-i="${i}"]`); return n ? String(n.value) : (!isAdd && dRow ? dRow.v[i] : ""); });
+  const photo = pending;
   const btn = $("dSave"); btn.disabled = true; $("dErr").hidden = true;
+  const busy = t => { if (photo) btn.textContent = t; };
+  let step = "details";
   try {
     if (isAdd) {
       const id = vals[roles.id].trim();
       if (!id) { dErr("Item ID is required."); return; }
       vals[roles.id] = id;
       // The API re-checks the ID is unique and writes values exactly as typed.
+      busy("Saving…");
       await api("add", { headers, values: vals });
+      if (photo && photo !== "remove") { step = "photo"; busy("Uploading photo…"); await sendPhoto(id, "", photo); }
+      pending = null;
       await loadValues();
       const added = rows.find(r => val(r, "id") === id);
       if (added) openDetail(added); else $("detail").close();
@@ -371,17 +524,28 @@ async function save(isAdd) {
     } else {
       const id = val(dRow, "id");
       const changes = headers.map((_, i) => i).filter(i => vals[i] !== dRow.v[i]).map(i => ({ i, old: dRow.v[i], val: vals[i] }));
-      if (!changes.length) { openDetail(dRow); return; }
+      if (!changes.length && !photo) { openDetail(dRow); return; }
+      busy("Saving…");
       // The API finds the row by ID and refuses fields someone else changed since this page loaded.
-      await api("update", { headers, id, changes });
+      if (changes.length) await api("update", { headers, id, changes });
+      if (photo) { step = "photo"; busy(photo === "remove" ? "Removing photo…" : "Uploading photo…"); await sendPhoto(id, roles.photo == null ? "" : dRow.v[roles.photo], photo); }
+      pending = null;
       await loadValues();
       const fresh = rows.find(r => val(r, "id") === id);
       if (fresh) openDetail(fresh); else $("detail").close();
       showMsg(`Saved changes to \u201c${id}\u201d.`, "ok");
     }
   } catch (e) {
-    dErr(e instanceof AuthError ? "Your sign-in expired. Sign in again with the banner above, then press Save again." : (e.message || String(e)));
-  } finally { if (btn.isConnected) btn.disabled = false; }
+    const msg = e instanceof AuthError ? "Your sign-in expired. Sign in again with the banner above, then press Save again." : (e.message || String(e));
+    if (step === "photo") {
+      // The details were saved; show the fresh item in edit mode with the photo still waiting.
+      const id = isAdd ? vals[roles.id] : val(dRow, "id");
+      try { await loadValues(); } catch { /* keep the old data */ }
+      const fresh = rows.find(r => val(r, "id") === id);
+      if (fresh) openDetail(fresh, "edit", true);
+      dErr((isAdd ? "The item was added" : "Your other changes were saved") + ", but the photo wasn't: " + msg + " Press Save to try the photo again.");
+    } else dErr(msg);
+  } finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = isAdd ? "Add to sheet" : "Save changes"; } }
 }
 
 // ---------- Settings ----------

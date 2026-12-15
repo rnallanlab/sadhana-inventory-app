@@ -124,4 +124,20 @@ dialog::backdrop{background:#0009}
 .fld input[readonly]{opacity:.7}
 .ferr{margin:0 22px;padding:10px 12px;border-radius:8px;background:light-dark(#fde3e2,#3d1715);color:light-dark(#9c1c18,#ff9b97);font-size:14px}
 
+/* Photos */
+.card .ic.pic{height:180px;background:#000}
+.card .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;white-space:nowrap}
+figure.photo{margin:0 0 16px;cursor:zoom-in}
+figure.photo img,.photodlg img{display:block;width:100%;max-height:60dvh;object-fit:contain;background:var(--ph);border-radius:10px}
+figure.photo figcaption:empty{display:none}
+figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
+.photodlg{width:min(1000px,calc(100vw - 24px))}
+.photodlg img{max-height:calc(100dvh - 140px)}
+.pprev{min-height:80px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;padding:8px;margin-bottom:8px;color:var(--mute);font-size:14px}
+.pprev img{max-width:100%;max-height:240px;border-radius:8px;display:block}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.photofld .fine{margin:6px 0 0}
+.photofld .fine:empty{display:none}
+
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}

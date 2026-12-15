@@ -24,6 +24,8 @@ A web page (GitHub Pages) that shows and edits an equipment inventory kept in a 
 - **When changes apply:** edits to the Access tab take effect within about a minute.
 - **What the app can't touch:** the Access tab is never shown in the app or writable through it.
 
+**Photos:** one per item. Editors add, replace or remove it in the edit form; on a phone, **Add photo** offers the camera or the photo library. The page shrinks the photo (about 1600px, plus a 400px thumbnail for the cards) before uploading. The script saves both in a private Drive folder named **Sadhana Inventory Photos**, owned by the sheet owner, and puts the photo's Drive link in the item's **Photos** column. The column is added automatically on the first upload. Viewers get photos through the script, so the files are never shared publicly. A replaced or removed photo goes to the Drive trash, where it can be recovered for 30 days.
+
 No inventory data is stored in this repo.
 
 ```
@@ -52,19 +54,19 @@ Both can be overridden per browser in the in-app **Settings** dialog, or per lin
 1. Open the sheet → **Extensions → Apps Script**.
 2. Replace everything in `Code.gs` with `apps-script/Code.gs` from this repo. Save.
 3. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace it with `apps-script/appsscript.json`. Save.
-4. Choose the **`setup`** function in the toolbar and click **Run**. Approve the two permissions: *this spreadsheet* and *connect to an external service*, which is used to verify sign-ins. They're granted by *your* account to *your* script. Google shows "Google hasn't verified this app" for your own script: click **Advanced → Go to … (unsafe)**. `setup` creates the **Access** tab if it's missing. Add yourself there as `editor`.
+4. Choose the **`setup`** function in the toolbar and click **Run**. Approve the three permissions: *this spreadsheet*, *connect to an external service* (used to verify sign-ins), and *only the specific Google Drive files you use with this app* (the photo folder; the script can't see anything else in your Drive). They're granted by *your* account to *your* script. Google shows "Google hasn't verified this app" for your own script: click **Advanced → Go to … (unsafe)**. `setup` creates the **Access** tab if it's missing, and the photo folder. Add yourself there as `editor`.
 5. **Deploy → New deployment** → gear icon → **Web app**. Set **Execute as: Me** and **Who has access: Anyone**, then **Deploy**.
 6. Copy the **Web app URL** (ends in `/exec`) into `API_URL` in `config.js`.
 
 "Who has access: Anyone" is required so the page can call the script. The script itself refuses every request that doesn't carry a valid Google sign-in from someone listed in the Access tab.
 
-**After changing `Code.gs`:** use **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. Creating a *new* deployment gives a new URL.
+**After changing `Code.gs` or `appsscript.json`:** if the manifest asks for a new permission, run **`setup`** again first and approve it. Then use **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. Creating a *new* deployment gives a new URL.
 
 ## Sheet layout
 
 Row 1 holds column names; each row below is one item. Columns are read dynamically: add, rename or reorder them in the sheet freely. These names (case and spacing ignored) get special treatment on the cards:
 
-`ItemID` (required, unique; identifies the row when saving) · `Category` (use `Group / Subgroup`) · `BrandModel` · `SerialNumber` · `Location` · `Status` (`Operational` = green; `Missing`, `Broken`, `Retired`, `Lost` = red; anything else = amber) · `KeySpecificationsNotes`
+`ItemID` (required, unique; identifies the row when saving) · `Category` (use `Group / Subgroup`) · `BrandModel` · `SerialNumber` · `Location` · `Status` (`Operational` = green; `Missing`, `Broken`, `Retired`, `Lost` = red; anything else = amber) · `KeySpecificationsNotes` · `Photos` (managed by the app: holds the photo's Drive link; edit photos from the app, not by typing in this column)
 
 ## How saving works
 
