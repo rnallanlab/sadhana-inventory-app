@@ -105,7 +105,8 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = "";
   $("list").replaceChildren();
-  for (const id of ["wiring", "bar", "main", "stats", "who", "addBtn"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn"]) $(id).hidden = true;
+  $("sumLists").replaceChildren(); $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   showMsg("Signed out.", "");
@@ -173,6 +174,8 @@ let thumbBusy = false;
 // ---------- Sets ----------
 // Items with the same value in the "Set" column belong together (e.g. a PA and its cover).
 let curSet = "";
+let tab = "inv";
+try { tab = localStorage.getItem("inv.tab") || "inv"; } catch { /* ignore */ }
 const setOf = r => val(r, "set");
 const sameSet = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const members = name => rows.filter(r => setOf(r) && sameSet(setOf(r), name));
@@ -302,9 +305,11 @@ async function start() {
     started = false;
     return;
   }
-  for (const id of ["wiring", "bar", "main"]) $(id).hidden = false;
+  for (const id of ["tabs", "account"]) $(id).hidden = false;
+  showTab(tab);
   $("guideImg").src = "connection-guide.svg"; // pictures are only fetched once signed in
   $("wiringImg").src = "diagram.svg";
+  $("mapImg").src = "wiring-map.svg";
   skeleton();
   try { await loadValues(); } catch (e) { fail(e); }
 }
@@ -396,6 +401,35 @@ function buildFilters() {
   $("sOk").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) === "ok").length;
   $("sBad").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) !== "ok").length;
   $("sCats").textContent = roles.cat == null ? "–" : cats.length;
+  summaryLists();
+}
+
+// Under the figures: what needs attention, and how many items are in each place.
+function summaryLists() {
+  const box = (title, items, empty) => el("div", { class: "sumbox" }, el("h3", {}, title),
+    items.length ? el("ul", {}, items.map(i => el("li", {}, i))) : el("p", { class: "fine" }, empty));
+  const out = [];
+  if (roles.status != null) {
+    const bad = rows.filter(r => statusClass(val(r, "status")) !== "ok");
+    out.push(box("Needs attention", bad.map(r => el("button", { type: "button", onclick: () => openDetail(r) },
+      el("span", {}, titleOf(r)), el("span", { class: "pill " + statusClass(val(r, "status")) }, val(r, "status") || "No status"))), "Nothing needs attention."));
+  }
+  if (roles.loc != null) {
+    const places = new Map();
+    for (const r of rows) { const p = val(r, "loc"); if (p) places.set(p, (places.get(p) || 0) + 1); }
+    out.push(box("By location", [...places].sort((a, b) => b[1] - a[1]).map(([p, n]) =>
+      el("button", { type: "button", title: "Search for " + p, onclick: () => { $("q").value = p; render(); $("bar").scrollIntoView(); } },
+        el("span", {}, p), el("b", {}, n))), "No locations recorded."));
+  }
+  $("sumLists").replaceChildren(...out);
+}
+
+// The page has two panels; the last one opened is remembered.
+function showTab(name) {
+  tab = name === "wiring" ? "wiring" : "inv";
+  try { localStorage.setItem("inv.tab", tab); } catch { /* ignore */ }
+  for (const id of ["inv", "wiring"]) $(id).hidden = id !== tab;
+  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
 }
 
 function filtered() {
@@ -681,12 +715,13 @@ $("settingsBtn1").addEventListener("click", openSettings);
 $("settingsBtn2").addEventListener("click", openSettings);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
 $("dClose").addEventListener("click", () => $("detail").close());
-$("q").addEventListener("input", render);
+$("q").addEventListener("input", () => { if (tab !== "inv") showTab("inv"); render(); });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
 // Remember which diagrams were left open or closed.
-for (const id of ["guideBox", "wiringBox"]) {
+for (const id of ["guideBox", "wiringBox", "mapBox"]) {
   const box = $(id), key = "inv." + id;
   try { const v = localStorage.getItem(key); if (v) box.open = v === "open"; } catch { /* ignore */ }
   box.addEventListener("toggle", () => { try { localStorage.setItem(key, box.open ? "open" : "closed"); } catch { /* ignore */ } });

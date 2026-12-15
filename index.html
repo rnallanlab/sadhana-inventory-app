@@ -13,16 +13,13 @@
 
 <header>
   <div class="wrap">
-    <div>
-      <h1>Sadhana Inventory</h1>
-      <p class="lede">Every mixer, PA column, microphone, stand and cable on the register, with serial numbers, where each lives and what it does.</p>
-      <p class="who" id="who" hidden></p>
-    </div>
-    <div class="stats" id="stats" hidden>
-      <div><b id="sTotal">0</b><span>Items</span></div>
-      <div class="on"><b id="sOk">0</b><span>Operational</span></div>
-      <div class="warn"><b id="sBad">0</b><span>Need attention</span></div>
-      <div><b id="sCats">0</b><span>Categories</span></div>
+    <h1>Sadhana Inventory</h1>
+    <div class="account" id="account" hidden>
+      <div class="whorow">
+        <p class="who" id="who" hidden></p>
+        <button type="button" class="btn small" id="signoutBtn">Sign out</button>
+      </div>
+      <input id="q" type="search" placeholder="Search the inventory" aria-label="Search inventory">
     </div>
   </div>
 </header>
@@ -38,6 +35,47 @@
     <button type="button" class="linkbtn" id="settingsBtn1" hidden>Settings</button>
   </div>
 </section>
+
+<nav class="tabs" id="tabs" aria-label="Sections" hidden>
+  <div class="wrap">
+    <button type="button" data-tab="inv" aria-controls="inv">Inventory</button>
+    <button type="button" data-tab="wiring" aria-controls="wiring">Connection diagrams</button>
+  </div>
+</nav>
+
+<div id="inv" hidden>
+<section class="summary" aria-labelledby="sumTitle">
+  <div class="wrap">
+    <h2 id="sumTitle">Summary</h2>
+    <div class="stats" id="stats" hidden>
+      <div><b id="sTotal">0</b><span>Items</span></div>
+      <div class="on"><b id="sOk">0</b><span>Operational</span></div>
+      <div class="warn"><b id="sBad">0</b><span>Need attention</span></div>
+      <div><b id="sCats">0</b><span>Categories</span></div>
+    </div>
+    <div class="sumlists" id="sumLists"></div>
+  </div>
+</section>
+<div class="bar" id="bar">
+  <div class="wrap">
+    <select id="st" aria-label="Filter by status" hidden><option value="">Any status</option></select>
+    <div class="seg" id="view" role="group" aria-label="Layout"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
+    <button type="button" class="btn primary" id="addBtn" hidden>Add item</button>
+    <div class="tools">
+      <button type="button" class="btn" id="reloadBtn" title="Reload from the sheet">Reload</button>
+      <button type="button" class="btn" id="settingsBtn2" hidden>Settings</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<main id="main">
+  <div class="wrap">
+    <div id="list"></div>
+    <p class="none" id="none" hidden>Nothing matches that search.</p>
+  </div>
+</main>
+</div>
 
 <section class="wiring" id="wiring" hidden>
   <div class="wrap">
@@ -56,30 +94,17 @@
       </div>
       <p class="fine">Swipe sideways on a phone, or <a href="diagram.svg" target="_blank" rel="noopener">open full size</a>.</p>
     </details>
+    <details id="mapBox">
+      <summary>Wiring map (coloured lines)</summary>
+      <div class="dscroll">
+        <img id="mapImg" width="1200" height="760" alt="Colour-coded map: six XLR mic cables to mixer channels 1 to 6; quarter-inch cables from Stereo Out L and R to channel 2 of each Bose speaker; power cables from both speakers and the mixer to the power strip. Dashed cables are not in the inventory.">
+      </div>
+      <p class="fine">Swipe sideways on a phone, or <a href="wiring-map.svg" target="_blank" rel="noopener">open full size</a>.</p>
+    </details>
   </div>
 </section>
 
-<div class="bar" id="bar" hidden>
-  <div class="wrap">
-    <input id="q" type="search" placeholder="Search every column" aria-label="Search inventory">
-    <select id="st" aria-label="Filter by status" hidden><option value="">Any status</option></select>
-    <div class="seg" id="view" role="group" aria-label="Layout"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
-    <button type="button" class="btn primary" id="addBtn" hidden>Add item</button>
-    <div class="tools">
-      <button type="button" class="btn" id="reloadBtn" title="Reload from the sheet">Reload</button>
-      <button type="button" class="btn" id="settingsBtn2" hidden>Settings</button>
-      <button type="button" class="btn" id="signoutBtn">Sign out</button>
-    </div>
-    <div class="chips" id="chips"></div>
-  </div>
-</div>
 
-<main id="main" hidden>
-  <div class="wrap">
-    <div id="list"></div>
-    <p class="none" id="none" hidden>Nothing matches that search.</p>
-  </div>
-</main>
 
 <dialog id="detail" aria-labelledby="dTitle">
   <form method="dialog" class="dlg" id="dForm" novalidate>
