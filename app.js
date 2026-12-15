@@ -103,14 +103,15 @@ function signOut() {
   if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
   idToken = null; tokenExp = 0; started = false;
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
-  headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false;
+  headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false; me = ""; people = []; handovers = [];
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn"]) $(id).hidden = true;
   $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   if ($("partDlg").open) $("partDlg").close();
-  $("partPics").replaceChildren();
+  if ($("handDlg").open) $("handDlg").close();
+  $("partPics").replaceChildren(); $("handWrap").replaceChildren(); $("hBody").replaceChildren();
   showMsg("Signed out.", "");
 }
 
@@ -152,6 +153,7 @@ const ROLE_NAMES = {
   notes: ["keyspecificationsnotes", "notes", "specs", "keyspecifications", "description"],
   photo: ["photos", "photo", "picture", "pictures", "image", "images"],
   set: ["set", "setname", "kit", "bundle"],
+  with: ["with", "heldby", "holder"], to: ["sendingto", "pendingto"],
 };
 function detectRoles(h) {
   const n = h.map(norm), r = {};
@@ -357,6 +359,9 @@ async function start() {
 async function loadValues() {
   const res = await api("load");
   canEdit = res.role === "editor";
+  me = low(res.email);
+  // An older Apps Script sends no list of people: then there is nothing to hand over to.
+  people = res.people || []; handovers = res.handovers || [];
   $("who").replaceChildren("Signed in as ", el("b", { text: res.email || "you" }),
     el("span", { class: "role" + (canEdit ? " ed" : ""), text: canEdit ? "Can edit" : "View only" }));
   $("who").hidden = false;
@@ -367,6 +372,7 @@ async function loadValues() {
   rows = (res.rows || []).map(r => ({ row: r.row, v: headers.map((_, j) => String(r.v[j] ?? "")) }));
   buildFilters();
   render();
+  handPanel();
 }
 
 function fail(e) {
@@ -468,7 +474,7 @@ function showTab(name) {
 function filtered() {
   const q = $("q").value.trim().toLowerCase(), st = $("st").value;
   return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st) && (!curSet || sameSet(setOf(r), curSet)) && (!attnOnly || needsWork(r))
-    && (!q || r.v.join(" \u0001 ").toLowerCase().includes(q)));
+    && (!q || [...r.v, holding(r)].join(" \u0001 ").toLowerCase().includes(q)));
 }
 function groups(list) {
   const out = new Map();
@@ -489,9 +495,18 @@ function render() {
   if (view === "cards") loadThumbs();
 }
 
-// All items in one grid. Items of the same category stay next to each other;
-// the category buttons above do the filtering.
-const ordered = list => [...groups(list).values()].flat();
+// All items in one grid. Items of the same set sit side by side (where the set first
+// comes up); the rest stay next to others of their category. The buttons above filter.
+function ordered(list) {
+  const out = [], seen = new Set();
+  const byCat = [...groups(list).values()].flat();
+  for (const r of byCat) {
+    if (seen.has(r)) continue;
+    const together = setOf(r) ? byCat.filter(x => setOf(x) && sameSet(setOf(x), setOf(r))) : [r];
+    for (const x of together) { seen.add(x); out.push(x); }
+  }
+  return out;
+}
 function cards(list) {
   return el("div", { class: "grid" }, ordered(list).map(card));
 }
@@ -502,6 +517,7 @@ function card(r) {
   if (roles.sn != null) meta.push(el("dt", {}, "Serial"), el("dd", {}, val(r, "sn") || "—"));
   if (roles.loc != null) meta.push(el("dt", {}, "Location"), el("dd", {}, val(r, "loc") || "—"));
   if (roles.status != null) meta.push(el("dt", {}, "Status"), el("dd", {}, el("span", { class: "pill " + sc }, val(r, "status") || "—")));
+  if (holding(r)) meta.push(el("dt", {}, "Holder"), el("dd", {}, holding(r)));
   // Extra columns the card doesn't know about: show non-empty ones, capped so cards stay short.
   headers.forEach((h, i) => { if (!known.has(i) && r.v[i].trim() && meta.length < 12) meta.push(el("dt", {}, label(h, i)), el("dd", {}, r.v[i])); });
   const open = () => openDetail(r);
@@ -559,6 +575,7 @@ function table(list) {
     el("tr", { tabindex: "0", onclick: () => openDetail(r), onkeydown: e => { if (e.key === "Enter") openDetail(r); } },
       cols.map(i => {
         if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
+        if (i === roles.with || i === roles.to) return el("td", {}, Who(r.v[i].trim()));
         if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
         if (i === roles.set) return el("td", { class: "catc" }, setOf(r) ? setTag(setOf(r)) : "");
         if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, ico(catKey(r.v[i])), short(r.v[i])));
@@ -574,6 +591,176 @@ function setView(v) {
   history.replaceState(null, "", location.search + "#" + v);
   $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   render();
+}
+
+// ---------- Handovers ----------
+// Whoever has items sends them to someone on the Access tab, who then accepts. The
+// sheet's "With" and "Sending to" columns hold email addresses; the page shows names.
+let me = "", people = [], handovers = [];
+const low = s => String(s || "").trim().toLowerCase();
+const who = email => !email ? "" : low(email) === me ? "you" : (people.find(p => p.email === low(email))?.name || email);
+const Who = email => { const n = who(email); return n === "you" ? "You" : n; };
+const holderOf = r => low(val(r, "with"));
+const sendingTo = r => low(val(r, "to"));
+const holding = r => sendingTo(r) ? `${Who(holderOf(r))} → ${who(sendingTo(r))}, waiting to accept`
+  : holderOf(r) ? `With ${who(holderOf(r))}` : "";
+const sendable = () => people.length ? rows.filter(r => val(r, "id") && !sendingTo(r) && (holderOf(r) === me || (!holderOf(r) && canEdit))) : [];
+const itemCount = n => n === 1 ? "1 item" : n + " items";
+const itemById = id => rows.find(r => val(r, "id") === id);
+
+function whatsApp(to, n, note) {
+  const mine = people.find(p => p.email === me)?.name || me;
+  const text = `${mine} is handing you ${itemCount(n)} from Sadhana Inventory${note ? ` (${note})` : ""}. Please sign in and accept: ${location.origin + location.pathname}`;
+  return el("a", { class: "btn", href: "https://wa.me/?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "Tell them on WhatsApp");
+}
+
+// Pending handovers and who has what, above both panels.
+function handPanel() {
+  const out = [];
+  for (const h of handovers.filter(h => h.status === "pending")) {
+    const mine = h.from === me, forMe = h.to === me;
+    const line = forMe ? `${Who(h.from)} is sending you ${itemCount(h.items.length)}.`
+      : mine ? `Waiting for ${who(h.to)} to accept ${itemCount(h.items.length)}.`
+      : `${Who(h.from)} → ${who(h.to)}: ${itemCount(h.items.length)} waiting to be accepted.`;
+    out.push(el("div", { class: "hcard" + (forMe ? " forme" : "") },
+      el("div", {}, el("b", {}, line), h.note ? el("div", { class: "fine" }, h.note) : null),
+      el("div", { class: "hbtns" },
+        forMe ? el("button", { type: "button", class: "btn primary", onclick: () => openAccept(h) }, "Check and accept") : null,
+        mine ? whatsApp(h.to, h.items.length, h.note) : null,
+        !forMe && (mine || canEdit) ? el("button", { type: "button", class: "btn", onclick: e => cancelHandover(h, e.target) }, "Cancel") : null)));
+  }
+  const held = new Map();
+  for (const r of rows) { const e = holderOf(r); if (e) held.set(e, (held.get(e) || 0) + 1); }
+  if (held.size) out.push(el("p", { class: "holders" }, el("span", {}, "Who has it:"),
+    [...held].sort((a, b) => b[1] - a[1]).map(([e, n]) => el("span", { class: "holder" }, Who(e), el("b", {}, n)))));
+  $("handWrap").replaceChildren(...out);
+  $("hand").hidden = !out.length;
+  $("handBtn").hidden = !sendable().length;
+  $("histBtn").hidden = !handovers.length;
+}
+
+function handDialog(title, body, foot) {
+  $("hTitle").textContent = title;
+  $("hBody").replaceChildren(...body.filter(Boolean));
+  $("hFoot").replaceChildren(...foot.filter(Boolean));
+  $("hErr").hidden = true;
+  if (!$("handDlg").open) $("handDlg").showModal();
+}
+const closeBtn = text => el("button", { type: "button", class: "btn", onclick: () => $("handDlg").close() }, text);
+
+// Runs one handover action, then reloads. Errors stay in the dialog (or the banner).
+async function handAction(btn, action, extra, done) {
+  btn.disabled = true; $("hErr").hidden = true;
+  try {
+    const res = await api(action, extra);
+    await loadValues();
+    done(res);
+  } catch (e) {
+    if (e instanceof AuthError) { $("handDlg").close(); return; }
+    if ($("handDlg").open) { $("hErr").textContent = e.message || String(e); $("hErr").hidden = false; }
+    else showMsg(e.message || String(e), "err", { label: "Reload", fn: reload });
+    btn.disabled = false;
+  }
+}
+
+function openSend() {
+  const list = ordered(sendable());
+  const to = el("select", { id: "hTo" }, el("option", { value: "" }, "Choose a person"),
+    people.filter(p => p.email !== me).map(p => el("option", { value: p.email }, p.name)));
+  const note = el("input", { id: "hNote", maxlength: "500", placeholder: "Performance date, place or note (optional)" });
+  const boxes = [], sets = [];
+  const send = el("button", { type: "button", class: "btn primary" });
+  const paint = () => {
+    const n = boxes.filter(b => b.checked).length;
+    send.textContent = n ? "Send " + itemCount(n) : "Tick at least one item";
+    send.disabled = !n || !to.value;
+    for (const s of sets) { const on = s.members.filter(b => b.checked).length; s.box.checked = on === s.members.length; s.box.indeterminate = on > 0 && on < s.members.length; }
+  };
+  const row = r => {
+    const b = el("input", { type: "checkbox", value: val(r, "id") });
+    b.checked = true; b.addEventListener("change", paint); boxes.push(b);
+    return { b, li: el("label", { class: "hitem" }, b, el("span", {}, titleOf(r), el("small", {}, val(r, "id")))) };
+  };
+  const items = [];
+  for (let i = 0; i < list.length;) {
+    const set = setOf(list[i]);
+    let j = i + 1;
+    while (set && j < list.length && sameSet(setOf(list[j]), set)) j++;
+    const group = list.slice(i, j).map(row);
+    if (set && group.length > 1) {
+      const all = el("input", { type: "checkbox" }), s = { box: all, members: group.map(g => g.b) };
+      all.addEventListener("change", () => { for (const b of s.members) b.checked = all.checked; paint(); });
+      sets.push(s);
+      items.push(el("div", { class: "hset" }, el("label", { class: "hitem head" }, all, el("span", {}, set)), group.map(g => g.li)));
+    } else items.push(...group.map(g => g.li));
+    i = j;
+  }
+  const setAll = on => { for (const b of boxes) b.checked = on; paint(); };
+  to.addEventListener("change", paint);
+  send.addEventListener("click", () => {
+    const ids = boxes.filter(b => b.checked).map(b => b.value), target = to.value, text = note.value.trim();
+    handAction(send, "handover", { ids, to: target, note: text }, () => handDialog("Sent to " + who(target), [
+      el("p", {}, `${itemCount(ids.length)} stay with you until ${who(target)} accepts.`)],
+      [closeBtn("Done"), whatsApp(target, ids.length, text)]));
+  });
+  handDialog("Hand over", [
+    el("label", { class: "fld" }, el("span", {}, "To"), to),
+    el("label", { class: "fld" }, el("span", {}, "Note"), note),
+    el("div", { class: "hbtns" },
+      el("button", { type: "button", class: "btn small", onclick: () => setAll(true) }, "Select all"),
+      el("button", { type: "button", class: "btn small", onclick: () => setAll(false) }, "Select none")),
+    el("div", { class: "hlist" }, items)],
+    [closeBtn("Cancel"), send]);
+  paint();
+}
+
+function openAccept(h) {
+  const picks = [];
+  const accept = el("button", { type: "button", class: "btn primary" });
+  const paint = () => {
+    const n = picks.filter(p => p.got.checked).length;
+    accept.textContent = n ? "Accept " + itemCount(n) : "Nothing arrived: decline";
+    for (const p of picks) { p.bad.disabled = !p.got.checked; if (!p.got.checked) p.bad.checked = false; }
+  };
+  const items = h.items.map(id => {
+    const r = itemById(id), got = el("input", { type: "checkbox" }), bad = el("input", { type: "checkbox" });
+    got.checked = true; got.addEventListener("change", paint);
+    picks.push({ id, got, bad });
+    return el("div", { class: "hrow" },
+      el("label", { class: "hitem" }, got, el("span", {}, r ? titleOf(r) : id, el("small", {}, id))),
+      el("label", { class: "hbad" }, bad, "Damaged"));
+  });
+  const note = el("input", { id: "hNote", maxlength: "500", placeholder: "Anything missing or damaged? (optional)" });
+  accept.addEventListener("click", () => {
+    const received = picks.filter(p => p.got.checked).map(p => p.id), damaged = picks.filter(p => p.bad.checked).map(p => p.id);
+    handAction(accept, "accept", { id: h.id, received, damaged, note: note.value.trim() }, () => {
+      $("handDlg").close();
+      const left = h.items.length - received.length;
+      showMsg(received.length ? `You now have ${itemCount(received.length)}.` + (left ? ` ${itemCount(left)} marked as not received.` : "")
+        : "Declined. The items stay with " + who(h.from) + ".", "ok");
+    });
+  });
+  handDialog("From " + who(h.from), [
+    el("p", {}, "Untick anything that didn't arrive."), h.note ? el("p", { class: "fine" }, h.note) : null,
+    el("div", { class: "hlist" }, items), el("label", { class: "fld" }, el("span", {}, "Note"), note)],
+    [closeBtn("Later"), accept]);
+  paint();
+}
+
+function cancelHandover(h, btn) {
+  if (!window.confirm(`Cancel the handover to ${who(h.to)}? The items stay with ${who(h.from)}.`)) return;
+  handAction(btn, "cancel", { id: h.id }, () => showMsg("Handover cancelled.", "ok"));
+}
+
+function openHistory() {
+  const names = ids => ids.map(id => { const r = itemById(id); return r ? `${titleOf(r)} (${id})` : id; }).join(", ");
+  handDialog("Handover history", [el("ul", { class: "hist" }, handovers.map(h => el("li", {},
+    el("b", {}, `${Who(h.from)} → ${who(h.to)}`), " ",
+    el("span", { class: "pill " + (h.status === "accepted" ? "ok" : h.status === "pending" ? "warn" : "bad") }, h.status),
+    el("div", { class: "fine" }, `${h.sent} · ${itemCount(h.items.length)}${h.note ? " · " + h.note : ""}`),
+    h.notReceived.length ? el("div", { class: "fine" }, "Not received: " + names(h.notReceived)) : null,
+    h.reply ? el("div", { class: "fine" }, "Reply: " + h.reply) : null)))],
+    [closeBtn("Close")]);
 }
 
 // ---------- Detail / edit / add ----------
@@ -592,13 +779,22 @@ function openDetail(r, mode = "view", keepPhoto = false) {
     body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => [el("dt", {}, label(h, i)),
       el("dd", {}, i === roles.set && setOf(r) ? setTag(setOf(r))
         : i === roles.photo ? (pid ? photoLink(pid, titleOf(r)) : "—")
-        : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]) : (r.v[i] || "—"))])), setList(r));
+        : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i])
+        : (i === roles.with || i === roles.to) && r.v[i] ? Who(r.v[i].trim()) : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
       canEdit ? el("button", { type: "button", class: "btn primary", onclick: () => openDetail(r, "edit") }, "Edit") : "",
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
     body.replaceChildren(photoField(r), ...headers.map((h, i) => {
-      if (i === roles.photo) return "";
+      if (i === roles.photo || i === roles.to) return "";
+      if (i === roles.with && people.length) {
+        const cur = r ? r.v[i] : "";
+        const sel = el("select", { "data-i": i }, el("option", { value: "" }, "Nobody recorded"),
+          people.map(p => el("option", { value: p.email }, p.name)),
+          cur && !people.some(p => p.email === cur) ? el("option", { value: cur }, cur) : null);
+        sel.value = cur;
+        return el("label", { class: "fld" }, el("span", {}, "With (for corrections; use Hand over to move items)"), sel);
+      }
       const long = i === roles.notes || (r && r.v[i].length > 60);
       const attrs = { name: "c" + i, autocomplete: "off", "data-i": i };
       const input = long ? el("textarea", attrs) : el("input", attrs);
@@ -747,6 +943,8 @@ $("reloadBtn").addEventListener("click", reload);
 $("settingsBtn1").addEventListener("click", openSettings);
 $("settingsBtn2").addEventListener("click", openSettings);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
+$("handBtn").addEventListener("click", openSend);
+$("histBtn").addEventListener("click", openHistory);
 $("dClose").addEventListener("click", () => $("detail").close());
 buildHotspots();
 $("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("partDlg").close(); }); // tap outside to close

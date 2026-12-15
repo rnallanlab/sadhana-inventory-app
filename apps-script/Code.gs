@@ -22,6 +22,11 @@
  * in the item's Photos column. Viewers get the pictures through this script, so the
  * files are never shared publicly.
  *
+ * Handovers: whoever has items sends them to another person on the Access tab, who then
+ * accepts. The inventory tab gets "With" and "Sending to" columns, and every handover is
+ * recorded in a "Handovers" tab. Viewers can send and accept their own handovers; editors
+ * can also send items nobody holds yet, and cancel a pending handover.
+ *
  * Permissions this script needs (see appsscript.json): this spreadsheet only, calling
  * Google to verify sign-ins, and Drive access limited to the files this script
  * creates (its photo folder). It can't see anything else in your Drive.
@@ -33,6 +38,14 @@ const CLIENT_ID = "537810623674-i4iv83vcsmmdniuvo3qs5mvg6dhbfi20.apps.googleuser
 const SHEET_NAME = "";
 // Tab listing who may use the app: column A = Email, column B = Role (editor or viewer).
 const ACCESS_SHEET = "Access";
+// Handover history, one row each. Created on the first handover.
+const HANDOVER_SHEET = "Handovers";
+const HANDOVER_HEADERS = ["ID", "Sent", "From", "To", "Items", "Note", "Status", "Closed", "Not received", "Reply"];
+const WITH_HEADERS = ["with", "heldby", "holder"];
+const TO_HEADERS = ["sendingto", "pendingto"];
+const STATUS_HEADERS = ["status", "condition"];
+const HISTORY_LIMIT = 20;   // closed handovers sent to the page
+const MAX_NOTE = 500;
 // How long to remember the Access tab, in seconds (changes there apply after this).
 const ACL_CACHE_SECONDS = 60;
 
@@ -66,7 +79,10 @@ function doPost(e) {
     if (!role) fail_("forbidden", "You do not have permission to view this inventory. Ask the inventory owner to add " + user.email + " to the app's access list.");
 
     switch (req.action) {
-      case "load":   return json_(Object.assign({ ok: true, email: user.email, role: role }, load_()));
+      case "load":   return json_(Object.assign({ ok: true, email: user.email, role: role, people: people_(), handovers: handovers_() }, load_()));
+      case "handover": return json_(handover_(req, user, role));
+      case "accept": return json_(accept_(req, user));
+      case "cancel": return json_(cancel_(req, user, role));
       case "update": requireEditor_(role); return json_(update_(req));
       case "add":    requireEditor_(role); return json_(add_(req));
       case "setPhoto": requireEditor_(role); return json_(setPhoto_(req));
@@ -89,8 +105,8 @@ function setup() {
   let acc = ss.getSheetByName(ACCESS_SHEET);
   if (!acc) {
     acc = ss.insertSheet(ACCESS_SHEET);
-    acc.getRange(1, 1, 1, 2).setValues([["Email", "Role"]]).setFontWeight("bold");
-    acc.getRange(2, 3).setValue("Add one row per person: their Google email in column A, and editor or viewer in column B.");
+    acc.getRange(1, 1, 1, 3).setValues([["Email", "Role", "Name"]]).setFontWeight("bold");
+    acc.getRange(2, 5).setValue("Add one row per person: their Google email in column A, editor or viewer in column B, and their name in column C.");
     console.log("Created the %s tab. Add your own email with role editor.", ACCESS_SHEET);
   }
   const sh = sheet_();
@@ -165,11 +181,12 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
 function sheet_() {
   const ss = ss_();
-  const isAccess = s => s.getName().toLowerCase() === ACCESS_SHEET.toLowerCase();
+  const reserved = [ACCESS_SHEET, HANDOVER_SHEET].map(n => n.toLowerCase());
+  const isAccess = s => reserved.indexOf(s.getName().toLowerCase()) >= 0;
   const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets().filter(s => !isAccess(s))[0];
   if (!sh) fail_("server", SHEET_NAME ? "The spreadsheet has no tab named \"" + SHEET_NAME + "\"." : "The spreadsheet has no inventory tab.");
-  // Never serve or edit the access list through the app.
-  if (isAccess(sh)) fail_("server", "SHEET_NAME points at the Access tab. Set it to the inventory tab.");
+  // Never serve or edit the access list or the handover log as inventory.
+  if (isAccess(sh)) fail_("server", "SHEET_NAME points at the Access or Handovers tab. Set it to the inventory tab.");
   return sh;
 }
 
@@ -239,8 +256,9 @@ function update_(req) {
       : "“" + id + "” is no longer in the sheet. Reload to see the latest data.");
     const r = hits[0];
     const pc = photoCol_(headers); // photos change only through setPhoto
+    const tc = findCol_(headers, TO_HEADERS); // and pending handovers only through handover actions
     const changes = (Array.isArray(req.changes) ? req.changes : [])
-      .filter(c => c && Number.isInteger(c.i) && c.i >= 0 && c.i < headers.length && c.i !== idc && c.i !== pc)
+      .filter(c => c && Number.isInteger(c.i) && c.i >= 0 && c.i < headers.length && c.i !== idc && c.i !== pc && c.i !== tc)
       .map(c => ({ i: c.i, old: String(c.old == null ? "" : c.old), val: cleanValue_(c.val) }));
     if (!changes.length) return { ok: true, changed: 0 };
     // Refuse to overwrite a field someone else changed since the page loaded.
@@ -271,6 +289,8 @@ function add_(req) {
     values[idc] = id;
     const pc = photoCol_(headers);
     if (pc >= 0) values[pc] = ""; // photos are attached afterwards through setPhoto
+    const tc = findCol_(headers, TO_HEADERS);
+    if (tc >= 0) values[tc] = "";
     if (rowsWithId_(vals, idc, id).length) fail_("conflict", "An item with ID “" + id + "” already exists.");
     const r = sh.getLastRow() + 1;
     values.forEach((v, i) => { if (v !== "") writeCell_(sh.getRange(r, i + 1), v); });
@@ -279,6 +299,179 @@ function add_(req) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- Handovers ----------
+
+function findCol_(headers, names) {
+  const n = headers.map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  for (const name of names) { const i = n.indexOf(name); if (i >= 0) return i; }
+  return -1;
+}
+
+// Everyone on the Access tab, with the name from its optional "Name" column.
+function people_() {
+  const vals = ss_().getSheetByName(ACCESS_SHEET).getDataRange().getDisplayValues();
+  const nc = (vals[0] || []).map(h => String(h).trim().toLowerCase()).indexOf("name");
+  const acl = readAcl_(), names = {};
+  if (nc >= 0) for (let i = 1; i < vals.length; i++) names[String(vals[i][0] || "").trim().toLowerCase()] = String(vals[i][nc] || "").trim();
+  return Object.keys(acl).map(email => ({ email: email, name: names[email] || email.split("@")[0] }));
+}
+
+const lines_ = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
+
+function handoverRows_() {
+  const sh = ss_().getSheetByName(HANDOVER_SHEET);
+  if (!sh) return [];
+  return sh.getDataRange().getDisplayValues().slice(1).map((v, i) => ({
+    row: i + 2, id: v[0], sent: v[1], from: String(v[2]).toLowerCase(), to: String(v[3]).toLowerCase(),
+    items: lines_(v[4]), note: v[5] || "", status: v[6], closed: v[7] || "", notReceived: lines_(v[8]), reply: v[9] || "",
+  })).filter(h => h.id);
+}
+
+// Every pending handover plus the most recent closed ones, newest first.
+function handovers_() {
+  const all = handoverRows_().reverse();
+  const closed = all.filter(h => h.status !== "pending").slice(0, HISTORY_LIMIT);
+  return all.filter(h => h.status === "pending").concat(closed).map(h => { delete h.row; return h; });
+}
+
+function note_(v) {
+  v = String(v == null ? "" : v).trim();
+  if (v.length > MAX_NOTE) fail_("bad_request", "Keep the note under " + MAX_NOTE + " characters.");
+  return v;
+}
+
+function now_() { return Utilities.formatDate(new Date(), ss_().getSpreadsheetTimeZone(), "yyyy-MM-dd HH:mm"); }
+
+// The inventory tab with its "With" and "Sending to" columns, adding them if needed.
+function holdings_() {
+  const sh = sheet_();
+  let vals = sh.getDataRange().getDisplayValues();
+  const headers = headerRow_(vals);
+  const ensure = (names, title) => {
+    let c = findCol_(headers, names);
+    if (c >= 0) return c;
+    c = headers.length;
+    const h = sh.getRange(1, c + 1);
+    if (c > 0) sh.getRange(1, c).copyTo(h, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    h.setValue(title);
+    headers.push(title);
+    return c;
+  };
+  const wc = ensure(WITH_HEADERS, "With"), tc = ensure(TO_HEADERS, "Sending to");
+  const idc = idCol_(headers), stc = findCol_(headers, STATUS_HEADERS);
+  const get = (r, c) => String(vals[r][c] == null ? "" : vals[r][c]).trim();
+  const rowOf = id => {
+    const hits = rowsWithId_(vals, idc, id);
+    if (hits.length !== 1) fail_("conflict", hits.length
+      ? "Two rows in the sheet share the ID \u201c" + id + "\u201d. Fix that in the sheet first."
+      : "\u201c" + id + "\u201d is no longer in the sheet. Reload to see the latest data.");
+    return hits[0];
+  };
+  const set = (r, c, v) => writeCell_(sh.getRange(r + 1, c + 1), v);
+  return { wc: wc, tc: tc, stc: stc, get: get, set: set, rowOf: rowOf,
+    find: id => { const hits = rowsWithId_(vals, idc, id); return hits.length === 1 ? hits[0] : -1; } };
+}
+
+function itemIds_(list) {
+  const out = [];
+  (Array.isArray(list) ? list : []).forEach(x => { const id = String(x).trim(); if (id && out.indexOf(id) < 0) out.push(id); });
+  return out;
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { const out = fn(); SpreadsheetApp.flush(); return out; }
+  finally { lock.releaseLock(); }
+}
+
+// req: { ids: [itemId...], to: email, note }
+function handover_(req, user, role) {
+  const ids = itemIds_(req.ids);
+  if (!ids.length) fail_("bad_request", "Pick at least one item to hand over.");
+  const to = String(req.to || "").trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(readAcl_(), to)) fail_("bad_request", "That person isn't on the access list.");
+  if (to === user.email) fail_("bad_request", "Pick someone other than yourself.");
+  const note = note_(req.note);
+  return withLock_(() => {
+    const inv = holdings_();
+    // Check every item before changing any, so a refused handover changes nothing.
+    const rows = ids.map(id => {
+      const r = inv.rowOf(id), holder = inv.get(r, inv.wc).toLowerCase();
+      if (inv.get(r, inv.tc)) fail_("conflict", "\u201c" + id + "\u201d is already waiting to be accepted.");
+      if (holder !== user.email && !(role === "editor" && !holder))
+        fail_("forbidden", "\u201c" + id + "\u201d isn't with you" + (holder ? "; it is with " + holder : "") + ". Reload to see the latest data.");
+      return r;
+    });
+    rows.forEach(r => { inv.set(r, inv.wc, user.email); inv.set(r, inv.tc, to); });
+    const ss = ss_();
+    let log = ss.getSheetByName(HANDOVER_SHEET);
+    if (!log) {
+      log = ss.insertSheet(HANDOVER_SHEET, ss.getSheets().length);
+      log.getRange(1, 1, 1, HANDOVER_HEADERS.length).setValues([HANDOVER_HEADERS]).setFontWeight("bold");
+    }
+    const hid = "H-" + Utilities.getUuid().slice(0, 8);
+    const at = log.getLastRow() + 1;
+    [hid, now_(), user.email, to, ids.join("\n"), note, "pending", "", "", ""].forEach((v, i) => {
+      if (v !== "") writeCell_(log.getRange(at, i + 1), v);
+    });
+    return { ok: true, id: hid };
+  });
+}
+
+function pending_(hid) {
+  const h = handoverRows_().filter(x => x.id === String(hid || ""))[0];
+  if (!h || h.status !== "pending") fail_("conflict", "That handover is no longer waiting. Reload to see the latest data.");
+  return h;
+}
+
+function close_(h, status, notReceived, reply) {
+  const log = ss_().getSheetByName(HANDOVER_SHEET);
+  const put = (col, v) => { if (v !== "") writeCell_(log.getRange(h.row, col), v); };
+  put(7, status); put(8, now_()); put(9, notReceived.join("\n")); put(10, reply);
+}
+
+// Only the named receiver can accept. Items left unticked stay with the sender.
+// req: { id: handoverId, received: [itemId...], damaged: [itemId...], note }
+function accept_(req, user) {
+  const received = itemIds_(req.received), damaged = itemIds_(req.damaged), note = note_(req.note);
+  return withLock_(() => {
+    const h = pending_(req.id);
+    if (h.to !== user.email) fail_("forbidden", "Only " + h.to + " can accept this handover.");
+    const inv = holdings_();
+    const missing = [];
+    h.items.forEach(id => {
+      const r = inv.find(id);
+      if (r < 0 || inv.get(r, inv.tc).toLowerCase() !== user.email) return; // corrected in the sheet since
+      const got = received.indexOf(id) >= 0;
+      inv.set(r, inv.tc, "");
+      if (got) inv.set(r, inv.wc, user.email); else missing.push(id);
+      if (inv.stc < 0) return;
+      if (!got) inv.set(r, inv.stc, "Not received");
+      else if (damaged.indexOf(id) >= 0) inv.set(r, inv.stc, "Needs repair");
+      else if (inv.get(r, inv.stc) === "Not received") inv.set(r, inv.stc, "Operational");
+    });
+    const none = !h.items.some(id => received.indexOf(id) >= 0);
+    close_(h, none ? "declined" : "accepted", missing, note);
+    return { ok: true, notReceived: missing };
+  });
+}
+
+// The sender, the receiver or an editor can call off a pending handover.
+function cancel_(req, user, role) {
+  return withLock_(() => {
+    const h = pending_(req.id);
+    if (role !== "editor" && h.from !== user.email && h.to !== user.email) fail_("forbidden", "Only the sender, the receiver or an editor can cancel this handover.");
+    const inv = holdings_();
+    h.items.forEach(id => {
+      const r = inv.find(id);
+      if (r >= 0 && inv.get(r, inv.tc).toLowerCase() === h.to) inv.set(r, inv.tc, "");
+    });
+    close_(h, "cancelled", [], "");
+    return { ok: true };
+  });
 }
 
 // ---------- Photos ----------

@@ -44,6 +44,8 @@
   </div>
 </nav>
 
+<section class="hand" id="hand" aria-label="Handovers" hidden><div class="wrap" id="handWrap"></div></section>
+
 <div id="inv" hidden>
 <section class="summary" aria-labelledby="sumTitle">
   <div class="wrap">
@@ -60,7 +62,9 @@
     <select id="st" aria-label="Filter by status" hidden><option value="">Any status</option></select>
     <div class="seg" id="view" role="group" aria-label="Layout"><button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
     <button type="button" class="btn primary" id="addBtn" hidden>Add item</button>
+    <button type="button" class="btn primary" id="handBtn" hidden>Hand over</button>
     <div class="tools">
+      <button type="button" class="btn" id="histBtn" hidden>History</button>
       <button type="button" class="btn" id="reloadBtn" title="Reload from the sheet">Reload</button>
       <button type="button" class="btn" id="settingsBtn2" hidden>Settings</button>
     </div>
@@ -128,6 +132,15 @@
   <div class="dlg">
     <div class="dhead"><h2 id="partTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     <div class="dbody"><div class="partpics" id="partPics"></div><p class="fine" id="partNote"></p></div>
+  </div>
+</dialog>
+
+<dialog id="handDlg" aria-labelledby="hTitle">
+  <div class="dlg">
+    <div class="dhead"><h2 id="hTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody" id="hBody"></div>
+    <p class="ferr" id="hErr" hidden></p>
+    <div class="dfoot" id="hFoot"></div>
   </div>
 </dialog>
 

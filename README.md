@@ -88,3 +88,18 @@ python3 -m http.server 8080
 ```
 
 Open <http://localhost:8080>. It must be `localhost:8080`, the origin registered on the OAuth client.
+
+## Handing items over
+
+Whoever has items taps **Hand over**, picks a person and sends. That person signs in, unticks
+anything that didn't arrive, and taps **Accept**. Returning items works the same way.
+
+- Everyone taking part needs a row in the **Access** tab (`viewer` is enough). Add a `Name`
+  column header in C1 and put each person's name under it.
+- Items nobody holds yet can only be sent by an editor.
+- The sheet gets `With` and `Sending to` columns and a `Handovers` tab on the first handover.
+- Items left unticked stay with the sender and are marked `Not received`; items ticked
+  `Damaged` are marked `Needs repair`.
+
+This needs the current `apps-script/Code.gs`: paste it into the script editor, then
+**Deploy → Manage deployments → Edit → New version**. No new permissions are asked for.
