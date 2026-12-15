@@ -105,7 +105,7 @@ function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false; me = ""; people = []; handovers = [];
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "menuBtn", "menu", "profileBtn", "profile"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
   $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
@@ -361,7 +361,7 @@ async function start() {
     started = false;
     return;
   }
-  for (const id of ["tabs", "account", "menuBtn", "profileBtn"]) $(id).hidden = false;
+  for (const id of ["tabs", "searchBtn", "menuBtn", "profileBtn"]) $(id).hidden = false;
   showTab(tab);
   $("wiringImg").src = "diagram.svg"; // pictures are only fetched once signed in
   $("mapImg").src = "wiring-map.svg";
@@ -1026,13 +1026,22 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
 });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
+// Search is a small icon; tapping it shows the box. It stays open while there is text in it.
+function showSearch(open) {
+  $("account").hidden = !open;
+  $("searchBtn").setAttribute("aria-expanded", String(open));
+  if (open) $("q").focus();
+}
+$("searchBtn").addEventListener("click", () => showSearch($("account").hidden));
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; render(); showSearch(false); $("searchBtn").focus(); } });
+$("q").addEventListener("blur", () => { if (!$("q").value) showSearch(false); });
 // The title goes home: the inventory with no filters, scrolled to the top.
 $("homeLink").addEventListener("click", e => {
   e.preventDefault();
   if (!started) return;
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   togglePop(null, false);
-  cur.clear(); curSet = ""; attnOnly = false; $("q").value = "";
+  cur.clear(); curSet = ""; attnOnly = false; $("q").value = ""; showSearch(false);
   showTab("inv");
   buildFilters(); render();
   window.scrollTo({ top: 0 });
