@@ -556,7 +556,8 @@ function card(r) {
       el("div", { class: "mrow" }, meta.length ? el("dl", { class: "meta" }, meta) : el("span"),
         el("span", { class: "cicon", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r)))),
       setOf(r) ? el("div", {}, setTag(setOf(r))) : null,
-      val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
+      val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null,
+      incoming(r) ? el("button", { type: "button", class: "btn primary recv", onclick: e => { e.stopPropagation(); acceptOne(r, e.currentTarget, false); } }, "I received this") : null));
 }
 
 function cardPic(r) {
@@ -623,6 +624,16 @@ function setView(v) {
 // sheet's "With" and "Sending to" columns hold email addresses; the page shows names.
 let me = "", people = [], handovers = [];
 const low = s => String(s || "").trim().toLowerCase();
+// The open handover that is sending this item to me, if any.
+const incoming = r => sendingTo(r) === me ? handovers.find(h => h.status === "pending" && h.to === me && waitingOf(h).includes(val(r, "id"))) : null;
+// Accept just this one item; the rest of that handover stays waiting.
+function acceptOne(r, btn, damaged) {
+  const h = incoming(r); if (!h) return;
+  handAction(btn, "accept", { id: h.id, received: [val(r, "id")], damaged: damaged ? [val(r, "id")] : [], note: "", finish: false }, res => {
+    if ($("detail").open) $("detail").close();
+    showMsg(`You now have ${titleOf(r)}.` + (res.remaining ? ` ${itemCount(res.remaining)} still waiting for you to accept.` : ""), "ok");
+  });
+}
 const who = email => !email ? "" : low(email) === me ? "you" : (people.find(p => p.email === low(email))?.name || email);
 const Who = email => { const n = who(email); return n === "you" ? "You" : n; };
 const holderOf = r => low(val(r, "with"));
@@ -885,7 +896,9 @@ function openDetail(r, mode = "view", keepPhoto = false) {
         : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i])
         : (i === roles.with || i === roles.to) && r.v[i] ? Who(r.v[i].trim()) : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
-      canEdit ? el("button", { type: "button", class: "btn primary", onclick: () => openDetail(r, "edit") }, "Edit") : "",
+      incoming(r) ? el("button", { type: "button", class: "btn primary", onclick: e => acceptOne(r, e.target, false) }, "I received this") : "",
+      incoming(r) ? el("button", { type: "button", class: "btn", onclick: e => acceptOne(r, e.target, true) }, "Received, damaged") : "",
+      canEdit ? el("button", { type: "button", class: "btn", onclick: () => openDetail(r, "edit") }, "Edit") : "",
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
     body.replaceChildren(photoField(r), ...headers.map((h, i) => {

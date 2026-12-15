@@ -302,3 +302,5 @@ a.btn{text-decoration:none}
 }
 
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+
+.card .recv{margin-top:10px;width:100%}
