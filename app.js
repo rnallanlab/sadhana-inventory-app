@@ -286,18 +286,21 @@ const statusClass = s => {
   if (/(lost|missing|broken|retired|dead|stolen|faulty|out of service)/.test(s)) return "bad";
   return "warn";
 };
-const P = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+// Two-tone category icons on a 48px grid: outline in the category colour plus a soft
+// tint of it. Colours are CSS variables (--c-mix, ...) with light and dark variants.
+const P = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const T = 'fill="currentColor" fill-opacity=".2"', F = 'fill="currentColor" stroke="none"';
 const ICON = {
-  MIX: `<svg viewBox="0 0 64 64" ${P}><rect x="6" y="14" width="52" height="36" rx="3"/><path d="M16 22v20M26 22v20M36 22v20M46 22v20"/><path d="M12 32h8M22 26h8M32 36h8M42 29h8"/></svg>`,
-  PA: `<svg viewBox="0 0 64 64" ${P}><rect x="26" y="4" width="12" height="38" rx="3"/><path d="M32 10v2M32 17v2M32 24v2M32 31v2"/><path d="M22 42h20v16H22z"/></svg>`,
-  ACC: `<svg viewBox="0 0 64 64" ${P}><path d="M14 22h36l-3 34H17z"/><path d="M24 22v-6a8 8 0 0 1 16 0v6"/></svg>`,
-  CBL: `<svg viewBox="0 0 64 64" ${P}><path d="M10 50c10 0 10-14 22-14s12-14 22-14"/><rect x="4" y="44" width="10" height="12" rx="2"/><rect x="50" y="16" width="10" height="12" rx="2"/></svg>`,
-  MIC: `<svg viewBox="0 0 64 64" ${P}><circle cx="40" cy="20" r="11"/><path d="M32 28L12 52l4 4 24-20"/></svg>`,
-  STN: `<svg viewBox="0 0 64 64" ${P}><path d="M32 8v42M18 58l14-8 14 8"/><circle cx="32" cy="10" r="4"/></svg>`,
-  POW: `<svg viewBox="0 0 64 64" ${P}><path d="M24 6v12M40 6v12"/><path d="M16 18h32v10a16 16 0 0 1-32 0z"/><path d="M32 44v14"/></svg>`,
-  PROT: `<svg viewBox="0 0 64 64" ${P}><path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z"/><path d="M22 32l7 7 13-14"/></svg>`,
-  BOX: `<svg viewBox="0 0 64 64" ${P}><path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/></svg>`,
-  ALL: `<svg viewBox="0 0 64 64" ${P}><rect x="8" y="8" width="20" height="20" rx="3"/><rect x="36" y="8" width="20" height="20" rx="3"/><rect x="8" y="36" width="20" height="20" rx="3"/><rect x="36" y="36" width="20" height="20" rx="3"/></svg>`,
+  MIX: `<svg viewBox="0 0 48 48" ${P}><rect x="4" y="11" width="40" height="27" rx="5" ${T}/><path d="M13 17v15M21 17v15M29 17v15M37 17v15"/><rect x="10" y="20" width="6" height="4" rx="1.5" ${F}/><rect x="18" y="26" width="6" height="4" rx="1.5" ${F}/><rect x="26" y="18" width="6" height="4" rx="1.5" ${F}/><rect x="34" y="24" width="6" height="4" rx="1.5" ${F}/></svg>`,
+  MIC: `<svg viewBox="0 0 48 48" ${P}><circle cx="30" cy="17" r="10" ${T}/><path d="M25.5 12.5l9 9M30.5 8.5l7.5 7.5" stroke-opacity=".6"/><path d="M23 24L10 38" stroke-width="5.5"/></svg>`,
+  PA: `<svg viewBox="0 0 48 48" ${P}><rect x="17" y="4" width="14" height="27" rx="4" ${T}/><circle cx="24" cy="11" r="2.2" ${F}/><circle cx="24" cy="18" r="2.2" ${F}/><circle cx="24" cy="25" r="2.2" ${F}/><rect x="11" y="31" width="26" height="13" rx="4" ${T}/><circle cx="24" cy="37.5" r="3.5"/></svg>`,
+  STN: `<svg viewBox="0 0 48 48" ${P}><path d="M24 13v21M24 34l-11 10M24 34l11 10M24 34v10M24 16l12-7"/><circle cx="38.5" cy="7.5" r="3.5" ${T}/><circle cx="24" cy="34" r="2.6" ${F}/></svg>`,
+  POW: `<svg viewBox="0 0 48 48" ${P}><path d="M19 5v8M29 5v8"/><path d="M14 13h20v7a10 10 0 0 1-20 0z" ${T}/><path d="M25 16.5l-3 5h4l-3 5" stroke-width="2.2"/><path d="M24 30v5a6 6 0 0 0 6 6h12"/></svg>`,
+  PROT: `<svg viewBox="0 0 48 48" ${P}><path d="M18 13V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/><rect x="5" y="13" width="38" height="28" rx="5" ${T}/><path d="M5 24h38"/><rect x="12.5" y="21" width="5" height="6" rx="1.5" ${F}/><rect x="30.5" y="21" width="5" height="6" rx="1.5" ${F}/></svg>`,
+  CBL: `<svg viewBox="0 0 48 48" ${P}><path d="M12 34c0-7 5-10 12-10s12-3 12-10"/><rect x="6" y="34" width="12" height="9" rx="3" ${T}/><rect x="30" y="5" width="12" height="9" rx="3" ${T}/><path d="M10 43v3M14 43v3M34 2v3M38 2v3"/></svg>`,
+  ACC: `<svg viewBox="0 0 48 48" ${P}><path d="M10 17h28l-2.5 25h-23z" ${T}/><path d="M18 17v-3a6 6 0 0 1 12 0v3"/></svg>`,
+  BOX: `<svg viewBox="0 0 48 48" ${P}><path d="M24 5l18 9v20l-18 9-18-9V14z" ${T}/><path d="M6 14l18 9 18-9M24 23v20"/></svg>`,
+  ALL: `<svg viewBox="0 0 48 48" ${P}><rect x="6" y="6" width="15" height="15" rx="4" ${T}/><rect x="27" y="6" width="15" height="15" rx="4"/><rect x="6" y="27" width="15" height="15" rx="4"/><rect x="27" y="27" width="15" height="15" rx="4" ${T}/></svg>`,
 };
 // One icon per category, picked by keywords in its name (subcategory first, so
 // "Cabling & Hardware / Stands" gets the stand). Unknown categories get a box.
@@ -306,18 +309,20 @@ const CAT_ICONS = [
   [/stand|tripod|mount/, "STN"], [/power|plug|extension|battery|charger/, "POW"],
   [/protect|case|cover|bag/, "PROT"], [/cabl|audio|xlr|wire|lead|snake/, "CBL"], [/accessor/, "ACC"],
 ];
-function catIcon(c) {
+function catKey(c) {
   for (const t of [short(c), c]) {
     const l = String(t).toLowerCase();
-    for (const [re, k] of CAT_ICONS) if (re.test(l)) return ICON[k];
+    for (const [re, k] of CAT_ICONS) if (re.test(l)) return k;
   }
-  return ICON.BOX;
+  return "BOX";
 }
-function iconFor(r) {
-  if (val(r, "cat")) return catIcon(val(r, "cat"));
+function keyFor(r) {
+  if (val(r, "cat")) return catKey(val(r, "cat"));
   const p = val(r, "id").split("-")[0].toUpperCase();
-  return ICON[p] || catIcon(val(r, "name"));
+  return ICON[p] && p !== "ALL" ? p : catKey(val(r, "name"));
 }
+const tint = k => `--cc:var(--c-${k.toLowerCase()})`;
+function ico(k) { const e = svg(ICON[k]); e.setAttribute("class", "ci"); e.setAttribute("style", tint(k)); e.setAttribute("aria-hidden", "true"); return e; }
 const catOf = r => val(r, "cat") || "Uncategorised";
 const short = c => c.split(" / ").pop();
 
@@ -327,7 +332,7 @@ function buildFilters() {
   $("chips").replaceChildren(...(roles.cat == null ? [] : ["All", ...cats].map(c =>
     el("button", { type: "button", "aria-pressed": String(c === cur), title: c === "All" ? "All categories" : c,
       onclick: () => { cur = c; buildFilters(); render(); } },
-      svg(c === "All" ? ICON.ALL : catIcon(c)), c === "All" ? "All" : short(c),
+      ico(c === "All" ? "ALL" : catKey(c)), c === "All" ? "All" : short(c),
       el("small", {}, c === "All" ? rows.length : rows.filter(r => catOf(r) === c).length)))));
   const st = $("st"), keep = st.value;
   st.hidden = roles.status == null;
@@ -385,7 +390,7 @@ function card(r) {
     cardPic(r),
     el("div", { class: "body" },
       el("div", { class: "top" }, el("span", { class: "id" }, val(r, "id")),
-        roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, svg(catIcon(val(r, "cat"))), short(val(r, "cat"))) : null),
+        roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, ico(catKey(val(r, "cat"))), short(val(r, "cat"))) : null),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
       meta.length ? el("dl", { class: "meta" }, meta) : null,
       val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null));
@@ -394,7 +399,7 @@ function card(r) {
 function cardPic(r) {
   const id = photoOf(r), u = id && thumbs.get(id);
   if (u) return el("div", { class: "ic pic" }, el("img", { src: u, alt: "" }));
-  const n = el("div", { class: "ic" }, svg(iconFor(r)));
+  const k = keyFor(r), n = el("div", { class: "ic", style: tint(k) }, ico(k));
   if (id && !thumbs.has(id)) n.dataset.ph = id;
   if (!id && canEdit) n.append(quickAdd(r));
   return n;
@@ -433,7 +438,7 @@ function table(list) {
       cols.map(i => {
         if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
         if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
-        if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, svg(catIcon(r.v[i])), short(r.v[i])));
+        if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, ico(catKey(r.v[i])), short(r.v[i])));
         return el("td", { class: i === roles.id ? "idc" : r.v[i].length > 60 ? "long" : null }, r.v[i]);
       }))));
   return el("div", { class: "tbl" }, el("table", {},
