@@ -103,10 +103,10 @@ function signOut() {
   if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
   idToken = null; tokenExp = 0; started = false;
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
-  headers = []; rows = []; roles = {}; curSet = "";
+  headers = []; rows = []; roles = {}; curSet = ""; attnOnly = false;
   $("list").replaceChildren();
-  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn"]) $(id).hidden = true;
-  $("sumLists").replaceChildren(); $("q").value = "";
+  for (const id of ["tabs", "account", "inv", "wiring", "stats", "who", "addBtn", "attnBtn"]) $(id).hidden = true;
+  $("q").value = "";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   showMsg("Signed out.", "");
@@ -173,7 +173,7 @@ let thumbBusy = false;
 
 // ---------- Sets ----------
 // Items with the same value in the "Set" column belong together (e.g. a PA and its cover).
-let curSet = "";
+let curSet = "", attnOnly = false;
 let tab = "inv";
 try { tab = localStorage.getItem("inv.tab") || "inv"; } catch { /* ignore */ }
 const setOf = r => val(r, "set");
@@ -189,7 +189,7 @@ function setTag(name) {
     svg(LINK), name, bad ? " \u00b7 Needs attention" : "");
 }
 function showSet(name) {
-  curSet = name; cur = "All"; $("q").value = ""; $("st").value = "";
+  curSet = name; cur = "All"; attnOnly = false; $("q").value = ""; $("st").value = "";
   if ($("detail").open) $("detail").close();
   buildFilters(); render();
   window.scrollTo({ top: 0 });
@@ -338,6 +338,7 @@ function fail(e) {
 async function reload() { hideMsg(); try { await loadValues(); } catch (e) { fail(e); } }
 
 // ---------- Rendering ----------
+const needsWork = r => statusClass(val(r, "status")) !== "ok";
 const statusClass = s => {
   s = s.toLowerCase();
   if (/^(operational|ok|working|good|in service|available)$/.test(s)) return "ok";
@@ -401,27 +402,19 @@ function buildFilters() {
   $("sOk").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) === "ok").length;
   $("sBad").textContent = roles.status == null ? "–" : rows.filter(r => statusClass(val(r, "status")) !== "ok").length;
   $("sCats").textContent = roles.cat == null ? "–" : cats.length;
-  summaryLists();
+  const bad = roles.status == null ? 0 : rows.filter(needsWork).length;
+  if (!bad) attnOnly = false;
+  $("sBad").textContent = bad;
+  $("attnBtn").hidden = !bad;
+  $("attnBtn").setAttribute("aria-pressed", String(attnOnly));
 }
 
-// Under the figures: what needs attention, and how many items are in each place.
-function summaryLists() {
-  const box = (title, items, empty) => el("div", { class: "sumbox" }, el("h3", {}, title),
-    items.length ? el("ul", {}, items.map(i => el("li", {}, i))) : el("p", { class: "fine" }, empty));
-  const out = [];
-  if (roles.status != null) {
-    const bad = rows.filter(r => statusClass(val(r, "status")) !== "ok");
-    out.push(box("Needs attention", bad.map(r => el("button", { type: "button", onclick: () => openDetail(r) },
-      el("span", {}, titleOf(r)), el("span", { class: "pill " + statusClass(val(r, "status")) }, val(r, "status") || "No status"))), "Nothing needs attention."));
-  }
-  if (roles.loc != null) {
-    const places = new Map();
-    for (const r of rows) { const p = val(r, "loc"); if (p) places.set(p, (places.get(p) || 0) + 1); }
-    out.push(box("By location", [...places].sort((a, b) => b[1] - a[1]).map(([p, n]) =>
-      el("button", { type: "button", title: "Search for " + p, onclick: () => { $("q").value = p; render(); $("bar").scrollIntoView(); } },
-        el("span", {}, p), el("b", {}, n))), "No locations recorded."));
-  }
-  $("sumLists").replaceChildren(...out);
+// One diagram at a time; the last one picked is remembered.
+function showDiagram(name) {
+  const d = ["guide", "wiring", "map"].includes(name) ? name : "guide";
+  try { localStorage.setItem("inv.diagram", d); } catch { /* ignore */ }
+  for (const k of ["guide", "wiring", "map"]) $(k + "Box").hidden = k !== d;
+  $("pick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === d)));
 }
 
 // The page has two panels; the last one opened is remembered.
@@ -429,12 +422,12 @@ function showTab(name) {
   tab = name === "wiring" ? "wiring" : "inv";
   try { localStorage.setItem("inv.tab", tab); } catch { /* ignore */ }
   for (const id of ["inv", "wiring"]) $(id).hidden = id !== tab;
-  $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
 }
 
 function filtered() {
   const q = $("q").value.trim().toLowerCase(), st = $("st").value;
-  return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st) && (!curSet || sameSet(setOf(r), curSet))
+  return rows.filter(r => (cur === "All" || catOf(r) === cur) && (!st || val(r, "status") === st) && (!curSet || sameSet(setOf(r), curSet)) && (!attnOnly || needsWork(r))
     && (!q || r.v.join(" \u0001 ").toLowerCase().includes(q)));
 }
 function groups(list) {
@@ -716,16 +709,21 @@ $("settingsBtn2").addEventListener("click", openSettings);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
 $("dClose").addEventListener("click", () => $("detail").close());
 $("q").addEventListener("input", () => { if (tab !== "inv") showTab("inv"); render(); });
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
-// Remember which diagrams were left open or closed.
-for (const id of ["guideBox", "wiringBox", "mapBox"]) {
-  const box = $(id), key = "inv." + id;
-  try { const v = localStorage.getItem(key); if (v) box.open = v === "open"; } catch { /* ignore */ }
-  box.addEventListener("toggle", () => { try { localStorage.setItem(key, box.open ? "open" : "closed"); } catch { /* ignore */ } });
-}
+$("pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showDiagram(b.dataset.d); });
+let lastDiagram = "guide";
+try { lastDiagram = localStorage.getItem("inv.diagram") || "guide"; } catch { /* ignore */ }
+showDiagram(lastDiagram);
+// Needs attention: a filter over the inventory, available from either panel.
+$("attnBtn").addEventListener("click", () => {
+  attnOnly = tab === "inv" ? !attnOnly : true;
+  if (attnOnly) { cur = "All"; curSet = ""; $("q").value = ""; $("st").value = ""; }
+  if (tab !== "inv") showTab("inv");
+  buildFilters(); render();
+});
 // Reuse this tab's sign-in after a page reload, while it's still valid.
 try { const t = sessionStorage.getItem(SS_TOKEN); if (t && setToken(t)) { started = true; start(); } } catch { /* ignore */ }
 if (window.google?.accounts?.id) initGis();

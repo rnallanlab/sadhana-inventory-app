@@ -29,26 +29,22 @@ header input::placeholder{color:#9a9ca3}
 
 /* Panels */
 .tabs{border-bottom:1px solid var(--line);background:var(--card)}
-.tabs .wrap{display:flex;gap:4px}
+.tabs .wrap{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .tabs button{font:700 16px Archivo,Inter,sans-serif;min-height:52px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer}
 .tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs .attn{margin:6px 0 6px auto;min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid currentColor;border-radius:999px;font:600 14px Inter,sans-serif;color:light-dark(#8a5300,#ffb547)}
+.tabs .attn b{min-width:22px;padding:0 6px;border-radius:999px;background:light-dark(#fff0d6,#3a2a10)}
+.tabs .attn[aria-pressed=true]{background:light-dark(#8a5300,#ffb547);border-color:transparent;color:light-dark(#fff,#1c1d20)}
+.tabs .attn[aria-pressed=true] b{background:var(--card);color:var(--ink)}
 
 /* Summary */
 .summary{padding:22px 0 16px}
 .summary h2{font-size:22px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .stats b{display:block;font:800 30px/1 Archivo,sans-serif}
 .stats span{font-size:13px;color:var(--mute)}
 .stats .on b{color:var(--ok)}
-.stats .warn b{color:light-dark(#8a5300,#ffb547)}
-.sumlists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
-.sumbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.sumbox h3{font-size:15px;margin-bottom:6px}
-.sumbox ul{list-style:none;margin:0;padding:0;max-height:176px;overflow:auto}
-.sumbox li button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;padding:4px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
-.sumbox .fine{margin:0}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Buttons */
 .btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -197,8 +193,9 @@ figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
 
 /* Connection diagram */
 .wiring{padding-top:20px}
-.wiring details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:8px}
-.wiring summary{font:700 18px Archivo,Inter,sans-serif;cursor:pointer;min-height:48px;padding:12px 0}
+.wiring .dpick{margin-bottom:10px;max-width:100%}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:8px}
+.diagram h2{font-size:18px;padding:14px 0 12px}
 .wiring .dscroll{overflow-x:auto;border-radius:8px}
 .wiring img{display:block;width:100%;min-width:1000px;max-width:1344px;height:auto;margin:0 auto}
 .wiring #guideImg{min-width:760px;max-width:960px}
