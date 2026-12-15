@@ -601,7 +601,7 @@ function table(list) {
     el("tr", { tabindex: "0", onclick: () => openDetail(r), onkeydown: e => { if (e.key === "Enter") openDetail(r); } },
       cols.map(i => {
         if (i === roles.status) return el("td", {}, el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i]));
-        if (i === roles.with || i === roles.to) return el("td", {}, Who(r.v[i].trim()));
+        if (i === roles.with || i === roles.to) return el("td", {}, r.v[i].trim());
         if (i === roles.photo) { const id = photoOf(r); return el("td", {}, id ? photoLink(id, titleOf(r)) : ""); }
         if (i === roles.set) return el("td", { class: "catc" }, setOf(r) ? setTag(setOf(r)) : "");
         if (i === roles.cat && r.v[i].trim()) return el("td", { class: "catc", title: r.v[i] }, el("span", { class: "ctag" }, ico(catKey(r.v[i])), short(r.v[i])));
@@ -652,8 +652,9 @@ const who = email => !email ? "" : low(email) === me ? "you" : (people.find(p =>
 const Who = email => { const n = who(email); return n === "you" ? "You" : n; };
 const holderOf = r => low(val(r, "with"));
 const sendingTo = r => low(val(r, "to"));
-const holding = r => sendingTo(r) ? `${Who(holderOf(r))} → ${who(sendingTo(r))}, waiting to accept`
-  : holderOf(r) ? `With ${who(holderOf(r))}` : "";
+// Holders are shown by email (never "You"), so everyone reads the same list.
+const holding = r => sendingTo(r) ? `${holderOf(r) || "Nobody recorded"} → ${sendingTo(r)}, waiting to accept`
+  : holderOf(r) ? `With ${holderOf(r)}` : "";
 const sendable = () => people.length ? rows.filter(r => val(r, "id") && !sendingTo(r) && (holderOf(r) === me || (!holderOf(r) && canEdit))) : [];
 const itemCount = n => n === 1 ? "1 item" : n + " items";
 const itemById = id => rows.find(r => val(r, "id") === id);
@@ -875,7 +876,7 @@ function renderSummary() {
     else if (from) at(from).own.push(r);
     else unassigned.push(r);
   }
-  const name = e => e === "?" ? "Unknown" : Who(e);
+  const name = e => e === "?" ? "Unknown" : e;
   const th = t => el("th", {}, t), td = (t, c) => el("td", c ? { class: c } : {}, t);
   const table = (head, body) => el("div", { class: "tbl" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map(th))), el("tbody", {}, body)));
   const list = rs => rs.map(r => `${titleOf(r)} (${val(r, "id")})`).join(", ");
@@ -915,7 +916,7 @@ function openDetail(r, mode = "view", keepPhoto = false) {
     body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => i === roles.photo ? [] : [el("dt", {}, label(h, i)),
       el("dd", {}, i === roles.set && setOf(r) ? setTag(setOf(r))
         : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i])
-        : (i === roles.with || i === roles.to) && r.v[i] ? Who(r.v[i].trim()) : (r.v[i] || "—"))])), setList(r));
+        : (i === roles.with || i === roles.to) && r.v[i] ? r.v[i].trim() : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
       incoming(r) ? el("button", { type: "button", class: "btn primary", onclick: e => acceptOne(r, e.target, false) }, "I received this") : "",
       incoming(r) ? el("button", { type: "button", class: "btn", onclick: e => acceptOne(r, e.target, true) }, "Received, damaged") : "",
