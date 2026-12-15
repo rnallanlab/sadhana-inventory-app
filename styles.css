@@ -96,7 +96,7 @@ header input::placeholder{color:#a9c2be}
 .bar select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .tools{display:flex;gap:8px;margin-left:auto}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button{display:inline-flex;align-items:center;gap:7px;font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
