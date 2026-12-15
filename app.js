@@ -669,6 +669,10 @@ $("sReset").addEventListener("click", () => { localStorage.removeItem(LS_CFG); l
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 
 // ---------- Wire up ----------
+// Settings is a setup tool, so it's hidden unless the address has ?settings,
+// or config.js is missing a value and it's the only way to fix that.
+const showSettings = new URLSearchParams(location.search).has("settings") || !cfg.CLIENT_ID || !cfg.API_URL;
+$("settingsBtn1").hidden = $("settingsBtn2").hidden = !showSettings;
 $("signoutBtn").addEventListener("click", signOut);
 $("reloadBtn").addEventListener("click", reload);
 $("settingsBtn1").addEventListener("click", openSettings);

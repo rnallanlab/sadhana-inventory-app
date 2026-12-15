@@ -40,7 +40,7 @@ apps-script/Code.gs  apps-script/appsscript.json   ← the backend (paste into t
 | `CLIENT_ID` | OAuth 2.0 **Web application** client ID (Google Cloud → Google Auth Platform → Clients). Public by design. Must match `CLIENT_ID` in `apps-script/Code.gs`. |
 | `API_URL` | The Apps Script web app URL, ending in `/exec`. |
 
-Both can be overridden per browser in the in-app **Settings** dialog, or per link with `?API_URL=…`.
+Both can be overridden per browser in the in-app **Settings** dialog, or per link with `?API_URL=…`. The Settings button is hidden unless the address includes `?settings` (or a value is missing from `config.js`).
 
 ## One-time setup
 
