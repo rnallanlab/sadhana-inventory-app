@@ -36,7 +36,7 @@ header h1 a{color:inherit;text-decoration:none}
 .menu button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
 .menu button:hover{background:var(--ph)}
 .profile{display:flex}
-.menu svg.baton{width:22px;height:22px;flex:none}
+.menu button svg{width:22px;height:22px;flex:none}
 header .btn{background:#2b4b48;border-color:#40625e;color:#f2f1ed}
 header input[type=search]{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid #40625e;border-radius:8px;background:#2b4b48;color:#f2f1ed;min-height:44px}
 header input::placeholder{color:#a9c2be}
