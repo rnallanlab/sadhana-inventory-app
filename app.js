@@ -303,7 +303,7 @@ async function start() {
     return;
   }
   for (const id of ["wiring", "bar", "main"]) $(id).hidden = false;
-  $("guideImg").src = "connection-guide.webp"; // pictures are only fetched once signed in
+  $("guideImg").src = "connection-guide.svg"; // pictures are only fetched once signed in
   $("wiringImg").src = "diagram.svg";
   skeleton();
   try { await loadValues(); } catch (e) { fail(e); }
