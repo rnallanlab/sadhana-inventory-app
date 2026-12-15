@@ -303,7 +303,8 @@ async function start() {
     return;
   }
   for (const id of ["wiring", "bar", "main"]) $(id).hidden = false;
-  $("wiringImg").src = "diagram.svg"; // only fetched once signed in
+  $("guideImg").src = "connection-guide.webp"; // pictures are only fetched once signed in
+  $("wiringImg").src = "diagram.svg";
   skeleton();
   try { await loadValues(); } catch (e) { fail(e); }
 }
@@ -684,9 +685,12 @@ $("q").addEventListener("input", render);
 $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
-// Remember whether the diagram was collapsed.
-if (localStorage.getItem("inv.wiring") === "closed") $("wiringBox").open = false;
-$("wiringBox").addEventListener("toggle", () => { try { localStorage.setItem("inv.wiring", $("wiringBox").open ? "open" : "closed"); } catch { /* ignore */ } });
+// Remember which diagrams were left open or closed.
+for (const id of ["guideBox", "wiringBox"]) {
+  const box = $(id), key = "inv." + id;
+  try { const v = localStorage.getItem(key); if (v) box.open = v === "open"; } catch { /* ignore */ }
+  box.addEventListener("toggle", () => { try { localStorage.setItem(key, box.open ? "open" : "closed"); } catch { /* ignore */ } });
+}
 // Reuse this tab's sign-in after a page reload, while it's still valid.
 try { const t = sessionStorage.getItem(SS_TOKEN); if (t && setToken(t)) { started = true; start(); } } catch { /* ignore */ }
 if (window.google?.accounts?.id) initGis();
