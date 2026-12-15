@@ -627,12 +627,26 @@ const low = s => String(s || "").trim().toLowerCase();
 // The open handover that is sending this item to me, if any.
 const incoming = r => sendingTo(r) === me ? handovers.find(h => h.status === "pending" && h.to === me && waitingOf(h).includes(val(r, "id"))) : null;
 // Accept just this one item; the rest of that handover stays waiting.
-function acceptOne(r, btn, damaged) {
+// The page updates at once and is corrected from the sheet afterwards (or undone if it fails).
+async function acceptOne(r, btn, damaged) {
   const h = incoming(r); if (!h) return;
-  handAction(btn, "accept", { id: h.id, received: [val(r, "id")], damaged: damaged ? [val(r, "id")] : [], note: "", finish: false }, res => {
-    if ($("detail").open) $("detail").close();
+  const id = val(r, "id"), was = [...r.v], waitingWas = h.waiting, statusWas = h.status, receivedWas = h.received;
+  btn.disabled = true; btn.textContent = "Accepting\u2026";
+  r.v[roles.with] = me; r.v[roles.to] = "";
+  h.waiting = waitingOf(h).filter(x => x !== id);
+  h.received = [...(h.received || []), id];
+  if (!h.waiting.length) h.status = "accepted";
+  if ($("detail").open) $("detail").close();
+  render(); handPanel();
+  showMsg(`Accepting ${titleOf(r)}\u2026`, "");
+  try {
+    const res = await api("accept", { id: h.id, received: [id], damaged: damaged ? [id] : [], note: "", finish: false });
+    await loadValues();
     showMsg(`You now have ${titleOf(r)}.` + (res.remaining ? ` ${itemCount(res.remaining)} still waiting for you to accept.` : ""), "ok");
-  });
+  } catch (e) {
+    r.v = was; h.waiting = waitingWas; h.status = statusWas; h.received = receivedWas; render(); handPanel();
+    if (!(e instanceof AuthError)) showMsg(e.message || String(e), "err", { label: "Reload", fn: reload });
+  }
 }
 const who = email => !email ? "" : low(email) === me ? "you" : (people.find(p => p.email === low(email))?.name || email);
 const Who = email => { const n = who(email); return n === "you" ? "You" : n; };
