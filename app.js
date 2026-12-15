@@ -488,12 +488,12 @@ function showDiagram(name) {
 
 // The page has two panels; the last one opened is remembered.
 function showTab(name) {
-  tab = name === "wiring" || name === "sum" ? name : "inv";
-  try { localStorage.setItem("inv.tab", tab); } catch { /* ignore */ }
+  tab = name === "wiring" || name === "sum" || name === "history" ? name : "inv";
+  try { localStorage.setItem("inv.tab", tab === "history" ? "inv" : tab); } catch { /* ignore */ }
   // "sum" is a view of its own only on phones; wider screens show it above the items.
   document.body.dataset.tab = tab;
-  const panel = tab === "wiring" ? "wiring" : "inv";
-  for (const id of ["inv", "wiring"]) $(id).hidden = id !== panel;
+  const panel = tab === "wiring" ? "wiring" : tab === "history" ? "historyPg" : "inv";
+  for (const id of ["inv", "wiring", "historyPg"]) $(id).hidden = id !== panel;
   $("tabs").querySelectorAll("button[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === panel)));
 }
 
@@ -666,10 +666,10 @@ function handPanel() {
   $("hand").hidden = !out.length;
   $("handBtn").hidden = !sendable().length;
   $("histBtn").hidden = !handovers.length;
+  renderHistory();
 }
 
 function handDialog(title, body, foot) {
-  $("handDlg").classList.remove("wide");
   $("hTitle").textContent = title;
   $("hBody").replaceChildren(...body.filter(Boolean));
   $("hFoot").replaceChildren(...foot.filter(Boolean));
@@ -782,23 +782,25 @@ function cancelHandover(h, btn) {
   handAction(btn, "cancel", { id: h.id }, () => showMsg("Handover cancelled.", "ok"));
 }
 
-function openHistory() {
+// The history is a page of its own (opened from the menu), kept current by handPanel().
+function renderHistory() {
   const names = ids => ids.map(id => { const r = itemById(id); return r ? `${titleOf(r)} (${id})` : id; }).join(", ");
   const last = handovers.slice(0, 5); // newest first
   const th = t => el("th", {}, t);
   const notes = h => [h.note, h.notReceived.length ? "Not received: " + names(h.notReceived) : "", h.reply ? "Reply: " + h.reply : ""].filter(Boolean);
-  const table = el("div", { class: "tbl hist" }, el("table", {},
+  $("histBody").replaceChildren(last.length ? el("div", { class: "tbl hist" }, el("table", {},
     el("thead", {}, el("tr", {}, th("Sent"), th("From"), th("To"), th("Items"), th("Status"), th("Notes"))),
     el("tbody", {}, last.map(h => el("tr", {},
-      el("td", { class: "nowrap" }, ...h.sent.split(" ").flatMap((p, i) => i ? [el("br"), p] : [p.replace(/^\d{4}-/, "")])), el("td", {}, Who(h.from)), el("td", {}, who(h.to)),
+      el("td", { class: "nowrap" }, ...h.sent.split(" ").flatMap((p, i) => i ? [el("br"), p] : [p.replace(/^\d{4}-/, "")])),
+      el("td", {}, Who(h.from)), el("td", {}, who(h.to)),
       el("td", { title: names(h.items) }, h.items.length),
       el("td", {}, el("span", { class: "pill " + (h.status === "accepted" ? "ok" : h.status === "pending" ? "warn" : "bad") }, h.status)),
-      el("td", {}, notes(h).map(n => el("div", {}, n))))))));
-  handDialog("Handover history", [table, el("p", { class: "fine" }, handovers.length > last.length
-    ? `Showing the latest ${last.length}. The Handovers tab in the sheet has every record.` : "The Handovers tab in the sheet has every record.")],
-    [closeBtn("Close")]);
-  $("handDlg").classList.add("wide");
+      el("td", {}, notes(h).map(n => el("div", {}, n))))))))
+    : el("p", { class: "fine" }, "No handovers yet."),
+    el("p", { class: "fine" }, handovers.length > last.length
+      ? `Showing the latest ${last.length}. The Handovers tab in the sheet has every record.` : "The Handovers tab in the sheet has every record."));
 }
+function openHistory() { renderHistory(); showTab("history"); window.scrollTo({ top: 0 }); }
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
@@ -813,9 +815,8 @@ function openDetail(r, mode = "view", keepPhoto = false) {
   const body = $("dBody"), foot = $("dFoot");
   if (mode === "view") {
     const pid = photoOf(r);
-    body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => [el("dt", {}, label(h, i)),
+    body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, headers.flatMap((h, i) => i === roles.photo ? [] : [el("dt", {}, label(h, i)),
       el("dd", {}, i === roles.set && setOf(r) ? setTag(setOf(r))
-        : i === roles.photo ? (pid ? photoLink(pid, titleOf(r)) : "—")
         : i === roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i])
         : (i === roles.with || i === roles.to) && r.v[i] ? Who(r.v[i].trim()) : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
@@ -858,7 +859,7 @@ function openDetail(r, mode = "view", keepPhoto = false) {
 
 function viewPic(r, id) {
   const img = el("img", { alt: "Photo of " + titleOf(r) }), cap = el("figcaption");
-  const fig = el("figure", { class: "photo", title: "Open larger", onclick: () => showPhoto(id, titleOf(r)) }, img, cap);
+  const fig = el("figure", { class: "photo" }, img, cap);
   const set = u => { img.src = u; img.hidden = false; };
   const quick = fulls.get(id) || thumbs.get(id);
   if (quick) set(quick); else { img.hidden = true; cap.textContent = "Loading photo…"; }
@@ -1025,6 +1026,17 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
 });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
+// The title goes home: the inventory with no filters, scrolled to the top.
+$("homeLink").addEventListener("click", e => {
+  e.preventDefault();
+  if (!started) return;
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  togglePop(null, false);
+  cur.clear(); curSet = ""; attnOnly = false; $("q").value = "";
+  showTab("inv");
+  buildFilters(); render();
+  window.scrollTo({ top: 0 });
+});
 $("filterBtn").addEventListener("click", () => togglePop("filterPop", $("filterPop").hidden));
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
