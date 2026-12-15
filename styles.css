@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121315);--card:light-dark(#fff,#1c1d20);--ink:light-dark(#15161a,#ecebe7);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#dedfdc,#2c2e33);--hero:#17181c;--acc:#e5322d;--ok:light-dark(#1f7a44,#5fd08f);--ph:light-dark(#ecece8,#25272b);
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121315);--card:light-dark(#fff,#1c1d20);--ink:light-dark(#15161a,#ecebe7);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#dedfdc,#2c2e33);--hero:#1f3a38;--acc:light-dark(#2f7d6d,#6cc4b0);--acc-ink:light-dark(#fff,#0e211d);--ok:light-dark(#1f7a44,#5fd08f);--ph:light-dark(#ecece8,#25272b);
   /* category colours: deeper for light mode, lighter for dark mode */
   --c-mix:light-dark(#4f46e5,#a5b4fc);--c-mic:light-dark(#c026d3,#f0abfc);--c-pa:light-dark(#7c3aed,#c4b5fd);
   --c-stn:light-dark(#0f766e,#5eead4);--c-pow:light-dark(#c2410c,#fdba74);--c-prot:light-dark(#15803d,#86efac);
@@ -22,16 +22,17 @@ header h1{margin-right:auto}
 .who{font-size:14px;color:var(--mute);margin:0;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .who b{display:block;color:var(--ink);font-weight:600}
 .role{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--ph);color:var(--ink);margin-top:6px}
-.role.ed{background:var(--acc);color:#fff}
+.role.ed{background:var(--acc);color:var(--acc-ink)}
 .profilebtn{width:44px;padding:0;border-radius:999px}
 .profilebtn svg,.menubtn svg{width:24px;height:24px;flex:none}
 .menu{flex-direction:column;position:absolute;top:calc(100% - 4px);right:12px;z-index:20;min-width:240px;max-width:calc(100vw - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0006;padding:6px}
 .menu button{min-height:46px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
 .menu button:hover{background:var(--ph)}
 .profile{display:flex}
-header .btn{background:#23252b;border-color:#3a3d45;color:#f2f1ed}
-header input[type=search]{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid #3a3d45;border-radius:8px;background:#23252b;color:#f2f1ed;min-height:44px}
-header input::placeholder{color:#9a9ca3}
+.btn svg.baton{width:22px;height:22px;flex:none}
+header .btn{background:#2b4b48;border-color:#40625e;color:#f2f1ed}
+header input[type=search]{width:100%;font:16px Inter,sans-serif;padding:11px 14px;border:1px solid #40625e;border-radius:8px;background:#2b4b48;color:#f2f1ed;min-height:44px}
+header input::placeholder{color:#a9c2be}
 
 /* Panels */
 .tabs{border-bottom:1px solid var(--line);background:var(--card)}
@@ -54,7 +55,7 @@ header input::placeholder{color:#9a9ca3}
 
 /* Buttons */
 .btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
 .btn.small{min-height:34px;padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.55;cursor:default}
 .linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:8px}
@@ -87,7 +88,7 @@ header input::placeholder{color:#9a9ca3}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%}
 .chips:empty{display:none}
 .chips button{flex:none;font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .chips button{display:inline-flex;align-items:center;gap:6px}
 .chips button svg{width:18px;height:18px;flex:none}
 .chips button small{font-size:12px;opacity:.7}
@@ -207,7 +208,7 @@ figure.photo figcaption{font-size:13px;color:var(--mute);padding:8px 0}
 .hot{position:relative;max-width:1200px;margin:0 auto}
 .wiring #mapImg{border-radius:8px}
 .hot button{position:absolute;padding:0;border:2px solid transparent;border-radius:10px;background:transparent;cursor:zoom-in}
-.hot button:hover{border-color:var(--acc);background:#e5322d1f}
+.hot button:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 /* Enlarged diagram: full screen, scrolls both ways, pinch-zoom also works */
 dialog.zoom{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;display:none;flex-direction:column;background:#fff}
 dialog.zoom[open]{display:flex}
