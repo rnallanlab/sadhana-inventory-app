@@ -380,7 +380,34 @@ function cardPic(r) {
   if (u) return el("div", { class: "ic pic" }, el("img", { src: u, alt: "" }));
   const n = el("div", { class: "ic" }, svg(iconFor(r)));
   if (id && !thumbs.has(id)) n.dataset.ph = id;
+  if (!id && canEdit) n.append(quickAdd(r));
   return n;
+}
+
+// Editors: "Add photo" right on a card that has none. Uploads as soon as a photo is picked.
+const CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+function quickAdd(r) {
+  const id = val(r, "id");
+  const input = el("input", { type: "file", accept: "image/*", hidden: true });
+  const btn = el("button", { type: "button", class: "btn addpic", "aria-label": "Add a photo of " + titleOf(r),
+    onclick: e => { e.stopPropagation(); input.click(); }, onkeydown: e => e.stopPropagation() }, svg(CAM), "Add photo");
+  input.addEventListener("click", e => e.stopPropagation());
+  input.addEventListener("change", async () => {
+    const f = input.files[0];
+    input.value = "";
+    if (!f) return;
+    btn.disabled = true; btn.lastChild.textContent = "Uploading…";
+    try {
+      const p = await prepPhoto(f);
+      await sendPhoto(id, roles.photo == null ? "" : r.v[roles.photo], p);
+      await loadValues();
+      showMsg(`Added a photo to \u201c${id}\u201d.`, "ok");
+    } catch (e) {
+      if (btn.isConnected) { btn.disabled = false; btn.lastChild.textContent = "Add photo"; }
+      if (!(e instanceof AuthError)) showMsg(`The photo for \u201c${id}\u201d wasn't saved: ${e.message || e}`, "err");
+    }
+  });
+  return el("span", {}, btn, input);
 }
 
 function table(list) {
