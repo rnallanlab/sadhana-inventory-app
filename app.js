@@ -348,8 +348,7 @@ async function start() {
   }
   for (const id of ["tabs", "account"]) $(id).hidden = false;
   showTab(tab);
-  $("guideImg").src = "connection-guide.svg"; // pictures are only fetched once signed in
-  $("wiringImg").src = "diagram.svg";
+  $("wiringImg").src = "diagram.svg"; // pictures are only fetched once signed in
   $("mapImg").src = "wiring-map.svg";
   skeleton();
   try { await loadValues(); } catch (e) { fail(e); }
@@ -452,9 +451,9 @@ function buildFilters() {
 
 // One diagram at a time; the last one picked is remembered.
 function showDiagram(name) {
-  const d = ["guide", "wiring", "map"].includes(name) ? name : "guide";
+  const d = name === "wiring" ? "wiring" : "map";
   try { localStorage.setItem("inv.diagram", d); } catch { /* ignore */ }
-  for (const k of ["guide", "wiring", "map"]) $(k + "Box").hidden = k !== d;
+  for (const k of ["map", "wiring"]) $(k + "Box").hidden = k !== d;
   $("pick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === d)));
 }
 
@@ -757,8 +756,8 @@ $("st").addEventListener("change", render);
 $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
 $("pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showDiagram(b.dataset.d); });
-let lastDiagram = "guide";
-try { lastDiagram = localStorage.getItem("inv.diagram") || "guide"; } catch { /* ignore */ }
+let lastDiagram = "map";
+try { lastDiagram = localStorage.getItem("inv.diagram") || "map"; } catch { /* ignore */ }
 showDiagram(lastDiagram);
 // Needs attention: a filter over the inventory, available from either panel.
 $("attnBtn").addEventListener("click", () => {
