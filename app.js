@@ -301,7 +301,7 @@ async function prepPhoto(file) {
 
 // ---------- Wiring map parts ----------
 // Clicking a part of the map shows the photos of the matching inventory items, or a
-// drawing while there are none. Boxes are in the map's own 1200 x 760 coordinates.
+// drawing while there are none. Boxes are in the map's own 1200 x 915 coordinates.
 const MICS = ["Vocal 1", "Vocal 2", "Vocal 3", "Vocal 4", "Vocal 5"];
 const PARTS = [
   ...MICS.map((n, i) => ({ name: n + " (Shure SM58)", box: [75 + 130 * i, 70, 110, 90], art: "vocal-mic", match: r => /sm[\s-]?58/i.test(titleOf(r)) })),
@@ -314,7 +314,7 @@ function buildHotspots() {
   $("mapHot").append(...PARTS.map(p => {
     const [x, y, w, h] = p.box;
     return el("button", { type: "button", "aria-label": "Show " + p.name, title: p.name, onclick: () => showPart(p),
-      style: `left:${x / 12}%;top:${y / 7.6}%;width:${w / 12}%;height:${h / 7.6}%` });
+      style: `left:${x / 12}%;top:${y / 9.15}%;width:${w / 12}%;height:${h / 9.15}%` });
   }));
 }
 function showPart(p) {
