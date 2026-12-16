@@ -1,13 +1,13 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=35";
-import { AuthError, api } from "./api.js?v=35";
-import { acceptOne, incoming } from "./handover.js?v=35";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=35";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=35";
-import { loadValues } from "./load.js?v=35";
-import { setList, setOf, setTag } from "./sets.js?v=35";
-import { showMsg } from "./msg.js?v=35";
-import { state } from "./state.js?v=35";
+import { $, el } from "./util.js?v=36";
+import { AuthError, api } from "./api.js?v=36";
+import { acceptOne, incoming } from "./handover.js?v=36";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=36";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=36";
+import { loadValues } from "./load.js?v=36";
+import { setList, setOf, setTag } from "./sets.js?v=36";
+import { showMsg } from "./msg.js?v=36";
+import { state } from "./state.js?v=36";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
@@ -43,9 +43,9 @@ export function openDetail(r, mode = "view", keepPhoto = false) {
         return el("label", { class: "fld" }, el("span", {}, "With (for corrections; use Hand over to move items)"), sel);
       }
       if (i === state.roles.cat) {
-        // A dropdown of the categories already in the sheet, plus "Others" until real new ones are decided.
+        // A dropdown of the categories already in the sheet, plus "Stage" and "Others" (for anything new, until real categories are decided).
         const cur = r ? r.v[i].trim() : "";
-        const cats = [...new Map([...state.rows.map(x => x.v[i].trim()), "Others"].filter(Boolean).map(n => [n.toLowerCase(), n])).values()]
+        const cats = [...new Map([...state.rows.map(x => x.v[i].trim()), "Stage", "Others"].filter(Boolean).map(n => [n.toLowerCase(), n])).values()]
           .sort((x, y) => x === "Others" ? 1 : y === "Others" ? -1 : x.localeCompare(y));
         const sel = el("select", { "data-i": i, name: "c" + i }, el("option", { value: "" }, "Choose a category"),
           cats.map(n => el("option", { value: n }, n)),

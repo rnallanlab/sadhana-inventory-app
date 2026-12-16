@@ -1,15 +1,15 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=35";
-import { AuthError } from "./api.js?v=35";
-import { LS_VIEW, state } from "./state.js?v=35";
-import { acceptOne, holding, incoming } from "./handover.js?v=35";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=35";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=35";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=35";
-import { loadValues } from "./load.js?v=35";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=35";
-import { openDetail, sendPhoto } from "./detail.js?v=35";
-import { showMsg } from "./msg.js?v=35";
+import { $, el, svg } from "./util.js?v=36";
+import { AuthError } from "./api.js?v=36";
+import { LS_VIEW, state } from "./state.js?v=36";
+import { acceptOne, holding, incoming } from "./handover.js?v=36";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=36";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=36";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=36";
+import { loadValues } from "./load.js?v=36";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=36";
+import { openDetail, sendPhoto } from "./detail.js?v=36";
+import { showMsg } from "./msg.js?v=36";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
