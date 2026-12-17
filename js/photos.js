@@ -1,9 +1,9 @@
 // Photos: thumbnails, full pictures, and preparing uploads.
-import { $, el } from "./util.js?v=52";
-import { AuthError, api } from "./api.js?v=52";
-import { filtered } from "./inventory.js?v=52";
-import { photoOf } from "./data.js?v=52";
-import { state } from "./state.js?v=52";
+import { $, el } from "./util.js?v=54";
+import { AuthError, api } from "./api.js?v=54";
+import { filtered } from "./inventory.js?v=54";
+import { photoOf } from "./data.js?v=54";
+import { state } from "./state.js?v=54";
 
 // ---------- Photos ----------
 // One photo per item. The sheet's Photos cell holds the Drive link; the API serves the
