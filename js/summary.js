@@ -1,9 +1,9 @@
 // The Summary and Handover history pages.
-import { $, el } from "./util.js?v=37";
-import { Who, holderOf, itemById, sendingTo, who } from "./handover.js?v=37";
-import { needsWork, titleOf, val } from "./data.js?v=37";
-import { showTab, table } from "./inventory.js?v=37";
-import { state } from "./state.js?v=37";
+import { $, el } from "./util.js?v=38";
+import { Who, holderOf, itemById, nameOf, sendingTo, who } from "./handover.js?v=38";
+import { needsWork, titleOf, val } from "./data.js?v=38";
+import { showTab, table } from "./inventory.js?v=38";
+import { state } from "./state.js?v=38";
 
 export function renderHistory() {
   const names = ids => ids.map(id => { const r = itemById(id); return r ? `${titleOf(r)} (${id})` : id; }).join(", ");
@@ -33,7 +33,7 @@ export function renderSummary() {
     else if (from) at(from).own.push(r);
     else unassigned.push(r);
   }
-  const name = e => e === "?" ? "Unknown" : e;
+  const name = e => e === "?" ? "Unknown" : nameOf(e);
   const th = t => el("th", {}, t), td = (t, c) => el("td", c ? { class: c } : {}, t);
   const table = (head, body) => el("div", { class: "tbl" }, el("table", {}, el("thead", {}, el("tr", {}, ...head.map(th))), el("tbody", {}, body)));
   const list = rs => rs.map(r => `${titleOf(r)} (${val(r, "id")})`).join(", ");

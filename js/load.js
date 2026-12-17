@@ -1,13 +1,13 @@
 // Loading the sheet and showing errors.
-import { $, el, low } from "./util.js?v=37";
-import { ApiError, AuthError, api } from "./api.js?v=37";
-import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=37";
-import { cfg, state } from "./state.js?v=37";
-import { detectRoles } from "./data.js?v=37";
-import { handPanel } from "./handover.js?v=37";
-import { hideMsg, showMsg } from "./msg.js?v=37";
-import { openSettings } from "./settings.js?v=37";
-import { signOut } from "./auth.js?v=37";
+import { $, el, low } from "./util.js?v=38";
+import { ApiError, AuthError, api } from "./api.js?v=38";
+import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=38";
+import { cfg, state } from "./state.js?v=38";
+import { detectRoles } from "./data.js?v=38";
+import { handPanel } from "./handover.js?v=38";
+import { hideMsg, showMsg } from "./msg.js?v=38";
+import { openSettings } from "./settings.js?v=38";
+import { signOut } from "./auth.js?v=38";
 
 export async function start() {
   $("signin").hidden = true;

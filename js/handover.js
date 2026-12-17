@@ -1,15 +1,15 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=37";
-import { AuthError, api } from "./api.js?v=37";
-import { ico, keyFor, tint } from "./icons.js?v=37";
-import { loadValues, reload } from "./load.js?v=37";
-import { ordered, render } from "./inventory.js?v=37";
-import { photoOf, titleOf, val } from "./data.js?v=37";
-import { renderHistory, renderSummary } from "./summary.js?v=37";
-import { sameSet, setOf } from "./sets.js?v=37";
-import { showMsg } from "./msg.js?v=37";
-import { state } from "./state.js?v=37";
-import { thumbs } from "./photos.js?v=37";
+import { $, el, itemCount, low } from "./util.js?v=38";
+import { AuthError, api } from "./api.js?v=38";
+import { ico, keyFor, tint } from "./icons.js?v=38";
+import { loadValues, reload } from "./load.js?v=38";
+import { ordered, render } from "./inventory.js?v=38";
+import { photoOf, titleOf, val } from "./data.js?v=38";
+import { renderHistory, renderSummary } from "./summary.js?v=38";
+import { sameSet, setOf } from "./sets.js?v=38";
+import { showMsg } from "./msg.js?v=38";
+import { state } from "./state.js?v=38";
+import { thumbs } from "./photos.js?v=38";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -42,9 +42,14 @@ export const who = email => !email ? "" : low(email) === state.me ? "you" : (sta
 export const Who = email => { const n = who(email); return n === "you" ? "You" : n; };
 export const holderOf = r => low(val(r, "with"));
 export const sendingTo = r => low(val(r, "to"));
-// Holders are shown by email (never "You"), so everyone reads the same list.
-export const holding = r => sendingTo(r) ? `${holderOf(r) || "Nobody recorded"} → ${sendingTo(r)}, waiting to accept`
-  : holderOf(r) ? `With ${holderOf(r)}` : "";
+// Holders are shown by the Name from the Access tab (never "You"), so everyone reads the same list.
+// With no Name filled in, the email is shown.
+export const nameOf = email => {
+  const e = low(email), n = state.people.find(p => p.email === e)?.name;
+  return n && n.toLowerCase() !== e.split("@")[0] ? n : e;
+};
+export const holding = r => sendingTo(r) ? `${holderOf(r) ? nameOf(holderOf(r)) : "Nobody recorded"} → ${nameOf(sendingTo(r))}, waiting to accept`
+  : holderOf(r) ? `With ${nameOf(holderOf(r))}` : "";
 export const sendable = () => state.people.length ? state.rows.filter(r => val(r, "id") && !sendingTo(r) && (holderOf(r) === state.me || (!holderOf(r) && state.canEdit))) : [];
 export const itemById = id => state.rows.find(r => val(r, "id") === id);
 
