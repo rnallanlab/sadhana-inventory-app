@@ -1,9 +1,9 @@
 // The Summary and Handover history pages.
-import { $, el } from "./util.js?v=93";
-import { Who, holderOf, itemById, nameOf, sendingTo, who } from "./handover.js?v=93";
-import { needsWork, titleOf, val } from "./data.js?v=93";
-import { showTab, table } from "./inventory.js?v=93";
-import { state } from "./state.js?v=93";
+import { $, el } from "./util.js?v=94";
+import { Who, holderOf, itemById, nameOf, sendingTo, who } from "./handover.js?v=94";
+import { needsWork, titleOf, val } from "./data.js?v=94";
+import { showTab, table } from "./inventory.js?v=94";
+import { state } from "./state.js?v=94";
 
 export function renderHistory() {
   const names = ids => ids.map(id => { const r = itemById(id); return r ? `${titleOf(r)} (${id})` : id; }).join(", ");
