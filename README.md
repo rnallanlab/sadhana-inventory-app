@@ -2,7 +2,7 @@
 
 A web page (GitHub Pages) that shows and edits an equipment inventory kept in a **private Google Sheet**.
 
-**New to the app? Read the [User guide](docs/user-guide.md) or watch the [training videos](docs/videos/).** **How it all fits together: see [Architecture](#architecture).**
+**New to the app? Read the [User guide](docs/user-guide.md) or watch the [training videos](docs/videos/).** **What it can do: the [Feature guide](docs/features.md).** **How it all fits together: see [Architecture](#architecture).**
 
 - Users click **Sign in with Google**. The page only learns their **name and email**; it never gets access to their Drive or Sheets.
 - A small **Apps Script web app** attached to the sheet (in `apps-script/`) does the actual reading and writing. For every request it:
