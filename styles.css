@@ -420,7 +420,10 @@ dialog .btn.cartbtn[aria-pressed=true]:not(:disabled),.btn.cartbtn[aria-pressed=
 .sections button[aria-pressed=true]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;margin-top:0;border-radius:0 0 3px 3px;background:var(--brown)}
 body:has(.sections:not([hidden])) footer{padding-bottom:calc(40px + 64px + env(safe-area-inset-bottom))}
 /* While another section is open, the inventory's pages, buttons and menu entries step aside. */
-body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summaryPg,#addBtn,#searchBtn,#account,.invonly){display:none!important}
+body:is([data-section=events],[data-section=training]) :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summaryPg,#addBtn,#searchBtn,#account,.invonly){display:none!important}
+body[data-section=training] #eventsPg,body[data-section=events] #trainPg{display:none!important}
+.trainvid{margin:14px 0;text-align:center}
+.trainvid video{display:block;margin:0 auto 8px;max-width:100%;max-height:calc(100svh - 300px);min-height:200px;border-radius:12px;background:#000;border:1px solid var(--line)}
 .soon{display:grid;justify-items:center;gap:6px;text-align:center;padding:56px 16px;color:var(--mute)}
 .soon svg{width:56px;height:56px;color:var(--acc)}
 .soon p{margin:0}

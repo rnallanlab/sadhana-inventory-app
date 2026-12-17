@@ -172,3 +172,7 @@ A normal Gmail account can send about 100 emails a day. Set `EMAIL_RECEIVER` to 
 The **Events** section (bottom bar) shows the chosen event's details, with a **Pick a date** button that opens a month calendar. Events live in a tab named **Events** in the Google Sheet. Columns, in any order (names are matched loosely): `Title`, `Date`, `Start`, `End`, `Host` (or `Host Details`), `Contact`, `Address`, `Parking`, `Details`, `Youtube`, `Drive`. `Youtube` and `Drive` hold web links (to the videos and the photo folder). Rows without a readable date are skipped.
 
 Everyone on the Access list can see events. **Editors** also get a **+** button to add an event and an **Edit event** button on each event; changes are written to the Events tab (the script checks every field, only saves web links that start with https://, and refuses to save over an event that moved or changed in the sheet since the page loaded). You can still edit the tab by hand. Registration is not built yet. After pasting a new `Code.gs`, redeploy the web app (Manage deployments → pencil → New version).
+
+## Training
+
+The third section in the bottom bar, **Training**, plays the walkthrough video (`docs/sadhana-walkthrough.mp4`) and links to the [user guide](docs/user-guide.md). The video is only downloaded when someone opens the section. To replace it, overwrite the mp4 in `docs/` and push.

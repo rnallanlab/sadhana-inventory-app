@@ -1,9 +1,9 @@
 // Sign in with Google and keep the token.
-import { $ } from "./util.js?v=100";
-import { SS_TOKEN, cfg, state } from "./state.js?v=100";
-import { hideMsg, showMsg } from "./msg.js?v=100";
-import { start } from "./load.js?v=100";
-import { resetEvents } from "./events.js?v=100";
+import { $ } from "./util.js?v=101";
+import { SS_TOKEN, cfg, state } from "./state.js?v=101";
+import { hideMsg, showMsg } from "./msg.js?v=101";
+import { start } from "./load.js?v=101";
+import { resetEvents } from "./events.js?v=101";
 
 // ---------- Auth (Google Identity Services token client) ----------
 
@@ -63,7 +63,8 @@ export function signOut() {
   try { sessionStorage.removeItem(SS_TOKEN); } catch { /* ignore */ }
   state.headers = []; state.rows = []; state.roles = {}; state.curSet = ""; state.attnOnly = false; state.me = ""; state.people = []; state.handovers = [];
   $("list").replaceChildren(); resetEvents();
-  for (const id of ["tabs", "account", "inv", "wiring", "historyPg", "summaryPg", "who", "addBtn", "addMenu", "cartBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn", "sections", "eventsPg"]) $(id).hidden = true;
+  for (const id of ["tabs", "account", "inv", "wiring", "historyPg", "summaryPg", "who", "addBtn", "addMenu", "cartBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn", "sections", "eventsPg", "trainPg"]) $(id).hidden = true;
+  $("trainVid").pause();
   $("q").value = ""; $("qClear").hidden = true; state.cur.clear(); $("sumBody").replaceChildren(); $("histBody").replaceChildren(); $("sTotal").textContent = "0";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
