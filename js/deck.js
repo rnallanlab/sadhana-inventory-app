@@ -1,8 +1,8 @@
 // "Swipe" view: one big card at a time. Swipe (or drag) left for the next item, right for the
 // previous one; the card slides out and the new one slides in from the other side.
-import { el } from "./util.js?v=94";
-import { state } from "./state.js?v=94";
-import { ico, keyFor } from "./icons.js?v=94";
+import { el } from "./util.js?v=95";
+import { state } from "./state.js?v=95";
+import { ico, keyFor } from "./icons.js?v=95";
 
 let idx = 0, cleanup = null;
 export const restartDeck = () => { idx = 0; };
