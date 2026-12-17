@@ -1,13 +1,13 @@
 // Loading the sheet and showing errors.
-import { $, el, low } from "./util.js?v=55";
-import { ApiError, AuthError, api } from "./api.js?v=55";
-import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=55";
-import { cfg, state } from "./state.js?v=55";
-import { detectRoles } from "./data.js?v=55";
-import { handPanel } from "./handover.js?v=55";
-import { hideMsg, showMsg } from "./msg.js?v=55";
-import { openSettings } from "./settings.js?v=55";
-import { signOut } from "./auth.js?v=55";
+import { $, el, low } from "./util.js?v=57";
+import { ApiError, AuthError, api } from "./api.js?v=57";
+import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=57";
+import { cfg, state } from "./state.js?v=57";
+import { detectRoles } from "./data.js?v=57";
+import { handPanel } from "./handover.js?v=57";
+import { hideMsg, showMsg } from "./msg.js?v=57";
+import { openSettings } from "./settings.js?v=57";
+import { signOut } from "./auth.js?v=57";
 
 export async function start() {
   $("signin").hidden = true;
@@ -36,6 +36,7 @@ export async function loadValues() {
     el("span", { class: "role" + (state.canEdit ? " ed" : ""), text: state.canEdit ? "Can edit" : "View only" }));
   $("who").hidden = false;
   $("addBtn").hidden = !state.canEdit;
+  $("addMenu").hidden = !state.canEdit;
   state.headers = (res.headers || []).map(h => String(h));
   if (!state.headers.length) throw new Error(`Row 1 of \u201c${res.sheetName}\u201d is empty. Put column names (ItemID, Category, \u2026) in row 1.`);
   state.roles = detectRoles(state.headers);
