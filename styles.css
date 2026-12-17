@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#eeecd8,#151710);--card:light-dark(#fbfaf0,#1f2116);--ink:light-dark(#2a2714,#eeecd8);--mute:light-dark(#66644a,#b3b494);--line:light-dark(#d3d5b3,#353822);--hero:light-dark(#c3c8a6,#3b4026);--hero-ink:light-dark(#2a2714,#f2f1e4);--hero-btn:light-dark(#dde0bd,#4a5030);--hero-edge:light-dark(#a9b086,#666d45);--acc:light-dark(#55602b,#c3c8a6);--acc-ink:light-dark(#fff,#20230f);--brown:light-dark(#6b4a2a,#c9a577);--ok:light-dark(#1f7a44,#5fd08f);--ph:light-dark(#e3e4c8,#282b1c);
+:root{color-scheme:light dark;--bg:light-dark(#f1f5e0,#121a1e);--card:light-dark(#fafcf1,#1a252a);--ink:light-dark(#1f2f36,#e6eee0);--mute:light-dark(#546a73,#9fb2b4);--line:light-dark(#d3ddc4,#2c3d44);--hero:light-dark(#4f7687,#2c4856);--hero-ink:light-dark(#fff,#eef3e0);--hero-btn:light-dark(#62899a,#3b5c6b);--hero-edge:light-dark(#86abb9,#55798a);--acc:light-dark(#3f6577,#b0c1b0);--acc-ink:light-dark(#fff,#14222a);--brown:light-dark(#b0c1b0,#6f95a6);--ok:light-dark(#1f7a44,#5fd08f);--ph:light-dark(#e3ead2,#1f2b30);
   /* category colours: deeper for light mode, lighter for dark mode */
   --c-mix:light-dark(#4f46e5,#a5b4fc);--c-mic:light-dark(#c026d3,#f0abfc);--c-pa:light-dark(#7c3aed,#c4b5fd);
   --c-stn:light-dark(#0f766e,#5eead4);--c-pow:light-dark(#c2410c,#fdba74);--c-prot:light-dark(#15803d,#86efac);
@@ -378,7 +378,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 }
 
 /* Buttons: a slight lift and a mild tone, so they read as buttons */
-:root{--btn:light-dark(#dde0bd,#2c3020);--btn-hover:light-dark(#d0d4ac,#363b28);--btn-edge:light-dark(#b2b88f,#4b5035);
+:root{--btn:light-dark(#dbe5d3,#26363b);--btn-hover:light-dark(#cbd9c4,#2f4248);--btn-edge:light-dark(#b0c1b0,#47606a);
   --btn-shadow:0 1px 2px light-dark(#0f2a2530,#00000066),0 2px 5px light-dark(#0f2a2514,#00000040),inset 0 1px 0 light-dark(#ffffffcc,#ffffff12)}
 main .btn:not(.primary):not(:disabled),.hand .btn:not(.primary):not(:disabled),.histpage .btn:not(.primary):not(:disabled),dialog .btn:not(.primary):not(:disabled),.bar .btn:not(.primary):not(:disabled),.deck .btn:not(.primary):not(:disabled){background:var(--btn);border-color:var(--btn-edge);box-shadow:var(--btn-shadow)}
 .btn.primary:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc));box-shadow:0 1px 2px #0f2a2540,0 2px 6px #0f2a2526,inset 0 1px 0 #ffffff40}
@@ -412,7 +412,7 @@ dialog .btn.cartbtn[aria-pressed=true]:not(:disabled),.btn.cartbtn[aria-pressed=
 #cartN{background:var(--cart);color:#fff}
 
 /* Top-level sections: a bar at the bottom of the screen (Inventory, Events). */
-:root{--bar:light-dark(#c3c8a6,#2f331f);--bar-ink:light-dark(#4a4a2c,#cdd1b0);--bar-on:light-dark(#eeecd8,#4b5035);--bar-on-ink:light-dark(#2a2714,#fff)}
+:root{--bar:light-dark(#4f7687,#26404c);--bar-ink:light-dark(#dde8dc,#c3d3cf);--bar-on:light-dark(#f1f5e0,#3d6071);--bar-on-ink:light-dark(#1f2f36,#fff)}
 .sections{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--bar);border-top:0;box-shadow:0 -4px 14px #00000040;padding-bottom:env(safe-area-inset-bottom)}
 .sections button{flex:1 1 0;max-width:220px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--bar-ink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;position:relative}
 .sections button svg{width:26px;height:26px}
@@ -440,7 +440,7 @@ body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summar
 .evdetail{min-height:120px}
 .evdetail h3{margin:0;font:700 22px Archivo,Inter,sans-serif}
 .evtop{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-.evbadge{font:600 12px Inter,sans-serif;padding:2px 10px;border-radius:999px;background:light-dark(#dde0bd,#2e3320);color:light-dark(#4a5520,#c3c8a6)}
+.evbadge{font:600 12px Inter,sans-serif;padding:2px 10px;border-radius:999px;background:light-dark(#dbe5d3,#26382f);color:light-dark(#3f6577,#b0c1b0)}
 .evbadge.now{background:var(--acc);color:var(--acc-ink)}
 .evbadge.past{background:var(--ph);color:var(--mute)}
 .evtop{margin-bottom:8px}
@@ -458,10 +458,10 @@ body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summar
 .evday{position:relative;height:34px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
 .evday.out{color:var(--mute);opacity:.55}
 .evday.today{border-color:var(--acc)}
-.evday.has{font-weight:700;background:light-dark(#dde0bd,#2e3320)}
+.evday.has{font-weight:700;background:light-dark(#dbe5d3,#26382f)}
 .evday.sel{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
-.evday i{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brown)}
-.evday i.two{box-shadow:6px 0 0 var(--brown);margin-left:-5px}
+.evday i{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--acc)}
+.evday i.two{box-shadow:6px 0 0 var(--acc);margin-left:-5px}
 .evday.sel i{background:var(--acc-ink);box-shadow:none}
 .evday.sel i.two{box-shadow:6px 0 0 var(--acc-ink)}
 .evv a{color:var(--acc);text-underline-offset:2px;font-weight:500}
