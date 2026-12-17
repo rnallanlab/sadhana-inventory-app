@@ -1,13 +1,14 @@
 // Loading the sheet and showing errors.
-import { $, el, low } from "./util.js?v=75";
-import { ApiError, AuthError, api } from "./api.js?v=75";
-import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=75";
-import { cfg, state } from "./state.js?v=75";
-import { detectRoles } from "./data.js?v=75";
-import { handPanel } from "./handover.js?v=75";
-import { hideMsg, showMsg } from "./msg.js?v=75";
-import { openSettings } from "./settings.js?v=75";
-import { signOut } from "./auth.js?v=75";
+import { $, el, low } from "./util.js?v=78";
+import { ApiError, AuthError, api } from "./api.js?v=78";
+import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=78";
+import { cfg, state } from "./state.js?v=78";
+import { detectRoles } from "./data.js?v=78";
+import { handPanel } from "./handover.js?v=78";
+import { hideMsg, showMsg } from "./msg.js?v=78";
+import { openSettings } from "./settings.js?v=78";
+import { signOut } from "./auth.js?v=78";
+import { showSection } from "./sections.js?v=78";
 
 export async function start() {
   $("signin").hidden = true;
@@ -17,8 +18,8 @@ export async function start() {
     state.started = false;
     return;
   }
-  for (const id of ["tabs", "searchBtn", "menuBtn", "profileBtn"]) $(id).hidden = false;
-  showTab(state.tab);
+  for (const id of ["tabs", "searchBtn", "menuBtn", "profileBtn", "sections"]) $(id).hidden = false;
+  showSection("inventory");
   $("wiringImg").src = "diagram.svg"; // pictures are only fetched once signed in
   $("mapImg").src = "wiring-map.svg";
   skeleton();

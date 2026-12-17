@@ -34,6 +34,7 @@ export const state = {
   curSet: "",
   attnOnly: false,
   tab: "inv",
+  section: "inventory",
   me: "",
   people: [],
   handovers: [],
