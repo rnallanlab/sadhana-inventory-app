@@ -175,8 +175,8 @@ dialog::backdrop{background:#0009}
 
 /* Photos */
 .card .ic{position:relative;overflow:hidden;flex:none}
-.card .ic.pic{height:160px;background:var(--ph)}
-.card .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .ic.pic{height:200px;background:var(--ph)}
+.card .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .card .ic .addpic{position:absolute;inset:auto auto 10px 10px;min-height:36px;padding:0 12px;font-size:14px;gap:6px;box-shadow:0 1px 3px #0002}
 .card .ic .addpic svg{width:18px;height:18px;opacity:1}
 .lnk{background:none;border:0;padding:0;color:var(--acc);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;white-space:nowrap}
