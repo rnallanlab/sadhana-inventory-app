@@ -1,16 +1,16 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=50";
-import { AuthError } from "./api.js?v=50";
-import { LS_VIEW, state } from "./state.js?v=50";
-import { acceptOne, holding, incoming } from "./handover.js?v=50";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=50";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=50";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=50";
-import { loadValues } from "./load.js?v=50";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=50";
-import { openDetail, sendPhoto } from "./detail.js?v=50";
-import { showMsg } from "./msg.js?v=50";
-import { deck } from "./deck.js?v=50";
+import { $, el, svg } from "./util.js?v=52";
+import { AuthError } from "./api.js?v=52";
+import { LS_VIEW, state } from "./state.js?v=52";
+import { acceptOne, holding, incoming } from "./handover.js?v=52";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=52";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=52";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=52";
+import { loadValues } from "./load.js?v=52";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=52";
+import { openDetail, sendPhoto } from "./detail.js?v=52";
+import { showMsg } from "./msg.js?v=52";
+import { deck, restartDeck } from "./deck.js?v=52";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -171,6 +171,7 @@ export function table(list) {
 
 export function setView(v) {
   state.view = v;
+  if (v === "deck") restartDeck(); // choosing Swipe always starts at the first card
   try { localStorage.setItem(LS_VIEW, v); } catch { /* ignore */ }
   history.replaceState(null, "", location.search + "#" + v);
   $("view").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));

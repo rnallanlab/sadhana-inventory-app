@@ -294,6 +294,9 @@ a.btn{text-decoration:none}
   .stats div{padding:10px}
   .bar{position:static;padding:8px 0}
   .bar .btn,.bar select,.seg button{min-height:40px;padding:0 12px}
+  .bar .wrap{gap:8px}
+  .seg button{padding:0 9px;gap:4px}
+  #filterBtn{padding:0 10px}
   .tools{margin:0}
   main{padding:14px 0 40px}
   .wiring{padding-top:12px}

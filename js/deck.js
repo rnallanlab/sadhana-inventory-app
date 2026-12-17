@@ -1,10 +1,11 @@
 // "Swipe" view: one big card at a time. Swipe (or drag) it right for the next item, left for the
 // previous one; the card flies off that side and the next one rises from behind.
-import { el } from "./util.js?v=50";
-import { state } from "./state.js?v=50";
-import { ico, keyFor } from "./icons.js?v=50";
+import { el } from "./util.js?v=52";
+import { state } from "./state.js?v=52";
+import { ico, keyFor } from "./icons.js?v=52";
 
 let idx = 0, cleanup = null;
+export const restartDeck = () => { idx = 0; };
 const mod = (a, n) => ((a % n) + n) % n;
 
 export function deck(items, mkCard) {
