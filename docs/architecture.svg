@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" font-family="Inter,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3f6577"/></marker></defs>
+<rect width="960" height="760" fill="#f1f5e0"/>
+<text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2f36">Sadhana Inventory: how it is put together</text>
+<!-- zones -->
+<rect x="20" y="60" width="270" height="250" rx="12" fill="#fafcf1" stroke="#b0c1b0" stroke-width="2"/>
+<text x="34" y="84" font-size="14" font-weight="700" fill="#546a73">GITHUB (page files)</text>
+<rect x="340" y="60" width="270" height="250" rx="12" fill="#fafcf1" stroke="#b0c1b0" stroke-width="2"/>
+<text x="354" y="84" font-size="14" font-weight="700" fill="#546a73">USER'S PHONE / BROWSER</text>
+<rect x="660" y="60" width="280" height="250" rx="12" fill="#fafcf1" stroke="#b0c1b0" stroke-width="2"/>
+<text x="674" y="84" font-size="14" font-weight="700" fill="#546a73">GOOGLE (sign-in)</text>
+<rect x="20" y="360" width="920" height="355" rx="12" fill="#fafcf1" stroke="#4f7687" stroke-width="2"/>
+<text x="925" y="384" text-anchor="end" font-size="14" font-weight="700" fill="#4f7687">YOUR GOOGLE ACCOUNT (runs as you; no servers to manage)</text>
+<!-- GitHub boxes -->
+<rect x="40" y="100" width="230" height="84" rx="8" fill="#dbe5d3"/>
+<text x="155" y="128" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Repository</text>
+<text x="155" y="148" text-anchor="middle" font-size="12" fill="#1f2f36">index.html, styles.css, js/*.js</text>
+<text x="155" y="166" text-anchor="middle" font-size="12" fill="#1f2f36">config.js, apps-script/Code.gs</text>
+<rect x="40" y="206" width="230" height="84" rx="8" fill="#dbe5d3"/>
+<text x="155" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">GitHub Pages</text>
+<text x="155" y="254" text-anchor="middle" font-size="12" fill="#1f2f36">Serves the files over HTTPS.</text>
+<text x="155" y="272" text-anchor="middle" font-size="12" fill="#1f2f36">Runs no code. Updated by git push.</text>
+<path d="M155 184V206" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<!-- browser -->
+<rect x="360" y="100" width="230" height="110" rx="8" fill="#4f7687"/>
+<text x="475" y="128" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">The app (js/*.js)</text>
+<text x="475" y="150" text-anchor="middle" font-size="12" fill="#fff">Screens, cart, calendar, filters,</text>
+<text x="475" y="168" text-anchor="middle" font-size="12" fill="#fff">theme. Sends one request per action.</text>
+<text x="475" y="192" text-anchor="middle" font-size="12" fill="#fff">Shows or hides buttons by role.</text>
+<rect x="360" y="226" width="230" height="66" rx="8" fill="#dbe5d3"/>
+<text x="475" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2f36">localStorage</text>
+<text x="475" y="272" text-anchor="middle" font-size="12" fill="#1f2f36">Cart, last tab, settings (per device)</text>
+<path d="M270 248H300V150H360" fill="none" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<text x="318" y="142" font-size="11" fill="#3f6577">files</text>
+<!-- google signin -->
+<rect x="680" y="100" width="240" height="84" rx="8" fill="#dbe5d3"/>
+<text x="800" y="128" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Google sign-in</text>
+<text x="800" y="148" text-anchor="middle" font-size="12" fill="#1f2f36">Gives the browser a signed ID token</text>
+<text x="800" y="166" text-anchor="middle" font-size="12" fill="#1f2f36">(about 1 hour). Set up in Cloud Console.</text>
+<rect x="680" y="206" width="240" height="84" rx="8" fill="#dbe5d3"/>
+<text x="800" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Token check (tokeninfo)</text>
+<text x="800" y="254" text-anchor="middle" font-size="12" fill="#1f2f36">Apps Script asks Google if the token</text>
+<text x="800" y="272" text-anchor="middle" font-size="12" fill="#1f2f36">is genuine, and whose email it is.</text>
+<path d="M590 130H680" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/><text x="600" y="122" font-size="11" fill="#3f6577">1 sign in</text>
+<path d="M680 160H600" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/><text x="618" y="176" font-size="11" fill="#3f6577">token</text>
+<!-- apps script -->
+<rect x="40" y="410" width="400" height="250" rx="10" fill="#4f7687"/>
+<text x="240" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Apps Script web app (Code.gs)</text>
+<text x="240" y="464" text-anchor="middle" font-size="12" fill="#fff">The only backend. Every request:</text>
+<text x="60" y="490" font-size="12" fill="#fff">1. check the token with Google</text>
+<text x="60" y="510" font-size="12" fill="#fff">2. look up the email's role on the Access tab</text>
+<text x="60" y="530" font-size="12" fill="#fff">3. enforce the rules (who can edit or hand over)</text>
+<text x="60" y="550" font-size="12" fill="#fff">4. take a lock, read or write, reply with JSON</text>
+<text x="60" y="582" font-size="12" fill="#fff">Actions: load, handover, accept, cancel, add, update,</text>
+<text x="60" y="600" font-size="12" fill="#fff">setPhoto, photos, events, eventAdd, eventUpdate,</text>
+<text x="60" y="618" font-size="12" fill="#fff">addUser, removeUser</text>
+<text x="60" y="644" font-size="12" fill="#fff">Live copy is pasted in by hand, then "New version".</text>
+<path d="M475 292V330H300V410" fill="none" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<text x="330" y="322" font-size="11" fill="#3f6577">2 POST {token, action}  /  JSON back</text>
+<path d="M590 250H640V300H800" fill="none" stroke="none"/>
+<path d="M440 470H500V450" fill="none" stroke="none"/>
+<path d="M400 410V348H800V290" fill="none" stroke="#3f6577" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="520" y="342" font-size="11" fill="#3f6577">3 verify the token with Google</text>
+<!-- data -->
+<rect x="490" y="410" width="210" height="150" rx="8" fill="#dbe5d3"/>
+<text x="595" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Google Sheet</text>
+<text x="595" y="458" text-anchor="middle" font-size="12" fill="#1f2f36">Inventory tab (items)</text>
+<text x="595" y="476" text-anchor="middle" font-size="12" fill="#1f2f36">Access (email, role, name)</text>
+<text x="595" y="494" text-anchor="middle" font-size="12" fill="#1f2f36">Handovers (log)</text>
+<text x="595" y="512" text-anchor="middle" font-size="12" fill="#1f2f36">Events (optional)</text>
+<text x="595" y="536" text-anchor="middle" font-size="11" fill="#546a73">The database</text>
+<rect x="720" y="410" width="200" height="70" rx="8" fill="#dbe5d3"/>
+<text x="820" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Drive folder</text>
+<text x="820" y="458" text-anchor="middle" font-size="12" fill="#1f2f36">Item photos</text>
+<rect x="720" y="500" width="200" height="60" rx="8" fill="#dbe5d3"/>
+<text x="820" y="526" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2f36">Gmail</text>
+<text x="820" y="546" text-anchor="middle" font-size="12" fill="#1f2f36">Handover emails, from you</text>
+<path d="M440 500H490" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<path d="M440 560H470V600H720V520" fill="none" stroke="none"/>
+<path d="M440 590H700V455H720" fill="none" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<path d="M440 620H700V530H720" fill="none" stroke="#3f6577" stroke-width="2" marker-end="url(#a)"/>
+<text x="500" y="610" font-size="11" fill="#3f6577">photos</text>
+<text x="500" y="640" font-size="11" fill="#3f6577">email</text>
+<text x="490" y="590" font-size="0"> </text>
+<text x="480" y="742" text-anchor="middle" font-size="12" fill="#1f2f36">Page changes: git push, live in about a minute.  Script changes: paste Code.gs, save, Deploy, Manage deployments, pencil, New version.</text>
+</svg>

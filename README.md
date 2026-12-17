@@ -2,6 +2,8 @@
 
 A web page (GitHub Pages) that shows and edits an equipment inventory kept in a **private Google Sheet**.
 
+**How it all fits together: see [Architecture](#architecture).**
+
 - Users click **Sign in with Google**. The page only learns their **name and email**; it never gets access to their Drive or Sheets.
 - A small **Apps Script web app** attached to the sheet (in `apps-script/`) does the actual reading and writing. For every request it:
   1. verifies the Google sign-in, and
@@ -47,6 +49,30 @@ The page's code is split into small ES modules in `js/`, with no build step:
 | `handover.js`, `cart.js`, `summary.js` | Hand over, accept, holders; Summary and History pages |
 | `detail.js`, `photos.js`, `sets.js`, `swipe.js` | The item dialog, photos, items that belong together, swipe to close |
 | `wiring.js`, `menu.js`, `settings.js` | Diagrams, menu and search, the setup dialog |
+
+## Architecture
+
+![Architecture diagram](docs/architecture.svg)
+
+There is no server of your own. A static page in the browser talks to one Apps Script web app, which reads and writes the Google Sheet and a Drive folder, and sends email.
+
+| Component | What runs there | Code |
+|---|---|---|
+| **GitHub Pages** | Only serves the page files. Runs nothing. Updated by `git push`. | `index.html`, `styles.css`, `config.js`, `js/*.js` |
+| **The user's browser** | The whole interface: items, handovers, cart, events, theme. Buttons are shown or hidden by role, which is cosmetic only. | `js/*.js` |
+| **Google sign-in** | Gives the browser a signed ID token (about an hour). | Google's code; the OAuth client is made in Cloud Console |
+| **Apps Script web app** | The only backend. It runs as the account that deployed it. | `apps-script/Code.gs` |
+| **Google Sheet** | The database: the inventory tab, **Access** (email, role, name), **Handovers** (log), optional **Events**. | Data only |
+| **Drive folder** | Item photos. | Data only |
+| **Gmail** (`MailApp`) | Handover emails, sent from the deploying account. | Called by `Code.gs` |
+| **Browser `localStorage`** | The hand-over cart (per person, per device), the last tab, settings. | `js/cart.js`, `js/state.js` |
+
+**Every request** is a POST of `{idToken, action, ...}` from the page to the Apps Script URL in `config.js`. The script (1) checks the token with Google, (2) looks up the email's role on the Access tab, (3) enforces the rules (viewer or editor, who may hand over what), (4) takes a lock, reads or writes the Sheet or Drive, and replies with JSON. Roles are decided on the server every time, so a hidden button can't be bypassed by calling the API directly.
+
+**Where changes go live**
+
+- Page changes (`js/`, `styles.css`, `index.html`): commit and push; live within a minute or two.
+- Script changes (`Code.gs`): the repo copy is only a backup and is not synced. Paste it into the Apps Script editor, save, then **Deploy → Manage deployments → pencil → New version → Deploy**. Use the existing deployment, not New deployment, which creates a different URL than `config.js` points to.
 
 ## Configuration (`config.js`)
 
