@@ -96,6 +96,8 @@ function doPost(e) {
       case "setPhoto": requireEditor_(role); return json_(setPhoto_(req));
       case "photos": return json_(photos_(req));
       case "events": return json_(events_());
+      case "eventAdd": requireEditor_(role); return json_(eventAdd_(req));
+      case "eventUpdate": requireEditor_(role); return json_(eventUpdate_(req));
       default:       fail_("bad_request", "Unknown action.");
     }
   } catch (err) {
@@ -232,28 +234,123 @@ function load_() {
   return { sheetName: sh.getName(), headers: headers, rows: rows };
 }
 
-// The Events tab, read-only. Dates and times come back in a fixed form ("2026-07-25", "18:00") so the
-// page never has to guess how the sheet formatted them. A missing tab just means no events yet.
-function events_() {
-  const sh = ss_().getSheetByName(EVENTS_SHEET);
-  if (!sh) return { ok: true, hasTab: false, headers: [], rows: [] };
-  const vals = sh.getDataRange().getValues();
+// ---------- Events ----------
+// Column names the Events tab may use (compared without case, spaces or punctuation). The page learns the
+// columns from here, so this list is the only place they are defined.
+const EVENT_COLS = {
+  title: ["title", "event", "eventname", "name"], date: ["date", "eventdate", "day"], start: ["start", "starttime", "time", "from"],
+  end: ["end", "endtime", "to", "until"], host: ["host", "hostedby", "hostdetails", "organizer", "organiser"], contact: ["contact", "hostcontact", "phone", "email"],
+  address: ["address", "location", "venue", "where"], parking: ["parking", "parkinginstructions", "parkinginfo"], details: ["details", "description", "about", "notes"],
+  youtube: ["youtube", "youtubelink", "video", "videos"], drive: ["drive", "googledrive", "drivelink", "folder", "pics", "photos"],
+};
+const EVENT_LABELS = { title: "Title", date: "Date", start: "Start", end: "End", host: "Host", contact: "Contact", address: "Address", parking: "Parking", details: "Details", youtube: "Youtube", drive: "Drive" };
+const EVENT_MAX = { title: 200, details: 5000, youtube: 2000, drive: 2000 };
+
+function eventCols_(headers) {
+  const n = headers.map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const cols = {};
+  Object.keys(EVENT_COLS).forEach(k => { cols[k] = -1; for (const name of EVENT_COLS[k]) { const i = n.indexOf(name); if (i >= 0) { cols[k] = i; break; } } });
+  return cols;
+}
+
+// Dates and times come back in a fixed form ("2026-07-25", "18:00") so the page never has to guess how the
+// sheet formatted them.
+function eventCell_(c, tz) {
+  if (c instanceof Date) {
+    if (c.getFullYear() < 1900) return Utilities.formatDate(c, tz, "HH:mm"); // a time-only cell
+    const hasTime = Utilities.formatDate(c, tz, "HHmm") !== "0000";
+    return Utilities.formatDate(c, tz, hasTime ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd");
+  }
+  return String(c == null ? "" : c);
+}
+
+function eventsTab_() { return ss_().getSheetByName(EVENTS_SHEET); }
+function readEvents_(sh) {
   const tz = ss_().getSpreadsheetTimeZone();
+  const vals = sh.getDataRange().getValues();
   const headers = headerRow_(vals);
   const rows = [];
   for (let i = 1; i < vals.length; i++) {
-    const v = headers.map((_, j) => {
-      const c = vals[i][j];
-      if (c instanceof Date) {
-        if (c.getFullYear() < 1900) return Utilities.formatDate(c, tz, "HH:mm"); // a time-only cell
-        const hasTime = Utilities.formatDate(c, tz, "HHmm") !== "0000";
-        return Utilities.formatDate(c, tz, hasTime ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd");
-      }
-      return String(c == null ? "" : c);
-    });
+    const v = headers.map((_, j) => eventCell_(vals[i][j], tz));
     if (v.some(x => x.trim())) rows.push({ row: i + 1, v: v });
   }
-  return { ok: true, hasTab: true, headers: headers, rows: rows.slice(0, 500) };
+  return { headers: headers, rows: rows, cols: eventCols_(headers), lastRow: vals.length };
+}
+
+// The Events tab. A missing tab just means no events yet.
+function events_() {
+  const sh = eventsTab_();
+  if (!sh) return { ok: true, hasTab: false, headers: [], rows: [], cols: {} };
+  const e = readEvents_(sh);
+  return { ok: true, hasTab: true, headers: e.headers, rows: e.rows.slice(0, 500), cols: e.cols };
+}
+
+// What an editor may send for an event: checked here, whatever the page did.
+function eventFields_(f) {
+  if (!f || typeof f !== "object") fail_("bad_request", "Missing event details.");
+  const out = {};
+  Object.keys(EVENT_COLS).forEach(k => {
+    const v = String(f[k] == null ? "" : f[k]).trim();
+    if (v.length > (EVENT_MAX[k] || 500)) fail_("bad_request", EVENT_LABELS[k] + " is too long.");
+    out[k] = v;
+  });
+  if (!out.title) fail_("bad_request", "Give the event a title.");
+  const d = out.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const ok = d && new Date(Date.UTC(+d[1], +d[2] - 1, +d[3])).getUTCDate() === +d[3];
+  if (!ok) fail_("bad_request", "Pick a valid date.");
+  ["start", "end"].forEach(k => {
+    if (!out[k]) return;
+    const t = out[k].match(/^(\d{1,2}):(\d{2})$/);
+    if (!t || +t[1] > 23 || +t[2] > 59) fail_("bad_request", EVENT_LABELS[k] + " must be a time such as 18:00.");
+    out[k] = ("0" + t[1]).slice(-2) + ":" + t[2];
+  });
+  ["youtube", "drive"].forEach(k => { if (out[k] && !/^https?:\/\/[^\s]+$/i.test(out[k])) fail_("bad_request", EVENT_LABELS[k] + " must be a web link starting with https://"); });
+  return out;
+}
+
+function eventNeedCols_(fields, cols) {
+  if (cols.title < 0 || cols.date < 0) fail_("server", "The Events tab needs Title and Date columns in its first row.");
+  Object.keys(fields).forEach(k => { if (fields[k] && cols[k] < 0) fail_("bad_request", "The Events tab has no “" + EVENT_LABELS[k] + "” column. Add it to the first row, or leave that field empty."); });
+}
+
+function eventAdd_(req) {
+  const fields = eventFields_(req.fields);
+  return withLock_(() => {
+    const sh = eventsTab_();
+    if (!sh) fail_("bad_request", "There's no Events tab in the sheet yet. Add one with the column headings first.");
+    const e = readEvents_(sh);
+    checkHeaders_(e.headers, req.headers);
+    eventNeedCols_(fields, e.cols);
+    const r = Math.max(sh.getLastRow(), 1) + 1;
+    Object.keys(fields).forEach(k => { if (e.cols[k] >= 0 && fields[k] !== "") writeCell_(sh.getRange(r, e.cols[k] + 1), fields[k]); });
+    return { ok: true, row: r };
+  });
+}
+
+function eventUpdate_(req) {
+  const fields = eventFields_(req.fields);
+  const row = req.row;
+  if (!Number.isInteger(row) || row < 2) fail_("bad_request", "Missing event.");
+  return withLock_(() => {
+    const sh = eventsTab_();
+    if (!sh) fail_("conflict", "The Events tab is gone. Reload.");
+    const e = readEvents_(sh);
+    checkHeaders_(e.headers, req.headers);
+    eventNeedCols_(fields, e.cols);
+    const cur = e.rows.filter(x => x.row === row)[0];
+    // The row number alone could point at a different event if someone sorted the sheet meanwhile.
+    const was = req.was || {};
+    if (!cur || cur.v[e.cols.title].trim() !== String(was.title || "").trim() || cur.v[e.cols.date].trim() !== String(was.date || "").trim())
+      fail_("conflict", "This event changed or moved in the sheet since you loaded the page. Reload and make your edit again.");
+    let changed = 0;
+    Object.keys(fields).forEach(k => {
+      const i = e.cols[k];
+      if (i < 0 || cur.v[i].trim() === fields[k]) return; // leave untouched cells (and their formats) alone
+      writeCell_(sh.getRange(row, i + 1), fields[k]);
+      changed++;
+    });
+    return { ok: true, changed: changed };
+  });
 }
 
 function checkHeaders_(headers, sent) {

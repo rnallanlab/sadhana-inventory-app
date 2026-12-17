@@ -464,3 +464,9 @@ body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summar
 .evday.sel i{background:var(--acc-ink);box-shadow:none}
 .evday.sel i.two{box-shadow:6px 0 0 var(--acc-ink)}
 .evv a{color:var(--acc);text-underline-offset:2px;font-weight:500}
+
+/* Events: add / edit */
+.evtools{display:flex;gap:8px;align-items:center}
+.evtools .iconbtn{order:0}
+.evtimes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.evedit{margin-top:14px;display:flex;justify-content:flex-end}

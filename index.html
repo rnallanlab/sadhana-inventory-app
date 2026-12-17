@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=85">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 
@@ -71,7 +71,8 @@
 <section class="histpage" id="eventsPg" aria-labelledby="evTitle" hidden>
   <div class="wrap">
     <div class="evhead"><h2 id="evTitle">Events</h2>
-      <button type="button" class="btn evpickbtn" id="evOpenCal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Pick a date</span></button></div>
+      <div class="evtools"><button type="button" class="btn iconbtn" id="evAdd" aria-label="Add event" title="Add event" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="btn evpickbtn" id="evOpenCal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Pick a date</span></button></div></div>
     <div id="evBody"></div>
   </div>
 </section>
@@ -171,6 +172,32 @@
   </div>
 </dialog>
 
+<dialog id="evDlg" aria-labelledby="evdTitle">
+  <form class="dlg" id="evForm" novalidate>
+    <div class="dhead"><h2 id="evdTitle">Add event</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      <label class="fld"><span>Title</span><input name="title" maxlength="200" autocomplete="off" required></label>
+      <label class="fld"><span>Date</span><input name="date" type="date" required></label>
+      <div class="evtimes">
+        <label class="fld"><span>Start time</span><input name="start" type="time"></label>
+        <label class="fld"><span>End time</span><input name="end" type="time"></label>
+      </div>
+      <label class="fld"><span>Host</span><input name="host" maxlength="500" autocomplete="off"></label>
+      <label class="fld"><span>Host contact (phone or email)</span><input name="contact" maxlength="500" autocomplete="off"></label>
+      <label class="fld"><span>Address</span><input name="address" maxlength="500" autocomplete="off"></label>
+      <label class="fld"><span>Parking instructions</span><input name="parking" maxlength="500" autocomplete="off"></label>
+      <label class="fld"><span>Details</span><textarea name="details" maxlength="5000" rows="4"></textarea></label>
+      <label class="fld"><span>YouTube link</span><input name="youtube" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>
+      <label class="fld"><span>Drive link (photos)</span><input name="drive" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>
+    </div>
+    <p class="ferr" id="evErr" hidden></p>
+    <div class="dfoot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="evSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="photoDlg" class="photodlg" aria-labelledby="pTitle">
   <div class="dlg">
     <div class="dhead"><h2 id="pTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
@@ -221,8 +248,8 @@
   <button type="button" data-section="events" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Events</span></button>
 </nav>
 
-<script src="config.js?v=85"></script>
-<script type="module" src="js/main.js?v=85"></script>
+<script src="config.js?v=88"></script>
+<script type="module" src="js/main.js?v=88"></script>
 <script src="https://accounts.google.com/gsi/client" async onload="window.onGisLoad&&window.onGisLoad()"></script>
 </body>
 </html>

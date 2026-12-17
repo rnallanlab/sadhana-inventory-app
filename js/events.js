@@ -1,16 +1,9 @@
 // Events: a month calendar with the chosen event's details above it. Read-only for now:
 // events come from an "Events" tab in the Google Sheet (see README).
-import { $, el } from "./util.js?v=85";
-import { api } from "./api.js?v=85";
-import { state } from "./state.js?v=85";
+import { $, el } from "./util.js?v=88";
+import { api } from "./api.js?v=88";
+import { state } from "./state.js?v=88";
 
-// Header names the Events tab may use, compared without case, spaces or punctuation.
-const COLS = {
-  title: ["title", "event", "eventname", "name"], date: ["date", "eventdate", "day"], start: ["start", "starttime", "time", "from"],
-  end: ["end", "endtime", "to", "until"], host: ["host", "hostedby", "hostdetails", "organizer", "organiser"], contact: ["contact", "hostcontact", "phone", "email"],
-  address: ["address", "location", "venue", "where"], parking: ["parking", "parkinginstructions", "parkinginfo"], details: ["details", "description", "about", "notes"],
-};
-const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const pad = n => String(n).padStart(2, "0");
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayOf = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -34,22 +27,21 @@ export function fmtTime(s) {
 }
 const timeOnly = s => String(s || "").replace(/^\d{4}-\d{2}-\d{2}\s+/, "");
 
-export function parseEvents(headers, rows) {
-  const idx = {};
-  const h = headers.map(norm);
-  for (const [k, names] of Object.entries(COLS)) idx[k] = names.map(n => h.indexOf(n)).find(i => i >= 0) ?? -1;
+// `cols` says which sheet column holds each field (the script decides; -1 = no such column).
+export function parseEvents(rows, cols) {
   const list = []; let skipped = 0;
   for (const r of rows) {
-    const g = k => (idx[k] >= 0 ? String(r.v[idx[k]] || "").trim() : "");
+    const g = k => (cols[k] >= 0 ? String(r.v[cols[k]] || "").trim() : "");
     const day = parseDay(g("date"));
     if (!day) { skipped++; continue; }
-    list.push({ day, title: g("title") || "Event", start: timeOnly(g("start")), end: timeOnly(g("end")), host: g("host"), contact: g("contact"), address: g("address"), parking: g("parking"), details: g("details") });
+    list.push({ row: r.row, raw: { title: g("title"), date: g("date") }, day, title: g("title") || "Event", start: timeOnly(g("start")), end: timeOnly(g("end")),
+      host: g("host"), contact: g("contact"), address: g("address"), parking: g("parking"), details: g("details"), youtube: g("youtube"), drive: g("drive") });
   }
   list.sort((a, b) => a.day.localeCompare(b.day) || a.start.localeCompare(b.start));
-  return { list, skipped, found: Object.values(idx).filter(i => i >= 0).length };
+  return { list, skipped };
 }
 
-const ev = { list: [], skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null };
+const ev = { list: [], headers: [], cols: {}, skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null };
 const today = () => keyOf(new Date());
 const eventsOn = key => ev.list.filter(e => e.day === key);
 const nextEvent = () => ev.list.find(e => e.day >= today()) || null;
@@ -58,19 +50,20 @@ function choose(e) {
   ev.sel = e; ev.day = e ? e.day : today();
   const d = dayOf(ev.day); ev.month = new Date(d.getFullYear(), d.getMonth(), 1);
 }
-export function resetEvents() { Object.assign(ev, { list: [], skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null }); $("evBody").replaceChildren(); if ($("calDlg").open) $("calDlg").close(); }
+export function resetEvents() { Object.assign(ev, { list: [], headers: [], cols: {}, skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null }); $("evBody").replaceChildren(); if ($("calDlg").open) $("calDlg").close(); }
 
-export async function openEvents(force = false) {
+export async function openEvents(force = false, focus = null) {
   if (ev.loading) return;
   if (!force && ev.at && Date.now() - ev.at < 30000) { paint(); return; }
   ev.loading = true; ev.error = "";
   if (!ev.at) $("evBody").replaceChildren(el("p", { class: "fine" }, "Loading events…"));
   try {
     const r = await api("events");
-    const p = parseEvents(r.headers || [], r.rows || []);
-    const keep = ev.sel && p.list.find(e => e.day === ev.sel.day && e.title === ev.sel.title);
-    Object.assign(ev, { list: p.list, skipped: p.skipped, hasTab: r.hasTab, at: Date.now() });
-    if (!ev.month || !keep) choose(keep || nextEvent() || p.list[p.list.length - 1] || null); else ev.sel = keep;
+    const p = parseEvents(r.rows || [], r.cols || {});
+    const want = focus || ev.sel;
+    const keep = want && p.list.find(e => e.day === want.day && e.title === want.title);
+    Object.assign(ev, { list: p.list, headers: r.headers || [], cols: r.cols || {}, skipped: p.skipped, hasTab: r.hasTab, at: Date.now() });
+    if (!ev.month || !keep) choose(keep || nextEvent() || p.list[p.list.length - 1] || null); else choose(keep);
   } catch (e) { ev.error = e.message || "Couldn't load the events."; }
   ev.loading = false;
   paint();
@@ -83,6 +76,9 @@ function badge(e) {
   const [txt, cls] = days === 0 ? ["Today", "now"] : days > 0 ? [days === 1 ? "Tomorrow" : `In ${days} days`, "soon"] : ["Past", "past"];
   return el("span", { class: "evbadge " + cls }, txt);
 }
+// Sheet text only becomes a link when it is a plain web address.
+const safeUrl = u => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch { return ""; } };
+const ext = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 const row = (label, ...kids) => el("div", { class: "evrow" }, el("span", { class: "evl" }, label), el("div", { class: "evv" }, ...kids));
 function contactNode(c) {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return el("a", { href: "mailto:" + c }, c);
@@ -116,7 +112,11 @@ function details() {
   if (e.host || e.contact) box.append(row("Host", e.host, e.host && e.contact ? el("br") : null, e.contact ? contactNode(e.contact) : null));
   if (e.address) box.append(row("Address", el("a", { href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.address), target: "_blank", rel: "noopener" }, e.address)));
   if (e.parking) box.append(row("Parking", e.parking));
+  const yt = safeUrl(e.youtube), dr = safeUrl(e.drive);
+  if (yt) box.append(row("YouTube", ext(yt, "Watch the videos")));
+  if (dr) box.append(row("Drive", ext(dr, "Open the photos")));
   if (e.details) box.append(el("p", { class: "evtext" }, e.details));
+  if (state.canEdit) box.append(el("div", { class: "evedit" }, el("button", { type: "button", class: "btn", onclick: () => openForm(e) }, "Edit event")));
   return box;
 }
 
@@ -152,12 +152,47 @@ function calendar() {
 
 // The calendar lives in a small pop-up so the event's details get the whole page.
 function paintCal() { $("calBody").replaceChildren(calendar()); }
+// ----- Editors: add and change events -----
+const to24 = s => {
+  const m = String(s || "").trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?$/i);
+  if (!m) return "";
+  let h = Number(m[1]); const pm = (m[3] || "").toLowerCase();
+  if (pm === "pm" && h < 12) h += 12; if (pm === "am" && h === 12) h = 0;
+  return h > 23 ? "" : `${pad(h)}:${m[2]}`;
+};
+let editing = null; // the event being changed, or null when adding
+function openForm(e) {
+  editing = e || null;
+  const f = $("evForm");
+  $("evdTitle").textContent = e ? "Edit event" : "Add event";
+  const v = e ? { ...e, title: e.raw.title, date: e.day, start: to24(e.start), end: to24(e.end) } : { title: "", date: ev.day || today() };
+  for (const inp of f.elements) if (inp.name) { inp.value = v[inp.name] || ""; inp.closest("label").hidden = ["youtube", "drive", "host", "contact", "address", "parking", "details", "start", "end"].includes(inp.name) && ev.cols[inp.name] < 0; }
+  $("evErr").hidden = true; $("evSave").disabled = false; $("evSave").textContent = "Save";
+  $("evDlg").showModal();
+  f.elements.title.focus();
+}
+$("evAdd").addEventListener("click", () => openForm(null));
+$("evForm").addEventListener("submit", async submit => {
+  submit.preventDefault();
+  const f = $("evForm"); const fields = {};
+  for (const inp of f.elements) if (inp.name) fields[inp.name] = inp.value.trim();
+  const fail = msg => { $("evErr").textContent = msg; $("evErr").hidden = false; };
+  if (!fields.title) return fail("Give the event a title.");
+  if (!fields.date) return fail("Pick a date.");
+  $("evSave").disabled = true; $("evSave").textContent = "Saving…"; $("evErr").hidden = true;
+  try {
+    await api(editing ? "eventUpdate" : "eventAdd", { headers: ev.headers, fields, ...(editing ? { row: editing.row, was: editing.raw } : {}) });
+    $("evDlg").close();
+    await openEvents(true, { day: fields.date, title: fields.title });
+  } catch (e) { fail(e.message || "Couldn't save the event."); $("evSave").disabled = false; $("evSave").textContent = "Save"; }
+});
 $("evOpenCal").addEventListener("click", () => { paintCal(); $("calDlg").showModal(); });
 $("calDlg").addEventListener("click", e => { if (e.target === $("calDlg")) $("calDlg").close(); });
 function paint() {
   const body = $("evBody");
   const kids = [details()];
   $("evOpenCal").hidden = !!ev.error;
+  $("evAdd").hidden = !(state.canEdit && ev.hasTab && !ev.error);
   if ($("calDlg").open) paintCal();
   if (state.canEdit && ev.skipped) kids.push(el("p", { class: "fine" }, `${ev.skipped} row${ev.skipped > 1 ? "s" : ""} in the Events tab ${ev.skipped > 1 ? "have" : "has"} no readable date and ${ev.skipped > 1 ? "are" : "is"} not shown.`));
   body.replaceChildren(...kids);
