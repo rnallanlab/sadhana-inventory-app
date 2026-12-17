@@ -1,5 +1,5 @@
 // Reading the sheet's columns: which column is what, and what an item's fields mean.
-import { state } from "./state.js?v=42";
+import { state } from "./state.js?v=43";
 
 export const colL = i => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
 
