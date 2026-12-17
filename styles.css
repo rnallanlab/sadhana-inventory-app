@@ -299,6 +299,22 @@ a.btn{text-decoration:none}
   .hot button{pointer-events:none}
   .zhot .hot button,.zbody .hot button{pointer-events:auto}
   .zhot{width:1100px}
+  /* Two compact cards per row on a phone (three when it is turned sideways) */
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .body{padding:10px 10px 12px;gap:6px}
+  .card h3{font-size:15px;line-height:1.25}
+  .id{font-size:12px}
+  .card .top{flex-wrap:wrap;gap:2px 6px}
+  .card .ic{height:70px}
+  .card .ic.pic{height:140px}
+  .card .ic .ci{width:40px;height:40px}
+  .mrow{align-items:flex-start;gap:6px}
+  .meta{grid-template-columns:minmax(0,1fr);gap:0;font-size:12px}
+  .meta dt{font-size:11px;margin-top:3px}
+  .cicon{width:36px;height:36px;border-radius:10px}
+  .cicon .ci{width:22px;height:22px}
+  .notes{font-size:12px}
+  .card .ic .addpic{inset:auto auto 6px 6px;min-height:30px;padding:0 8px;font-size:12px}
 }
 
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
