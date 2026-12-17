@@ -1,6 +1,6 @@
 // The hand-over cart: items picked one at a time (from an item's popup) to hand over together.
 // It is kept on this device, separately for each signed-in person.
-import { state } from "./state.js?v=78";
+import { state } from "./state.js?v=81";
 
 const ids = new Set();
 let loadedFor = null;

@@ -42,6 +42,7 @@ const SHEET_NAME = "";
 const ACCESS_SHEET = "Access";
 // Handover history, one row each. Created on the first handover.
 const HANDOVER_SHEET = "Handovers";
+const EVENTS_SHEET = "Events";   // optional tab; the Events page reads it (add it yourself, see README)
 const HANDOVER_HEADERS = ["ID", "Sent", "From", "To", "Items", "Note", "Status", "Closed", "Not received", "Reply", "Received"];
 const WITH_HEADERS = ["with", "heldby", "holder"];
 const TO_HEADERS = ["sendingto", "pendingto"];
@@ -94,6 +95,7 @@ function doPost(e) {
       case "addUser": requireEditor_(role); return json_(addUser_(req, user));
       case "setPhoto": requireEditor_(role); return json_(setPhoto_(req));
       case "photos": return json_(photos_(req));
+      case "events": return json_(events_());
       default:       fail_("bad_request", "Unknown action.");
     }
   } catch (err) {
@@ -197,7 +199,7 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
 function sheet_() {
   const ss = ss_();
-  const reserved = [ACCESS_SHEET, HANDOVER_SHEET].map(n => n.toLowerCase());
+  const reserved = [ACCESS_SHEET, HANDOVER_SHEET, EVENTS_SHEET].map(n => n.toLowerCase());
   const isAccess = s => reserved.indexOf(s.getName().toLowerCase()) >= 0;
   const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets().filter(s => !isAccess(s))[0];
   if (!sh) fail_("server", SHEET_NAME ? "The spreadsheet has no tab named \"" + SHEET_NAME + "\"." : "The spreadsheet has no inventory tab.");
@@ -228,6 +230,30 @@ function load_() {
     if (v.some(x => x.trim())) rows.push({ row: i + 1, v: v });
   }
   return { sheetName: sh.getName(), headers: headers, rows: rows };
+}
+
+// The Events tab, read-only. Dates and times come back in a fixed form ("2026-07-25", "18:00") so the
+// page never has to guess how the sheet formatted them. A missing tab just means no events yet.
+function events_() {
+  const sh = ss_().getSheetByName(EVENTS_SHEET);
+  if (!sh) return { ok: true, hasTab: false, headers: [], rows: [] };
+  const vals = sh.getDataRange().getValues();
+  const tz = ss_().getSpreadsheetTimeZone();
+  const headers = headerRow_(vals);
+  const rows = [];
+  for (let i = 1; i < vals.length; i++) {
+    const v = headers.map((_, j) => {
+      const c = vals[i][j];
+      if (c instanceof Date) {
+        if (c.getFullYear() < 1900) return Utilities.formatDate(c, tz, "HH:mm"); // a time-only cell
+        const hasTime = Utilities.formatDate(c, tz, "HHmm") !== "0000";
+        return Utilities.formatDate(c, tz, hasTime ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd");
+      }
+      return String(c == null ? "" : c);
+    });
+    if (v.some(x => x.trim())) rows.push({ row: i + 1, v: v });
+  }
+  return { ok: true, hasTab: true, headers: headers, rows: rows.slice(0, 500) };
 }
 
 function checkHeaders_(headers, sent) {

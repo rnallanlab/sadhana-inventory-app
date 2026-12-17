@@ -1,14 +1,15 @@
 // Loading the sheet and showing errors.
-import { $, el, low } from "./util.js?v=78";
-import { ApiError, AuthError, api } from "./api.js?v=78";
-import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=78";
-import { cfg, state } from "./state.js?v=78";
-import { detectRoles } from "./data.js?v=78";
-import { handPanel } from "./handover.js?v=78";
-import { hideMsg, showMsg } from "./msg.js?v=78";
-import { openSettings } from "./settings.js?v=78";
-import { signOut } from "./auth.js?v=78";
-import { showSection } from "./sections.js?v=78";
+import { $, el, low } from "./util.js?v=81";
+import { ApiError, AuthError, api } from "./api.js?v=81";
+import { buildFilters, render, showTab, skeleton } from "./inventory.js?v=81";
+import { cfg, state } from "./state.js?v=81";
+import { detectRoles } from "./data.js?v=81";
+import { handPanel } from "./handover.js?v=81";
+import { hideMsg, showMsg } from "./msg.js?v=81";
+import { openSettings } from "./settings.js?v=81";
+import { signOut } from "./auth.js?v=81";
+import { showSection } from "./sections.js?v=81";
+import { openEvents } from "./events.js?v=81";
 
 export async function start() {
   $("signin").hidden = true;
@@ -53,4 +54,4 @@ export function fail(e) {
   if (e instanceof ApiError && e.code === "forbidden") showMsg(e.message, "err", { label: "Sign out", fn: signOut });
   else showMsg(e.message || String(e), "err", { label: "Retry", fn: reload });
 }
-export async function reload() { hideMsg(); try { await loadValues(); } catch (e) { fail(e); } }
+export async function reload() { hideMsg(); try { await loadValues(); if (state.section === "events") await openEvents(true); } catch (e) { fail(e); } }

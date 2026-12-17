@@ -138,3 +138,7 @@ pasting the new `Code.gs`, open the script editor, run any function once (for ex
 click through Google's approval, then **Deploy → Manage deployments → Edit → New version**.
 A normal Gmail account can send about 100 emails a day. Set `EMAIL_RECEIVER` to `false` in
 `Code.gs` to turn the emails off.
+
+## Events
+
+The **Events** section (bottom bar) shows a month calendar with the selected event's details above it. It reads an optional tab named **Events** in the Google Sheet (read-only; add events by typing rows). Columns, in any order (names are matched loosely): `Title`, `Date`, `Start`, `End`, `Host` (or `Host Details`), `Contact`, `Address`, `Parking`, `Details`. Rows without a readable date are skipped. Everyone on the Access list can see events. Registration is not built yet. After pasting the new `Code.gs`, redeploy the web app (Manage deployments → pencil → New version).
