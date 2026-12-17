@@ -152,14 +152,23 @@ function verifyIdToken_(tok) {
   return u;
 }
 
+// Which columns of the Access tab hold Email and Role: found by their headings, so the
+// columns can be in any order (falls back to A and B).
+function aclCols_(vals) {
+  const head = (vals[0] || []).map(h => String(h).trim().toLowerCase());
+  const f = (n, d) => head.indexOf(n) >= 0 ? head.indexOf(n) : d;
+  return { email: f("email", 0), role: f("role", 1) };
+}
+
 function readAcl_() {
   const acc = ss_().getSheetByName(ACCESS_SHEET);
   if (!acc) fail_("server", "The spreadsheet has no \"" + ACCESS_SHEET + "\" tab. The owner needs to add one (column A: Email, column B: Role).");
   const acl = {};
   const vals = acc.getDataRange().getDisplayValues();
+  const c = aclCols_(vals);
   for (let i = 1; i < vals.length; i++) {
-    const email = String(vals[i][0] || "").trim().toLowerCase();
-    const role = String(vals[i][1] || "").trim().toLowerCase();
+    const email = String(vals[i][c.email] || "").trim().toLowerCase();
+    const role = String(vals[i][c.role] || "").trim().toLowerCase();
     if (!email || email.indexOf("@") < 0) continue;
     if (/^(editor|edit|owner|admin|write|can edit)$/.test(role)) acl[email] = "editor";
     else if (/^(viewer|view|read|reader|read only|read-only|can view)$/.test(role) && acl[email] !== "editor") acl[email] = "viewer";
@@ -320,8 +329,8 @@ function findCol_(headers, names) {
 function people_() {
   const vals = ss_().getSheetByName(ACCESS_SHEET).getDataRange().getDisplayValues();
   const nc = (vals[0] || []).map(h => String(h).trim().toLowerCase()).indexOf("name");
-  const acl = readAcl_(), names = {};
-  if (nc >= 0) for (let i = 1; i < vals.length; i++) names[String(vals[i][0] || "").trim().toLowerCase()] = String(vals[i][nc] || "").trim();
+  const acl = readAcl_(), names = {}, c = aclCols_(vals);
+  if (nc >= 0) for (let i = 1; i < vals.length; i++) names[String(vals[i][c.email] || "").trim().toLowerCase()] = String(vals[i][nc] || "").trim();
   return Object.keys(acl).map(email => ({ email: email, name: names[email] || email.split("@")[0] }));
 }
 
@@ -340,18 +349,19 @@ function addUser_(req, user) {
     const acc = ss_().getSheetByName(ACCESS_SHEET);
     const vals = acc.getDataRange().getDisplayValues();
     const head = (vals[0] || []).map(h => String(h).trim().toLowerCase());
+    const c = aclCols_(vals);
     let nc = head.indexOf("name");
     if (nc < 0 && name) { nc = Math.max(2, head.length); acc.getRange(1, nc + 1).setValue("Name"); }
     let at = -1, last = 0;
     for (let i = 1; i < vals.length; i++) {
-      const a = String(vals[i][0] || "").trim();
+      const a = String(vals[i][c.email] || "").trim();
       if (a) last = i;
       if (a.toLowerCase() === email) at = i;
     }
     const added = at < 0;
     const rowNo = (added ? last + 2 : at + 1);
-    if (added) acc.getRange(rowNo, 1).setValue(email);
-    writeCell_(acc.getRange(rowNo, 2), role);
+    if (added) acc.getRange(rowNo, c.email + 1).setValue(email);
+    writeCell_(acc.getRange(rowNo, c.role + 1), role);
     if (name) writeCell_(acc.getRange(rowNo, nc + 1), name);
     CacheService.getScriptCache().remove("acl2");
     return { ok: true, added: added, people: people_() };
