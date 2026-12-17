@@ -1,9 +1,9 @@
 // Photos: thumbnails, full pictures, and preparing uploads.
-import { $, el } from "./util.js?v=44";
-import { AuthError, api } from "./api.js?v=44";
-import { filtered } from "./inventory.js?v=44";
-import { photoOf } from "./data.js?v=44";
-import { state } from "./state.js?v=44";
+import { $, el } from "./util.js?v=47";
+import { AuthError, api } from "./api.js?v=47";
+import { filtered } from "./inventory.js?v=47";
+import { photoOf } from "./data.js?v=47";
+import { state } from "./state.js?v=47";
 
 // ---------- Photos ----------
 // One photo per item. The sheet's Photos cell holds the Drive link; the API serves the
@@ -16,7 +16,7 @@ export async function loadThumbs() {
   thumbBusy = true;
   try {
     for (;;) {
-      if (state.view !== "cards") break;
+      if (state.view === "table") break;
       const need = [...new Set(filtered().map(photoOf).filter(id => id && !thumbs.has(id)))].slice(0, 24);
       if (!need.length) break;
       let res;

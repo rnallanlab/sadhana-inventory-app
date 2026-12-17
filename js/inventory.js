@@ -1,15 +1,16 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=44";
-import { AuthError } from "./api.js?v=44";
-import { LS_VIEW, state } from "./state.js?v=44";
-import { acceptOne, holding, incoming } from "./handover.js?v=44";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=44";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=44";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=44";
-import { loadValues } from "./load.js?v=44";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=44";
-import { openDetail, sendPhoto } from "./detail.js?v=44";
-import { showMsg } from "./msg.js?v=44";
+import { $, el, svg } from "./util.js?v=47";
+import { AuthError } from "./api.js?v=47";
+import { LS_VIEW, state } from "./state.js?v=47";
+import { acceptOne, holding, incoming } from "./handover.js?v=47";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=47";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=47";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=47";
+import { loadValues } from "./load.js?v=47";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=47";
+import { openDetail, sendPhoto } from "./detail.js?v=47";
+import { showMsg } from "./msg.js?v=47";
+import { deck } from "./deck.js?v=47";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -72,9 +73,9 @@ export function render() {
   // On phones the filter's own button is inside the menu, so say what is being shown.
   const attnBar = state.attnOnly ? el("div", { class: "setbar phone" }, el("span", {}, "Showing items that need attention"),
     el("button", { type: "button", class: "btn small", onclick: () => $("attnBtn").click() }, "Show all items")) : "";
-  $("list").replaceChildren(attnBar, state.curSet ? setBar() : "", state.view === "table" ? table(list) : cards(list));
+  $("list").replaceChildren(attnBar, state.curSet ? setBar() : "", state.view === "table" ? table(list) : state.view === "deck" ? deck(ordered(list), card) : cards(list));
   if (!state.rows.length) $("list").replaceChildren(el("p", { class: "none" }, state.canEdit ? "The sheet has no items yet. Use “Add item” to add the first one." : "The sheet has no items yet."));
-  if (state.view === "cards") loadThumbs();
+  if (state.view !== "table") loadThumbs();
 }
 
 // All items in one grid. Items of the same set sit side by side (where the set first

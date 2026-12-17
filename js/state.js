@@ -30,7 +30,7 @@ export const state = {
   roles: {},
   canEdit: false,
   cur: new Set(),
-  view: location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : (localStorage.getItem(LS_VIEW) || "cards"),
+  view: location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : location.hash === "#deck" ? "deck" : (localStorage.getItem(LS_VIEW) || "cards"),
   curSet: "",
   attnOnly: false,
   tab: "inv",
