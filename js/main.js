@@ -1,18 +1,21 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=101";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=101";
-import { SS_TOKEN, cfg, state } from "./state.js?v=101";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=101";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=101";
-import { initGis, setToken, signOut } from "./auth.js?v=101";
-import { openCart, openSend, openUsers } from "./handover.js?v=101";
-import { openDetail } from "./detail.js?v=101";
-import { openHistory } from "./summary.js?v=101";
-import { openSettings } from "./settings.js?v=101";
-import { reload, start } from "./load.js?v=101";
-import { swipeToClose } from "./swipe.js?v=101";
-import { showSection } from "./sections.js?v=101";
+import { $ } from "./util.js?v=103";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=103";
+import { SS_TOKEN, cfg, state } from "./state.js?v=103";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=103";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=103";
+import { initGis, setToken, signOut } from "./auth.js?v=103";
+import { openCart, openSend, openUsers } from "./handover.js?v=103";
+import { openDetail } from "./detail.js?v=103";
+import { openHistory } from "./summary.js?v=103";
+import { openSettings } from "./settings.js?v=103";
+import { reload, start } from "./load.js?v=103";
+import { swipeToClose } from "./swipe.js?v=103";
+import { showSection } from "./sections.js?v=103";
+import { watchForUpdates } from "./update.js?v=103";
 
+
+watchForUpdates();
 
 // ---------- Wire up ----------
 // Settings is a setup tool, so it's hidden unless the address has ?settings,
@@ -56,6 +59,8 @@ document.addEventListener("keydown", e => {
   const open = Object.keys(POPS).find(id => !$(id).hidden);
   if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
 });
+// Only one training video plays at a time.
+$("trainPg").addEventListener("play", e => { for (const v of $("trainPg").querySelectorAll("video")) if (v !== e.target) v.pause(); }, true);
 $("sections").addEventListener("click", e => { const b = e.target.closest("button[data-section]"); if (b) showSection(b.dataset.section); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
 // Tapping the icon again hides the box (and clears it, so no hidden filter is left on). The box was open

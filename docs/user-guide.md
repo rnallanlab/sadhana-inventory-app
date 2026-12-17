@@ -2,7 +2,7 @@
 
 For people new to the app. It works best on a phone, and also on a computer. The screenshots use made-up sample data.
 
-**Prefer to watch?** There is a short walkthrough video: [sadhana-walkthrough.mp4](sadhana-walkthrough.mp4) (about 50 seconds).
+**Prefer to watch?** Open the **Training** tab in the app, which has a short narrated video for each task: [getting started](videos/01-getting-started.mp4), [handing over items](videos/02-hand-over-items.mp4), [events](videos/03-events.mp4) and [adding and removing users](videos/04-add-remove-users.mp4).
 
 ## What it is
 

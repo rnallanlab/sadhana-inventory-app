@@ -2,7 +2,7 @@
 
 A web page (GitHub Pages) that shows and edits an equipment inventory kept in a **private Google Sheet**.
 
-**New to the app? Read the [User guide](docs/user-guide.md) or watch the [walkthrough video](docs/sadhana-walkthrough.mp4).** **How it all fits together: see [Architecture](#architecture).**
+**New to the app? Read the [User guide](docs/user-guide.md) or watch the [training videos](docs/videos/).** **How it all fits together: see [Architecture](#architecture).**
 
 - Users click **Sign in with Google**. The page only learns their **name and email**; it never gets access to their Drive or Sheets.
 - A small **Apps Script web app** attached to the sheet (in `apps-script/`) does the actual reading and writing. For every request it:
@@ -173,6 +173,10 @@ The **Events** section (bottom bar) shows the chosen event's details, with a **P
 
 Everyone on the Access list can see events. **Editors** also get a **+** button to add an event and an **Edit event** button on each event; changes are written to the Events tab (the script checks every field, only saves web links that start with https://, and refuses to save over an event that moved or changed in the sheet since the page loaded). You can still edit the tab by hand. Registration is not built yet. After pasting a new `Code.gs`, redeploy the web app (Manage deployments → pencil → New version).
 
+## Updates
+
+An open app checks for a newer version when it comes back to the foreground, and every 15 minutes while it is in use (`js/update.js`). If `./release.sh` has bumped the version since the page loaded, a small "A new version is ready. Update" bar appears. It never reloads on its own, so nobody loses a half-finished hand over.
+
 ## Training
 
-The third section in the bottom bar, **Training**, plays the walkthrough video (`docs/sadhana-walkthrough.mp4`) and links to the [user guide](docs/user-guide.md). The video is only downloaded when someone opens the section. To replace it, overwrite the mp4 in `docs/` and push.
+The third section in the bottom bar, **Training**, lists short narrated videos, one per task, and links to the [user guide](docs/user-guide.md). The videos are in `docs/videos/` (getting started, handing over items, events, adding and removing users). A video is only downloaded when someone presses play. To replace one, overwrite its mp4 and push. To add one, add the mp4 and a poster image, and one more `trainitem` block in `index.html`.
