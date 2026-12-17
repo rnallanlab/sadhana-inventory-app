@@ -1,8 +1,8 @@
 // Events: a month calendar with the chosen event's details above it. Read-only for now:
 // events come from an "Events" tab in the Google Sheet (see README).
-import { $, el } from "./util.js?v=88";
-import { api } from "./api.js?v=88";
-import { state } from "./state.js?v=88";
+import { $, el } from "./util.js?v=89";
+import { api } from "./api.js?v=89";
+import { state } from "./state.js?v=89";
 
 const pad = n => String(n).padStart(2, "0");
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -188,9 +188,21 @@ $("evForm").addEventListener("submit", async submit => {
 });
 $("evOpenCal").addEventListener("click", () => { paintCal(); $("calDlg").showModal(); });
 $("calDlg").addEventListener("click", e => { if (e.target === $("calDlg")) $("calDlg").close(); });
+// Previous / next event, in date order. From a day with no event, they jump to the nearest one either side.
+function stepper() {
+  const i = ev.sel ? ev.list.indexOf(ev.sel) : -1;
+  const prev = i >= 0 ? ev.list[i - 1] : [...ev.list].reverse().find(e => e.day < ev.day);
+  const next = i >= 0 ? ev.list[i + 1] : ev.list.find(e => e.day > ev.day);
+  const go = e => () => { choose(e); paint(); window.scrollTo({ top: 0 }); };
+  return el("div", { class: "evstep" },
+    el("button", { type: "button", class: "btn", disabled: !prev, onclick: prev && go(prev) }, "\u2039 Previous"),
+    el("span", { class: "evcount", "aria-live": "polite" }, i >= 0 ? `${i + 1} / ${ev.list.length}` : `${ev.list.length} events`),
+    el("button", { type: "button", class: "btn", disabled: !next, onclick: next && go(next) }, "Next \u203a"));
+}
 function paint() {
   const body = $("evBody");
   const kids = [details()];
+  if (ev.list.length && !ev.error) kids.unshift(stepper());
   $("evOpenCal").hidden = !!ev.error;
   $("evAdd").hidden = !(state.canEdit && ev.hasTab && !ev.error);
   if ($("calDlg").open) paintCal();

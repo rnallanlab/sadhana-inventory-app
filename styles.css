@@ -470,3 +470,8 @@ body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summar
 .evtools .iconbtn{order:0}
 .evtimes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .evedit{margin-top:14px;display:flex;justify-content:flex-end}
+
+.evstep{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.evstep .btn{min-height:44px;padding:0 16px}
+.evstep .btn:disabled{opacity:.45}
+.evcount{font-weight:600;color:var(--mute)}
