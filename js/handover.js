@@ -1,15 +1,15 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=59";
-import { AuthError, api } from "./api.js?v=59";
-import { ico, keyFor, tint } from "./icons.js?v=59";
-import { loadValues, reload } from "./load.js?v=59";
-import { ordered, render } from "./inventory.js?v=59";
-import { photoOf, titleOf, val } from "./data.js?v=59";
-import { renderHistory, renderSummary } from "./summary.js?v=59";
-import { sameSet, setOf } from "./sets.js?v=59";
-import { showMsg } from "./msg.js?v=59";
-import { state } from "./state.js?v=59";
-import { thumbs } from "./photos.js?v=59";
+import { $, el, itemCount, low } from "./util.js?v=60";
+import { AuthError, api } from "./api.js?v=60";
+import { ico, keyFor, tint } from "./icons.js?v=60";
+import { loadValues, reload } from "./load.js?v=60";
+import { ordered, render } from "./inventory.js?v=60";
+import { photoOf, titleOf, val } from "./data.js?v=60";
+import { renderHistory, renderSummary } from "./summary.js?v=60";
+import { sameSet, setOf } from "./sets.js?v=60";
+import { showMsg } from "./msg.js?v=60";
+import { state } from "./state.js?v=60";
+import { thumbs } from "./photos.js?v=60";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The

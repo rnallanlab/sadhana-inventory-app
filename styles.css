@@ -308,6 +308,7 @@ a.btn{text-decoration:none}
   .hot button{pointer-events:none}
   .zhot .hot button,.zbody .hot button{pointer-events:auto}
   .zhot{width:1100px}
+  figure.photo img{max-height:30dvh} /* half the size on a phone */
   /* Two compact cards per row on a phone (three when it is turned sideways) */
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .body{padding:10px 10px 12px;gap:6px}

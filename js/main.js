@@ -1,16 +1,16 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=59";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=59";
-import { SS_TOKEN, cfg, state } from "./state.js?v=59";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=59";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=59";
-import { initGis, setToken, signOut } from "./auth.js?v=59";
-import { openAddUser, openSend } from "./handover.js?v=59";
-import { openDetail } from "./detail.js?v=59";
-import { openHistory } from "./summary.js?v=59";
-import { openSettings } from "./settings.js?v=59";
-import { reload, start } from "./load.js?v=59";
-import { swipeToClose } from "./swipe.js?v=59";
+import { $ } from "./util.js?v=60";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=60";
+import { SS_TOKEN, cfg, state } from "./state.js?v=60";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=60";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=60";
+import { initGis, setToken, signOut } from "./auth.js?v=60";
+import { openAddUser, openSend } from "./handover.js?v=60";
+import { openDetail } from "./detail.js?v=60";
+import { openHistory } from "./summary.js?v=60";
+import { openSettings } from "./settings.js?v=60";
+import { reload, start } from "./load.js?v=60";
+import { swipeToClose } from "./swipe.js?v=60";
 
 
 // ---------- Wire up ----------
@@ -65,7 +65,7 @@ $("searchBtn").addEventListener("click", () => {
 });
 $("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; syncClear(); render(); showSearch(false); $("searchBtn").focus(); } });
 $("q").addEventListener("blur", () => { if (!$("q").value) showSearch(false); });
-// The title goes home: the inventory with no filters, scrolled to the top.
+// The title goes home: Swipe with no filters, scrolled to the top.
 $("homeLink").addEventListener("click", e => {
   e.preventDefault();
   if (!state.started) return;
@@ -73,7 +73,7 @@ $("homeLink").addEventListener("click", e => {
   togglePop(null, false);
   state.cur.clear(); state.curSet = ""; state.attnOnly = false; $("q").value = ""; showSearch(false);
   showTab("inv");
-  buildFilters(); render();
+  buildFilters(); setView("deck"); // home is the Swipe view, from its first card
   window.scrollTo({ top: 0 });
 });
 $("filterBtn").addEventListener("click", () => togglePop("filterPop", $("filterPop").hidden));
