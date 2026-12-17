@@ -1,0 +1,14 @@
+{
+  "name": "Sadhana",
+  "short_name": "Sadhana",
+  "description": "Shared equipment inventory, handovers and events",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5e0",
+  "theme_color": "#4f7687",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

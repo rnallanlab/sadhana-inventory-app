@@ -8,6 +8,13 @@ For people new to the app. For a list of everything it can do, see the [Feature 
 
 Sadhana is a shared list of equipment (microphones, stands, mixers and so on), with a place for events. You can see what exists, who has each item, hand items to another person, and check what is coming up.
 
+## Putting it on your phone's home screen
+
+You can add Sadhana to your phone so it opens full-screen like an app, with its own icon. There is nothing to download from an app store.
+
+- **iPhone or iPad (Safari):** tap the Share button, then **Add to Home Screen**, then **Add**.
+- **Android (Chrome):** tap the three-dot menu, then **Add to Home screen** (or **Install app**).
+
 ## Signing in
 
 1. Open the app link you were given.

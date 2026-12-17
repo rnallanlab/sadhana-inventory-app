@@ -85,6 +85,7 @@ The Training tab in the bottom bar has six short narrated videos (getting starte
 ## Look and feel
 
 - **Phone first.** It works on a phone and on a computer. The bottom bar switches between Inventory, Events and Training, and the menu (three lines, top right) holds the rest.
+- **Home-screen app.** On a phone, **Add to Home Screen** gives it its own icon and opens it full-screen without the browser bars. There is no app store involved. (It still needs a connection, and signing in may be needed each time it is opened.)
 - **Light and dark mode.** It follows the device setting.
 - **Reduced motion.** If the device asks for less motion, animations are turned off.
 - **No accidental zoom.** Double-tap zoom is turned off so a missed tap does not zoom the page. Pinch zoom still works.
