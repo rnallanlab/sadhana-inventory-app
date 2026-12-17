@@ -360,3 +360,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 .deckcount{color:var(--mute);font-weight:600;font-size:15px}
 .deckbar .btn{min-height:44px;padding:0 16px}
 @media(prefers-reduced-motion:reduce){.deckstage .dk{transition-duration:.01s!important}}
+
+/* Hand-over cart */
+.cartn{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font:700 13px Inter,sans-serif;display:inline-grid;place-items:center}
+.cartn[hidden]{display:none}
+.cartbtn svg{width:24px;height:24px;flex:none}
+.cartbtn[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));border-color:var(--acc);color:var(--acc)}
+.hpick{display:flex}.hpick button{flex:1;justify-content:center}
+.hpick button:disabled{opacity:.45}
+#inv{overflow-x:clip} /* cards waiting off to the side in the Swipe view must not widen the page */

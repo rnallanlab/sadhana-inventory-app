@@ -1,15 +1,16 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=63";
-import { AuthError, api } from "./api.js?v=63";
-import { ico, keyFor, tint } from "./icons.js?v=63";
-import { loadValues, reload } from "./load.js?v=63";
-import { ordered, render } from "./inventory.js?v=63";
-import { photoOf, titleOf, val } from "./data.js?v=63";
-import { renderHistory, renderSummary } from "./summary.js?v=63";
-import { sameSet, setOf } from "./sets.js?v=63";
-import { showMsg } from "./msg.js?v=63";
-import { state } from "./state.js?v=63";
-import { thumbs } from "./photos.js?v=63";
+import { $, el, itemCount, low } from "./util.js?v=65";
+import { AuthError, api } from "./api.js?v=65";
+import { ico, keyFor, tint } from "./icons.js?v=65";
+import { loadValues, reload } from "./load.js?v=65";
+import { ordered, render } from "./inventory.js?v=65";
+import { photoOf, titleOf, val } from "./data.js?v=65";
+import { renderHistory, renderSummary } from "./summary.js?v=65";
+import { sameSet, setOf } from "./sets.js?v=65";
+import { showMsg } from "./msg.js?v=65";
+import { state } from "./state.js?v=65";
+import { thumbs } from "./photos.js?v=65";
+import { cartIds, removeFromCart } from "./cart.js?v=65";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -50,8 +51,12 @@ export const nameOf = email => {
 };
 export const holding = r => sendingTo(r) ? `${holderOf(r) ? nameOf(holderOf(r)) : "Nobody recorded"} → ${nameOf(sendingTo(r))}, waiting to accept`
   : holderOf(r) ? `With ${nameOf(holderOf(r))}` : "";
-export const sendable = () => state.people.length ? state.rows.filter(r => val(r, "id") && !sendingTo(r) && (holderOf(r) === state.me || (!holderOf(r) && state.canEdit))) : [];
+export const canSend = r => !!state.people.length && !!val(r, "id") && !sendingTo(r) && (holderOf(r) === state.me || (!holderOf(r) && state.canEdit));
+export const sendable = () => state.rows.filter(canSend);
 export const itemById = id => state.rows.find(r => val(r, "id") === id);
+export const cartList = () => cartIds(canSend, itemById);
+// The number of items in the cart, shown on the menu's Hand over entry.
+export function paintCart() { const n = cartList().length, b = $("cartN"); b.textContent = String(n); b.hidden = !n; }
 
 export function whatsApp(to, n, note) {
   const mine = state.people.find(p => p.email === state.me)?.name || state.me;
@@ -79,6 +84,7 @@ export function handPanel() {
   $("handWrap").replaceChildren(...out);
   $("hand").hidden = !out.length;
   $("handBtn").hidden = !sendable().length;
+  paintCart();
   $("histBtn").hidden = !state.handovers.length;
   $("userBtn").hidden = !state.canEdit || !state.people.length; // only editors; needs the newer script
   renderHistory();
@@ -115,6 +121,7 @@ export function openSend() {
     state.people.filter(p => p.email !== state.me).map(p => el("option", { value: p.email }, p.name)));
   const note = el("input", { id: "hNote", maxlength: "500", placeholder: "Performance date, place or note (optional)" });
   const boxes = [], sets = [];
+  const inCartNow = new Set(cartList());
   const send = el("button", { type: "button", class: "btn primary" });
   const paint = () => {
     const n = boxes.filter(b => b.checked).length;
@@ -124,7 +131,7 @@ export function openSend() {
   };
   const row = r => {
     const b = el("input", { type: "checkbox", value: val(r, "id") });
-    b.checked = true; b.addEventListener("change", paint); boxes.push(b);
+    b.checked = true; b.addEventListener("change", () => { mark(null); paint(); }); boxes.push(b);
     return { b, li: el("label", { class: "hitem" }, b, el("span", {}, titleOf(r), el("small", {}, val(r, "id")))) };
   };
   const items = [];
@@ -135,31 +142,36 @@ export function openSend() {
     const group = list.slice(i, j).map(row);
     if (set && group.length > 1) {
       const all = el("input", { type: "checkbox" }), s = { box: all, members: group.map(g => g.b) };
-      all.addEventListener("change", () => { for (const b of s.members) b.checked = all.checked; paint(); });
+      all.addEventListener("change", () => { for (const b of s.members) b.checked = all.checked; mark(null); paint(); });
       sets.push(s);
       items.push(el("div", { class: "hset" }, el("label", { class: "hitem head" }, all, el("span", {}, set)), group.map(g => g.li)));
     } else items.push(...group.map(g => g.li));
     i = j;
   }
-  const setAll = on => { for (const b of boxes) b.checked = on; paint(); };
+  // None / All / Cart: which items are ticked.
+  const picks = {};
+  const mark = m => { for (const k in picks) picks[k].setAttribute("aria-pressed", String(k === m)); };
+  const choose = m => { for (const b of boxes) b.checked = m === "all" || (m === "cart" && inCartNow.has(b.value)); mark(m); paint(); };
+  const pick = (m, text) => (picks[m] = el("button", { type: "button", "aria-pressed": "false", onclick: () => choose(m) }, text));
+  const picker = el("div", { class: "seg hpick", role: "group", "aria-label": "Which items to tick" },
+    pick("none", "None"), pick("all", "All"), pick("cart", `Cart (${inCartNow.size})`));
+  if (!inCartNow.size) picks.cart.disabled = true;
   to.addEventListener("change", paint);
   send.addEventListener("click", () => {
     const ids = boxes.filter(b => b.checked).map(b => b.value), target = to.value, text = note.value.trim();
-    handAction(send, "handover", { ids, to: target, note: text }, res => handDialog("Sent to " + who(target), [
+    handAction(send, "handover", { ids, to: target, note: text }, res => { removeFromCart(ids); paintCart(); handDialog("Sent to " + who(target), [
       el("p", {}, `${itemCount(ids.length)} stay with you until ${who(target)} accepts.`),
       el("p", { class: "fine" }, res.emailed ? `We emailed ${who(target)}. You can also tell them on WhatsApp.`
         : `We couldn't email ${who(target)}, so please tell them yourself, for example on WhatsApp.`)],
-      [closeBtn("Done"), whatsApp(target, ids.length, text)]));
+      [closeBtn("Done"), whatsApp(target, ids.length, text)]); });
   });
   handDialog("Hand over", [
     el("label", { class: "fld" }, el("span", {}, "To"), to),
     el("label", { class: "fld" }, el("span", {}, "Note"), note),
-    el("div", { class: "hbtns" },
-      el("button", { type: "button", class: "btn small", onclick: () => setAll(true) }, "Select all"),
-      el("button", { type: "button", class: "btn small", onclick: () => setAll(false) }, "Select none")),
+    el("div", { class: "fld" }, el("span", {}, "Items"), picker),
     el("div", { class: "hlist" }, items)],
     [closeBtn("Cancel"), send]);
-  paint();
+  choose(inCartNow.size ? "cart" : "all"); // opens on the cart when something is in it
 }
 
 // Small picture (or the category icon when there is no photo) so a receiver can tell items apart.

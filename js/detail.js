@@ -1,13 +1,14 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=63";
-import { AuthError, api } from "./api.js?v=63";
-import { acceptOne, incoming, nameOf } from "./handover.js?v=63";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=63";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=63";
-import { loadValues } from "./load.js?v=63";
-import { setList, setOf, setTag } from "./sets.js?v=63";
-import { showMsg } from "./msg.js?v=63";
-import { state } from "./state.js?v=63";
+import { $, el } from "./util.js?v=65";
+import { AuthError, api } from "./api.js?v=65";
+import { acceptOne, canSend, incoming, nameOf, paintCart } from "./handover.js?v=65";
+import { CART_ICON, CART_ON, inCart, toggleCart } from "./cart.js?v=65";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=65";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=65";
+import { loadValues } from "./load.js?v=65";
+import { setList, setOf, setTag } from "./sets.js?v=65";
+import { showMsg } from "./msg.js?v=65";
+import { state } from "./state.js?v=65";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
@@ -29,6 +30,7 @@ export function openDetail(r, mode = "view", keepPhoto = false) {
     foot.replaceChildren(
       incoming(r) ? el("button", { type: "button", class: "btn primary", onclick: e => acceptOne(r, e.target, false) }, "I received this") : "",
       incoming(r) ? el("button", { type: "button", class: "btn", onclick: e => acceptOne(r, e.target, true) }, "Received, damaged") : "",
+      canSend(r) ? cartButton(val(r, "id")) : "",
       state.canEdit ? el("button", { type: "button", class: "btn", onclick: () => openDetail(r, "edit") }, "Edit") : "",
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
@@ -174,4 +176,19 @@ export async function save(isAdd) {
       dErr((isAdd ? "The item was added" : "Your other changes were saved") + ", but the photo wasn't: " + msg + " Press Save to try the photo again.");
     } else dErr(msg);
   } finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = isAdd ? "Add to sheet" : "Save changes"; } }
+}
+
+// One item at a time into the hand-over cart (and out again).
+function cartButton(id) {
+  const b = el("button", { type: "button", class: "btn cartbtn" });
+  const paint = () => {
+    const on = inCart(id);
+    b.setAttribute("aria-pressed", String(on));
+    b.title = on ? "In the hand-over cart (tap to remove)" : "Add to the hand-over cart";
+    b.innerHTML = on ? CART_ON : CART_ICON;
+    b.append(on ? "In cart" : "Add to cart");
+  };
+  b.addEventListener("click", () => { toggleCart(id); paint(); paintCart(); });
+  paint();
+  return b;
 }
