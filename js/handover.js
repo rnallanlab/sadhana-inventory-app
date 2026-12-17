@@ -1,15 +1,15 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=41";
-import { AuthError, api } from "./api.js?v=41";
-import { ico, keyFor, tint } from "./icons.js?v=41";
-import { loadValues, reload } from "./load.js?v=41";
-import { ordered, render } from "./inventory.js?v=41";
-import { photoOf, titleOf, val } from "./data.js?v=41";
-import { renderHistory, renderSummary } from "./summary.js?v=41";
-import { sameSet, setOf } from "./sets.js?v=41";
-import { showMsg } from "./msg.js?v=41";
-import { state } from "./state.js?v=41";
-import { thumbs } from "./photos.js?v=41";
+import { $, el, itemCount, low } from "./util.js?v=42";
+import { AuthError, api } from "./api.js?v=42";
+import { ico, keyFor, tint } from "./icons.js?v=42";
+import { loadValues, reload } from "./load.js?v=42";
+import { ordered, render } from "./inventory.js?v=42";
+import { photoOf, titleOf, val } from "./data.js?v=42";
+import { renderHistory, renderSummary } from "./summary.js?v=42";
+import { sameSet, setOf } from "./sets.js?v=42";
+import { showMsg } from "./msg.js?v=42";
+import { state } from "./state.js?v=42";
+import { thumbs } from "./photos.js?v=42";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -55,7 +55,7 @@ export const itemById = id => state.rows.find(r => val(r, "id") === id);
 
 export function whatsApp(to, n, note) {
   const mine = state.people.find(p => p.email === state.me)?.name || state.me;
-  const text = `${mine} is handing you ${itemCount(n)} from Sadhana Inventory${note ? ` (${note})` : ""}. Please sign in and accept: ${location.origin + location.pathname}`;
+  const text = `${mine} is handing you ${itemCount(n)} from Sadhana${note ? ` (${note})` : ""}. Please sign in and accept: ${location.origin + location.pathname}`;
   return el("a", { class: "btn", href: "https://wa.me/?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "Tell them on WhatsApp");
 }
 

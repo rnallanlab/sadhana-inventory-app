@@ -1,5 +1,5 @@
 /**
- * Sadhana Inventory: backend for the GitHub Pages app.
+ * Sadhana: backend for the GitHub Pages app.
  *
  * Paste this into the sheet's Extensions → Apps Script editor and deploy it as a
  * Web app (Execute as: Me, Who has access: Anyone). See README.md for the steps.
@@ -497,7 +497,7 @@ function emailReceiver_(from, to, ids, note) {
     const names = {}; people_().forEach(p => { names[p.email] = p.name; });
     const who = names[from] || from, n = ids.length + (ids.length === 1 ? " item" : " items");
     MailApp.sendEmail({
-      to: to, replyTo: from, name: "Sadhana Inventory",
+      to: to, replyTo: from, name: "Sadhana",
       subject: who + " is handing you " + n,
       body: who + " is handing you " + n + ": " + ids.join(", ") + "." + (note ? "\n\nNote: " + note : "") +
         "\n\nSign in to check the items and accept them:\n" + APP_URL +

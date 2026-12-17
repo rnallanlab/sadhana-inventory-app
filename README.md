@@ -1,4 +1,4 @@
-# Sadhana Inventory
+# Sadhana
 
 A web page (GitHub Pages) that shows and edits an equipment inventory kept in a **private Google Sheet**.
 
