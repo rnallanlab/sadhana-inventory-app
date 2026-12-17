@@ -1,5 +1,5 @@
 // The banner at the top of the page.
-import { $ } from "./util.js?v=98";
+import { $ } from "./util.js?v=99";
 
 // ---------- Messages ----------
 export function showMsg(text, kind = "", action) {

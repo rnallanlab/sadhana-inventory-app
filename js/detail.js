@@ -1,14 +1,14 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=98";
-import { AuthError, api } from "./api.js?v=98";
-import { acceptOne, canCart, incoming, nameOf, paintCart } from "./handover.js?v=98";
-import { CART_ICON, CART_MINUS, inCart, toggleCart } from "./cart.js?v=98";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=98";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=98";
-import { loadValues } from "./load.js?v=98";
-import { setList, setOf, setTag } from "./sets.js?v=98";
-import { showMsg } from "./msg.js?v=98";
-import { state } from "./state.js?v=98";
+import { $, el } from "./util.js?v=99";
+import { AuthError, api } from "./api.js?v=99";
+import { acceptOne, canCart, incoming, nameOf, paintCart } from "./handover.js?v=99";
+import { CART_ICON, CART_MINUS, inCart, toggleCart } from "./cart.js?v=99";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=99";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=99";
+import { loadValues } from "./load.js?v=99";
+import { setList, setOf, setTag } from "./sets.js?v=99";
+import { showMsg } from "./msg.js?v=99";
+import { state } from "./state.js?v=99";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null

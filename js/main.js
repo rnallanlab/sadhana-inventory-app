@@ -1,17 +1,17 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=98";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=98";
-import { SS_TOKEN, cfg, state } from "./state.js?v=98";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=98";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=98";
-import { initGis, setToken, signOut } from "./auth.js?v=98";
-import { openAddUser, openCart, openSend } from "./handover.js?v=98";
-import { openDetail } from "./detail.js?v=98";
-import { openHistory } from "./summary.js?v=98";
-import { openSettings } from "./settings.js?v=98";
-import { reload, start } from "./load.js?v=98";
-import { swipeToClose } from "./swipe.js?v=98";
-import { showSection } from "./sections.js?v=98";
+import { $ } from "./util.js?v=99";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=99";
+import { SS_TOKEN, cfg, state } from "./state.js?v=99";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=99";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=99";
+import { initGis, setToken, signOut } from "./auth.js?v=99";
+import { openAddUser, openCart, openSend } from "./handover.js?v=99";
+import { openDetail } from "./detail.js?v=99";
+import { openHistory } from "./summary.js?v=99";
+import { openSettings } from "./settings.js?v=99";
+import { reload, start } from "./load.js?v=99";
+import { swipeToClose } from "./swipe.js?v=99";
+import { showSection } from "./sections.js?v=99";
 
 
 // ---------- Wire up ----------
@@ -27,7 +27,7 @@ $("cartBtn").addEventListener("click", openCart);
 $("addBtn").addEventListener("click", () => openDetail(null, "add"));
 $("handBtn").addEventListener("click", openSend);
 $("histBtn").addEventListener("click", openHistory);
-$("userBtn").addEventListener("click", openAddUser);
+$("userBtn").addEventListener("click", () => openAddUser());
 $("dClose").addEventListener("click", () => $("detail").close());
 buildHotspots();
 document.querySelectorAll("[data-zoom]").forEach(b => {

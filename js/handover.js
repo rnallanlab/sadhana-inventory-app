@@ -1,16 +1,16 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=98";
-import { AuthError, api } from "./api.js?v=98";
-import { ico, keyFor, tint } from "./icons.js?v=98";
-import { loadValues, reload } from "./load.js?v=98";
-import { ordered, render } from "./inventory.js?v=98";
-import { photoOf, titleOf, val } from "./data.js?v=98";
-import { renderHistory, renderSummary } from "./summary.js?v=98";
-import { sameSet, setOf } from "./sets.js?v=98";
-import { showMsg } from "./msg.js?v=98";
-import { state } from "./state.js?v=98";
-import { thumbs } from "./photos.js?v=98";
-import { cartIds, removeFromCart } from "./cart.js?v=98";
+import { $, el, itemCount, low } from "./util.js?v=99";
+import { AuthError, api } from "./api.js?v=99";
+import { ico, keyFor, tint } from "./icons.js?v=99";
+import { loadValues, reload } from "./load.js?v=99";
+import { ordered, render } from "./inventory.js?v=99";
+import { photoOf, titleOf, val } from "./data.js?v=99";
+import { renderHistory, renderSummary } from "./summary.js?v=99";
+import { sameSet, setOf } from "./sets.js?v=99";
+import { showMsg } from "./msg.js?v=99";
+import { state } from "./state.js?v=99";
+import { thumbs } from "./photos.js?v=99";
+import { cartIds, clearCart, removeFromCart } from "./cart.js?v=99";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -231,8 +231,11 @@ export function openAccept(h) {
   paint();
 }
 
-// Editors add people to the Access tab as Editor or Viewer (or change an existing person's role).
-export function openAddUser() {
+// Editors add people to the Access tab as Editor or Viewer (or change an existing person's role), or remove them.
+export function openAddUser(mode = "add") {
+  const seg = el("div", { class: "seg hpick", role: "group", "aria-label": "Add or remove" },
+    ...[["add", "Add"], ["remove", "Remove"]].map(([m, t]) => el("button", { type: "button", "aria-pressed": String(m === mode), onclick: () => m !== mode && openAddUser(m) }, t)));
+  if (mode === "remove") return openRemoveUser(seg);
   const email = el("input", { id: "uEmail", type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off", placeholder: "their Google email" });
   const name = el("input", { id: "uName", maxlength: "60", autocomplete: "off", placeholder: "Name shown in the app (optional)" });
   const role = el("select", { id: "uRole" }, el("option", { value: "viewer" }, "Viewer: can look, and hand over items"), el("option", { value: "editor" }, "Editor: can also add and edit items and people"));
@@ -246,7 +249,7 @@ export function openAddUser() {
       showMsg(`${who} ${res.added ? "added" : "updated"} as ${r}.`, "ok");
     });
   });
-  handDialog("Add user", [
+  handDialog("Add / Remove user", [seg,
     el("p", { class: "fine" }, "They must sign in with this Google account. People already listed get the new role."),
     el("label", { class: "fld" }, el("span", {}, "Email"), email),
     el("label", { class: "fld" }, el("span", {}, "Name"), name),
@@ -254,6 +257,31 @@ export function openAddUser() {
     [closeBtn("Cancel"), add]);
   paint();
   email.focus();
+}
+
+// Takes someone off the Access tab. You can't remove yourself, so an editor is always left.
+function openRemoveUser(seg) {
+  const others = state.people.filter(p => p.email !== state.me);
+  const pick = el("select", { id: "uPick" }, el("option", { value: "" }, "Choose a person"),
+    others.map(p => el("option", { value: p.email }, p.name && p.name !== p.email.split("@")[0] ? `${p.name} (${p.email})` : p.email)));
+  const warn = el("p", { class: "fine" });
+  const rm = el("button", { type: "button", class: "btn primary", disabled: true }, "Remove user");
+  // Items they hold, or are sending, stay recorded against them until someone hands them on.
+  const heldBy = e => state.rows.filter(r => holderOf(r) === e || sendingTo(r) === e).length;
+  pick.addEventListener("change", () => {
+    rm.disabled = !pick.value;
+    const n = pick.value ? heldBy(pick.value) : 0;
+    warn.textContent = n ? `${nameOf(pick.value)} is still recorded as holding or receiving ${itemCount(n)}. Those items keep their name until someone hands them on.` : "";
+  });
+  rm.addEventListener("click", () => {
+    const e = pick.value, label = nameOf(e);
+    if (!window.confirm(`Remove ${label}? They will no longer be able to sign in to this page.`)) return;
+    handAction(rm, "removeUser", { email: e }, () => { $("handDlg").close(); showMsg(`${label} removed.`, "ok"); });
+  });
+  handDialog("Add / Remove user", [seg,
+    el("p", { class: "fine" }, others.length ? "The person is taken off the Access tab and can no longer sign in. You can add them again later." : "There is nobody else to remove."),
+    el("label", { class: "fld" }, el("span", {}, "Person"), pick), warn],
+    [closeBtn("Cancel"), rm]);
 }
 
 export function cancelHandover(h, btn) {
@@ -272,5 +300,6 @@ export function openCart() {
         onclick: () => { removeFromCart([val(r, "id")]); paintCart(); openCart(); } }, "Remove"))))]
     : [el("p", {}, "There is nothing in the cart."), el("p", { class: "fine" }, "To hand an item over to another person, open the item by tapping its card, then press Add to cart. Add as many items as you like, then come back here to hand them over together.")];
   handDialog("Hand-over cart", body, [closeBtn("Close"),
+    list.length ? el("button", { type: "button", class: "btn", onclick: () => { clearCart(); paintCart(); openCart(); } }, "Remove all") : null,
     list.length ? el("button", { type: "button", class: "btn primary", onclick: () => openSend() }, "Hand over " + itemCount(list.length)) : null]);
 }

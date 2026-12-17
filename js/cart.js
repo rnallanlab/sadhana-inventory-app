@@ -1,6 +1,6 @@
 // The hand-over cart: items picked one at a time (from an item's popup) to hand over together.
 // It is kept on this device, separately for each signed-in person.
-import { state } from "./state.js?v=98";
+import { state } from "./state.js?v=99";
 
 const ids = new Set();
 let loadedFor = null;
@@ -14,6 +14,7 @@ const save = () => { try { localStorage.setItem(key(), JSON.stringify([...ids]))
 
 export const inCart = id => { ensure(); return ids.has(id); };
 export function toggleCart(id) { ensure(); if (!ids.delete(id)) ids.add(id); save(); return ids.has(id); }
+export function clearCart() { ensure(); ids.clear(); save(); }
 export function removeFromCart(list) { ensure(); for (const id of list) ids.delete(id); save(); }
 // Only items that can still be handed over count (they may have been sent on by now).
 export function cartIds(canSend, itemById) {

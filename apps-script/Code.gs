@@ -16,7 +16,7 @@
  *  - The script reads and writes the sheet as its owner. App users don't need to be
  *    shared on the sheet, and never give the app access to their own Drive.
  *  - The page never receives the Access tab itself, only the names of the people on it.
- *    Editors can add a person or change someone's role from the page ("Add user").
+ *    Editors can add a person, change someone's role or remove them from the page ("Add / Remove user").
  *
  * Photos: one per item. Editors upload from the page; the script saves them in a
  * private Drive folder ("Sadhana Inventory Photos") and puts the photo's Drive link
@@ -93,6 +93,7 @@ function doPost(e) {
       case "update": requireEditor_(role); return json_(update_(req));
       case "add":    requireEditor_(role); return json_(add_(req));
       case "addUser": requireEditor_(role); return json_(addUser_(req, user));
+      case "removeUser": requireEditor_(role); return json_(removeUser_(req, user));
       case "setPhoto": requireEditor_(role); return json_(setPhoto_(req));
       case "photos": return json_(photos_(req));
       case "events": return json_(events_());
@@ -488,6 +489,26 @@ function addUser_(req, user) {
     if (name) writeCell_(acc.getRange(rowNo, nc + 1), name);
     CacheService.getScriptCache().remove("acl2");
     return { ok: true, added: added, people: people_() };
+  });
+}
+
+// req: { email }. Takes a person off the Access tab, so they can no longer sign in to the page.
+// Editors can't remove themselves, so the sheet can't be left without an editor. Items the
+// person holds stay recorded against their email until someone hands them on.
+function removeUser_(req, user) {
+  const email = String(req.email || "").trim().toLowerCase();
+  if (!email) fail_("bad_request", "Choose who to remove.");
+  if (email === user.email) fail_("bad_request", "You can't remove yourself. Ask another editor.");
+  return withLock_(() => {
+    const acc = ss_().getSheetByName(ACCESS_SHEET);
+    const vals = acc.getDataRange().getDisplayValues();
+    const c = aclCols_(vals);
+    const at = [];
+    for (let i = 1; i < vals.length; i++) if (String(vals[i][c.email] || "").trim().toLowerCase() === email) at.push(i + 1);
+    if (!at.length) fail_("not_found", "That person isn't on the Access tab.");
+    at.reverse().forEach(rowNo => acc.deleteRow(rowNo)); // bottom first, so the row numbers stay right
+    CacheService.getScriptCache().remove("acl2");
+    return { ok: true, people: people_() };
   });
 }
 
