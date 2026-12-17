@@ -74,7 +74,7 @@ There is no server of your own. A static page in the browser talks to one Apps S
 - Page changes (`js/`, `styles.css`, `index.html`): commit and push; live within a minute or two.
 - Script changes (`Code.gs`): the repo copy is only a backup and is not synced. Paste it into the Apps Script editor, save, then **Deploy → Manage deployments → pencil → New version → Deploy**. Use the existing deployment, not New deployment, which creates a different URL than `config.js` points to.
 
-To move the Sheet, script, photos and sign-in to another account, see **[Handing the app over](docs/handing-over.md)**.
+Every moving part, who owns it and what breaks without it: **[Building blocks](docs/building-blocks.md)**. To move the Sheet, script, photos and sign-in to another account, see **[Handing the app over](docs/handing-over.md)**.
 
 ## Configuration (`config.js`)
 
