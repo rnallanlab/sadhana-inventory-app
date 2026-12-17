@@ -1,9 +1,9 @@
 // Sign in with Google and keep the token.
-import { $ } from "./util.js?v=81";
-import { SS_TOKEN, cfg, state } from "./state.js?v=81";
-import { hideMsg, showMsg } from "./msg.js?v=81";
-import { start } from "./load.js?v=81";
-import { resetEvents } from "./events.js?v=81";
+import { $ } from "./util.js?v=85";
+import { SS_TOKEN, cfg, state } from "./state.js?v=85";
+import { hideMsg, showMsg } from "./msg.js?v=85";
+import { start } from "./load.js?v=85";
+import { resetEvents } from "./events.js?v=85";
 
 // ---------- Auth (Google Identity Services token client) ----------
 

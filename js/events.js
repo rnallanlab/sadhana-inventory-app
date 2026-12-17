@@ -1,8 +1,8 @@
 // Events: a month calendar with the chosen event's details above it. Read-only for now:
 // events come from an "Events" tab in the Google Sheet (see README).
-import { $, el } from "./util.js?v=81";
-import { api } from "./api.js?v=81";
-import { state } from "./state.js?v=81";
+import { $, el } from "./util.js?v=85";
+import { api } from "./api.js?v=85";
+import { state } from "./state.js?v=85";
 
 // Header names the Events tab may use, compared without case, spaces or punctuation.
 const COLS = {
@@ -58,7 +58,7 @@ function choose(e) {
   ev.sel = e; ev.day = e ? e.day : today();
   const d = dayOf(ev.day); ev.month = new Date(d.getFullYear(), d.getMonth(), 1);
 }
-export function resetEvents() { Object.assign(ev, { list: [], skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null }); $("evBody").replaceChildren(); }
+export function resetEvents() { Object.assign(ev, { list: [], skipped: 0, hasTab: false, at: 0, loading: false, error: "", month: null, day: "", sel: null }); $("evBody").replaceChildren(); if ($("calDlg").open) $("calDlg").close(); }
 
 export async function openEvents(force = false) {
   if (ev.loading) return;
@@ -76,11 +76,8 @@ export async function openEvents(force = false) {
   paint();
 }
 
-const when = e => {
-  const d = dayOf(e.day).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  const t = [fmtTime(e.start), fmtTime(e.end)].filter(Boolean).join(" – ");
-  return t ? `${d} · ${t}` : d;
-};
+const dateText = e => dayOf(e.day).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const timeText = e => [fmtTime(e.start), fmtTime(e.end)].filter(Boolean).join(" \u2013 ");
 function badge(e) {
   const days = Math.round((dayOf(e.day) - dayOf(today())) / 86400000);
   const [txt, cls] = days === 0 ? ["Today", "now"] : days > 0 ? [days === 1 ? "Tomorrow" : `In ${days} days`, "soon"] : ["Past", "past"];
@@ -113,7 +110,9 @@ function details() {
       nx ? el("button", { type: "button", class: "btn", onclick: () => { choose(nx); paint(); } }, "Go to the next event") : null);
     return box;
   }
-  box.append(el("div", { class: "evtop" }, badge(e), el("h3", {}, e.title)), el("p", { class: "evwhen" }, when(e)));
+  box.append(el("div", { class: "evtop" }, badge(e), el("h3", {}, e.title)), );
+  box.append(row("Date", dateText(e)));
+  if (timeText(e)) box.append(row("Time", timeText(e)));
   if (e.host || e.contact) box.append(row("Host", e.host, e.host && e.contact ? el("br") : null, e.contact ? contactNode(e.contact) : null));
   if (e.address) box.append(row("Address", el("a", { href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.address), target: "_blank", rel: "noopener" }, e.address)));
   if (e.parking) box.append(row("Parking", e.parking));
@@ -134,7 +133,7 @@ function calendar() {
     cells.push(el("button", {
       type: "button", class: "evday" + (d.getMonth() !== first.getMonth() ? " out" : "") + (k === t ? " today" : "") + (have.has(k) ? " has" : "") + (k === ev.day ? " sel" : ""),
       "aria-label": d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (n ? `, ${n} event${n > 1 ? "s" : ""}` : ""), "aria-pressed": String(k === ev.day),
-      onclick: () => { ev.day = k; ev.sel = eventsOn(k)[0] || null; if (d.getMonth() !== first.getMonth()) ev.month = new Date(d.getFullYear(), d.getMonth(), 1); paint(); },
+      onclick: () => { ev.day = k; ev.sel = eventsOn(k)[0] || null; ev.month = new Date(d.getFullYear(), d.getMonth(), 1); $("calDlg").close(); paint(); },
     }, el("span", {}, String(d.getDate())), have.has(k) ? el("i", { class: n > 1 ? "two" : "" }) : null));
   }
   const cal = el("section", { class: "evcal", "aria-label": "Calendar" },
@@ -142,7 +141,7 @@ function calendar() {
       el("button", { type: "button", class: "btn iconbtn", "aria-label": "Previous month", onclick: () => go(-1) }, "‹"),
       el("h3", {}, first.toLocaleDateString(undefined, { month: "long", year: "numeric" })),
       el("button", { type: "button", class: "btn iconbtn", "aria-label": "Next month", onclick: () => go(1) }, "›"),
-      el("button", { type: "button", class: "btn small", onclick: () => { ev.day = t; ev.sel = eventsOn(t)[0] || null; ev.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1); paint(); } }, "Today")),
+      el("button", { type: "button", class: "btn small", onclick: () => { ev.day = t; ev.sel = eventsOn(t)[0] || null; ev.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1); $("calDlg").close(); paint(); } }, "Today")),
     el("div", { class: "evwk", "aria-hidden": "true" }, ["S", "M", "T", "W", "T", "F", "S"].map(x => el("span", {}, x))),
     el("div", { class: "evgrid" }, cells));
   let x0 = null;
@@ -151,10 +150,15 @@ function calendar() {
   return cal;
 }
 
+// The calendar lives in a small pop-up so the event's details get the whole page.
+function paintCal() { $("calBody").replaceChildren(calendar()); }
+$("evOpenCal").addEventListener("click", () => { paintCal(); $("calDlg").showModal(); });
+$("calDlg").addEventListener("click", e => { if (e.target === $("calDlg")) $("calDlg").close(); });
 function paint() {
   const body = $("evBody");
   const kids = [details()];
-  if (!ev.error) kids.push(calendar());
+  $("evOpenCal").hidden = !!ev.error;
+  if ($("calDlg").open) paintCal();
   if (state.canEdit && ev.skipped) kids.push(el("p", { class: "fine" }, `${ev.skipped} row${ev.skipped > 1 ? "s" : ""} in the Events tab ${ev.skipped > 1 ? "have" : "has"} no readable date and ${ev.skipped > 1 ? "are" : "is"} not shown.`));
   body.replaceChildren(...kids);
 }
