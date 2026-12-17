@@ -392,9 +392,10 @@ main .btn:hover:not(.primary):not(:disabled),dialog .btn:hover:not(.primary):not
 .btn,.seg button{transition:background .12s,box-shadow .12s,transform .08s}
 .cartbtn[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card))!important;border-color:var(--acc)!important}
 
-/* "In cart" mark on a card */
+/* "In cart" mark on a card: sits under the category icon, in red so it stands out */
 .card{position:relative}
-.cartmark{display:none;position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);place-items:center;box-shadow:0 1px 4px #0004;pointer-events:none}
+.cside{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cartmark{display:none;width:34px;height:34px;border-radius:50%;background:light-dark(#d92d20,#f04438);color:#fff;place-items:center;box-shadow:0 1px 4px #0004;pointer-events:none}
 .cartmark svg{width:24px;height:24px}
 .card.incart .cartmark{display:grid}
-@media(max-width:700px){.cartmark{width:28px;height:28px;top:6px;right:6px}.cartmark svg{width:20px;height:20px}}
+@media(max-width:700px){.cartmark{width:28px;height:28px}.cartmark svg{width:20px;height:20px}}

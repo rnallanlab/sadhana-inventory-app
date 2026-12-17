@@ -1,17 +1,17 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=69";
-import { AuthError } from "./api.js?v=69";
-import { state } from "./state.js?v=69";
-import { acceptOne, canSend, holding, incoming } from "./handover.js?v=69";
-import { CART_ON, inCart } from "./cart.js?v=69";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=69";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=69";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=69";
-import { loadValues } from "./load.js?v=69";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=69";
-import { openDetail, sendPhoto } from "./detail.js?v=69";
-import { showMsg } from "./msg.js?v=69";
-import { deck, restartDeck } from "./deck.js?v=69";
+import { $, el, svg } from "./util.js?v=70";
+import { AuthError } from "./api.js?v=70";
+import { state } from "./state.js?v=70";
+import { acceptOne, canSend, holding, incoming } from "./handover.js?v=70";
+import { CART_ON, inCart } from "./cart.js?v=70";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=70";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=70";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=70";
+import { loadValues } from "./load.js?v=70";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=70";
+import { openDetail, sendPhoto } from "./detail.js?v=70";
+import { showMsg } from "./msg.js?v=70";
+import { deck, restartDeck } from "./deck.js?v=70";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -110,13 +110,13 @@ export function card(r) {
   return el("article", { class: "card" + (state.roles.status != null && sc !== "ok" ? " dim" : "") + (canSend(r) && inCart(val(r, "id")) ? " incart" : ""), "data-id": val(r, "id"), tabindex: "0", role: "button",
     "aria-label": (val(r, "name") || val(r, "id")) + ", open details",
     onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-    cardPic(r), badge,
+    cardPic(r),
     el("div", { class: "body" },
       el("div", { class: "top" }, el("span", { class: "id" }, val(r, "id")),
         state.roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, ico(catKey(val(r, "cat"))), short(val(r, "cat"))) : null),
       el("h3", {}, val(r, "name") || val(r, "id") || "(no name)"),
       el("div", { class: "mrow" }, meta.length ? el("dl", { class: "meta" }, meta) : el("span"),
-        el("span", { class: "cicon", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r)))),
+        el("div", { class: "cside" }, el("span", { class: "cicon", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r))), badge)),
       setOf(r) ? el("div", {}, setTag(setOf(r))) : null,
       incoming(r) ? el("button", { type: "button", class: "btn primary recv", onclick: e => { e.stopPropagation(); acceptOne(r, e.currentTarget, false); } }, "I received this") : null));
 }
