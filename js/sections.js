@@ -1,11 +1,11 @@
 // The app's top-level sections, shown in the bar at the bottom of the screen.
 // Each section owns its own pages and menu entries; adding one means adding a row to SECTIONS,
 // a button in index.html, and the panels it shows.
-import { $ } from "./util.js?v=103";
-import { state } from "./state.js?v=103";
-import { showTab } from "./inventory.js?v=103";
-import { showSearch, togglePop } from "./menu.js?v=103";
-import { openEvents } from "./events.js?v=103";
+import { $ } from "./util.js?v=104";
+import { state } from "./state.js?v=104";
+import { showTab } from "./inventory.js?v=104";
+import { showSearch, togglePop } from "./menu.js?v=104";
+import { openEvents } from "./events.js?v=104";
 
 export const SECTIONS = ["inventory", "events", "training"];
 

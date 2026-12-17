@@ -4,6 +4,8 @@
   --c-stn:light-dark(#0f766e,#5eead4);--c-pow:light-dark(#c2410c,#fdba74);--c-prot:light-dark(#15803d,#86efac);
   --c-cbl:light-dark(#2563eb,#93c5fd);--c-acc:light-dark(#0e7490,#67e8f9);--c-box:light-dark(#64748b,#cbd5e1);--c-all:currentColor}
 *{box-sizing:border-box;min-width:0}
+/* No double-tap zoom anywhere (a missed tap on Next or a button was zooming the page). Pinch zoom still works. */
+*{touch-action:manipulation}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}

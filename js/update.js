@@ -1,6 +1,6 @@
 // Notices when a newer version of the app has been published and offers a one-tap reload.
 // It never reloads by itself, so nobody loses a half-finished hand over.
-import { $ } from "./util.js?v=103";
+import { $ } from "./util.js?v=104";
 
 const current = Number(new URL(import.meta.url).searchParams.get("v")) || 0;
 const EVERY_MS = 15 * 60 * 1000;
