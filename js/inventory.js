@@ -1,16 +1,16 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=54";
-import { AuthError } from "./api.js?v=54";
-import { LS_VIEW, state } from "./state.js?v=54";
-import { acceptOne, holding, incoming } from "./handover.js?v=54";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=54";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=54";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=54";
-import { loadValues } from "./load.js?v=54";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=54";
-import { openDetail, sendPhoto } from "./detail.js?v=54";
-import { showMsg } from "./msg.js?v=54";
-import { deck, restartDeck } from "./deck.js?v=54";
+import { $, el, svg } from "./util.js?v=55";
+import { AuthError } from "./api.js?v=55";
+import { LS_VIEW, state } from "./state.js?v=55";
+import { acceptOne, holding, incoming } from "./handover.js?v=55";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=55";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=55";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=55";
+import { loadValues } from "./load.js?v=55";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=55";
+import { openDetail, sendPhoto } from "./detail.js?v=55";
+import { showMsg } from "./msg.js?v=55";
+import { deck, restartDeck } from "./deck.js?v=55";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -69,6 +69,7 @@ export function skeleton() {
 export function render() {
   if (state.curSet && !members(state.curSet).length) state.curSet = "";
   const list = filtered();
+  $("qClear").hidden = !$("q").value;
   $("none").hidden = list.length > 0 || state.rows.length === 0;
   // On phones the filter's own button is inside the menu, so say what is being shown.
   const attnBar = state.attnOnly ? el("div", { class: "setbar phone" }, el("span", {}, "Showing items that need attention"),

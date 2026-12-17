@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
     </nav>
     <div class="account" id="account" hidden>
       <input id="q" type="search" placeholder="Search the inventory" aria-label="Search inventory">
+      <button type="button" class="qclear" id="qClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <button type="button" class="btn profilebtn" id="profileBtn" aria-label="Your account" aria-expanded="false" aria-controls="profile" hidden><span id="profileLetter" aria-hidden="true"></span></button>
     <div class="menu profile" id="profile" hidden>
@@ -195,8 +196,8 @@
 
 <footer><div class="wrap">Data comes live from a private Google Sheet. The inventory owner decides who can view or edit.</div></footer>
 
-<script src="config.js?v=54"></script>
-<script type="module" src="js/main.js?v=54"></script>
+<script src="config.js?v=55"></script>
+<script type="module" src="js/main.js?v=55"></script>
 <script src="https://accounts.google.com/gsi/client" async onload="window.onGisLoad&&window.onGisLoad()"></script>
 </body>
 </html>

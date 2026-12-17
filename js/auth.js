@@ -1,8 +1,8 @@
 // Sign in with Google and keep the token.
-import { $ } from "./util.js?v=54";
-import { SS_TOKEN, cfg, state } from "./state.js?v=54";
-import { hideMsg, showMsg } from "./msg.js?v=54";
-import { start } from "./load.js?v=54";
+import { $ } from "./util.js?v=55";
+import { SS_TOKEN, cfg, state } from "./state.js?v=55";
+import { hideMsg, showMsg } from "./msg.js?v=55";
+import { start } from "./load.js?v=55";
 
 // ---------- Auth (Google Identity Services token client) ----------
 
@@ -63,7 +63,7 @@ export function signOut() {
   state.headers = []; state.rows = []; state.roles = {}; state.curSet = ""; state.attnOnly = false; state.me = ""; state.people = []; state.handovers = [];
   $("list").replaceChildren();
   for (const id of ["tabs", "account", "inv", "wiring", "historyPg", "summaryPg", "who", "addBtn", "attnBtn", "hand", "handBtn", "histBtn", "userBtn", "menuBtn", "menu", "profileBtn", "profile", "searchBtn"]) $(id).hidden = true;
-  $("q").value = ""; state.cur.clear(); $("sumBody").replaceChildren(); $("histBody").replaceChildren(); $("sTotal").textContent = "0";
+  $("q").value = ""; $("qClear").hidden = true; state.cur.clear(); $("sumBody").replaceChildren(); $("histBody").replaceChildren(); $("sTotal").textContent = "0";
   $("signin").hidden = false;
   if ($("detail").open) $("detail").close();
   if ($("partDlg").open) $("partDlg").close();

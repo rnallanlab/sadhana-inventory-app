@@ -1,10 +1,10 @@
 // The connection diagrams and their clickable parts.
-import { $, el } from "./util.js?v=54";
-import { AuthError } from "./api.js?v=54";
-import { fullPhoto, thumbs } from "./photos.js?v=54";
-import { keyFor } from "./icons.js?v=54";
-import { photoOf, titleOf } from "./data.js?v=54";
-import { state } from "./state.js?v=54";
+import { $, el } from "./util.js?v=55";
+import { AuthError } from "./api.js?v=55";
+import { fullPhoto, thumbs } from "./photos.js?v=55";
+import { keyFor } from "./icons.js?v=55";
+import { photoOf, titleOf } from "./data.js?v=55";
+import { state } from "./state.js?v=55";
 
 // ---------- Wiring map parts ----------
 // Clicking a part of the map shows the photos of the matching inventory items, or a

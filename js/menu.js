@@ -1,6 +1,6 @@
 // Menu, profile and filter popovers, and the search box.
-import { $ } from "./util.js?v=54";
-import { state } from "./state.js?v=54";
+import { $ } from "./util.js?v=55";
+import { state } from "./state.js?v=55";
 
 // Phone menu: the three lines at the top right.
 // The profile icon opens a second small panel the same way, on every screen size.
@@ -23,6 +23,7 @@ export function toggleMenu(open) {
 // Search is a small icon; tapping it shows the box. It stays open while there is text in it.
 export function showSearch(open) {
   $("account").hidden = !open;
+  $("qClear").hidden = !$("q").value;
   $("searchBtn").setAttribute("aria-expanded", String(open));
   if (open) $("q").focus();
 }

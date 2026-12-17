@@ -1,16 +1,16 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=54";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=54";
-import { SS_TOKEN, cfg, state } from "./state.js?v=54";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=54";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=54";
-import { initGis, setToken, signOut } from "./auth.js?v=54";
-import { openAddUser, openSend } from "./handover.js?v=54";
-import { openDetail } from "./detail.js?v=54";
-import { openHistory } from "./summary.js?v=54";
-import { openSettings } from "./settings.js?v=54";
-import { reload, start } from "./load.js?v=54";
-import { swipeToClose } from "./swipe.js?v=54";
+import { $ } from "./util.js?v=55";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=55";
+import { SS_TOKEN, cfg, state } from "./state.js?v=55";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=55";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=55";
+import { initGis, setToken, signOut } from "./auth.js?v=55";
+import { openAddUser, openSend } from "./handover.js?v=55";
+import { openDetail } from "./detail.js?v=55";
+import { openHistory } from "./summary.js?v=55";
+import { openSettings } from "./settings.js?v=55";
+import { reload, start } from "./load.js?v=55";
+import { swipeToClose } from "./swipe.js?v=55";
 
 
 // ---------- Wire up ----------
@@ -36,7 +36,10 @@ document.querySelectorAll("[data-zoom]").forEach(b => {
 });
 ["detail", "photoDlg", "partDlg"].forEach(id => swipeToClose($(id)));
 $("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("partDlg").close(); }); // tap outside to close
-$("q").addEventListener("input", () => { if (state.tab !== "inv") showTab("inv"); render(); });
+const syncClear = () => { $("qClear").hidden = !$("q").value; };
+$("q").addEventListener("input", () => { syncClear(); if (state.tab !== "inv") showTab("inv"); render(); });
+$("qClear").addEventListener("mousedown", e => e.preventDefault()); // keep the cursor in the box
+$("qClear").addEventListener("click", () => { $("q").value = ""; syncClear(); render(); $("q").focus(); });
 $("menuBtn").addEventListener("click", () => toggleMenu($("menu").hidden));
 $("menu").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -52,8 +55,15 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && open) { togglePop(open, false); $(POPS[open]).focus(); }
 });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
-$("searchBtn").addEventListener("click", () => showSearch($("account").hidden));
-$("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; render(); showSearch(false); $("searchBtn").focus(); } });
+// Tapping the icon again hides the box (and clears it, so no hidden filter is left on). The box was open
+// before the tap even if the tap just made it lose focus, so remember that at the start of the tap.
+let searchWasOpen = false;
+$("searchBtn").addEventListener("pointerdown", () => { searchWasOpen = !$("account").hidden; });
+$("searchBtn").addEventListener("click", () => {
+  if (searchWasOpen) { $("q").value = ""; syncClear(); render(); showSearch(false); } else showSearch(true);
+  searchWasOpen = false;
+});
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; syncClear(); render(); showSearch(false); $("searchBtn").focus(); } });
 $("q").addEventListener("blur", () => { if (!$("q").value) showSearch(false); });
 // The title goes home: the inventory with no filters, scrolled to the top.
 $("homeLink").addEventListener("click", e => {
