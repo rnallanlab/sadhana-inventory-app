@@ -1,8 +1,8 @@
 // "Swipe" view: one big card at a time. Swipe (or drag) it right for the next item, left for the
 // previous one; the card flies off that side and the next one rises from behind.
-import { el } from "./util.js?v=49";
-import { state } from "./state.js?v=49";
-import { ico, keyFor } from "./icons.js?v=49";
+import { el } from "./util.js?v=50";
+import { state } from "./state.js?v=50";
+import { ico, keyFor } from "./icons.js?v=50";
 
 let idx = 0, cleanup = null;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -43,10 +43,10 @@ export function deck(items, mkCard) {
     busy = true;
     idx = mod(idx + dir, n);
     count.textContent = `${idx + 1} / ${n}`;
-    top.style.transition = "transform .3s cubic-bezier(.2,.75,.4,1), opacity .22s ease .08s";
+    top.style.transition = "transform .55s cubic-bezier(.3,.6,.35,1), opacity .35s ease .2s";
     top.style.transform = `translateX(${dir * 125}vw) translateY(40px) rotate(${dir * 26}deg)`;
     top.style.opacity = "0";
-    up.style.transition = "transform .3s cubic-bezier(.2,.75,.4,1), opacity .1s";
+    up.style.transition = "transform .55s cubic-bezier(.3,.6,.35,1), opacity .1s";
     up.style.opacity = "1"; up.style.transform = "scale(1) translateY(0)";
     setTimeout(() => {
       top.remove();
@@ -60,7 +60,7 @@ export function deck(items, mkCard) {
       stage.classList.remove("toprev");
       attach(up);
       busy = false;
-    }, 300);
+    }, 560);
   }
   function attach(top) {
     let x0 = 0, y0 = 0, dx = 0, drag = false, moved = false, id = null, t0 = 0;
