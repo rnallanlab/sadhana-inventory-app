@@ -7,6 +7,21 @@ import { showTab } from "./inventory.js?v=106";
 import { showSearch, togglePop } from "./menu.js?v=106";
 import { openEvents } from "./events.js?v=106";
 
+// The list of video titles at the top of Training: built from the videos below it, so adding a video needs no extra step.
+function buildTrainIndex() {
+  const items = $("trainPg").querySelectorAll(".trainitem");
+  $("trainIdx").replaceChildren(...[...items].map(item => {
+    const h = item.querySelector("h3");
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: h.textContent });
+    b.addEventListener("click", () => {
+      item.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+      h.tabIndex = -1; h.focus({ preventScroll: true });
+    });
+    const li = document.createElement("li"); li.append(b); return li;
+  }));
+}
+buildTrainIndex();
+
 export const SECTIONS = ["inventory", "events", "training"];
 
 export function showSection(name) {
