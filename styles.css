@@ -399,3 +399,14 @@ main .btn:hover:not(.primary):not(:disabled),dialog .btn:hover:not(.primary):not
 .cartmark svg{width:24px;height:24px}
 .card.incart .cartmark{display:grid}
 @media(max-width:700px){.cartmark{width:28px;height:28px}.cartmark svg{width:20px;height:20px}}
+
+/* The hand-over cart is red everywhere: the Add to cart button, the cart icon, its counts */
+:root{--cart:light-dark(#d92d20,#f04438);--cart-deep:light-dark(#b42318,#d92d20);--cart-soft:light-dark(#fee4e2,#4a1c18)}
+.cartmark{background:var(--cart)}
+dialog .btn.cartbtn:not(:disabled),.btn.cartbtn:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--cart) 88%,#fff),var(--cart));border-color:var(--cart-deep);color:#fff;box-shadow:0 1px 2px #5a0f0a50,0 2px 6px #5a0f0a30,inset 0 1px 0 #ffffff40}
+dialog .btn.cartbtn:hover:not(:disabled){background:var(--cart-deep)}
+dialog .btn.cartbtn[aria-pressed=true]:not(:disabled),.btn.cartbtn[aria-pressed=true]:not(:disabled){background:var(--cart-soft)!important;border-color:var(--cart)!important;color:var(--cart-deep)!important;box-shadow:0 1px 2px #5a0f0a25}
+.bar .btn.cartopen:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--cart) 88%,#fff),var(--cart));border-color:var(--cart-deep);color:#fff;box-shadow:0 1px 2px #5a0f0a50,0 2px 6px #5a0f0a30,inset 0 1px 0 #ffffff40}
+.bar .btn.cartopen:hover:not(:disabled){background:var(--cart-deep)}
+.cartopen .cartdot{background:#fff;color:var(--cart-deep);box-shadow:0 0 0 2px var(--cart)}
+#cartN{background:var(--cart);color:#fff}

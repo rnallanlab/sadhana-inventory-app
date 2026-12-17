@@ -1,16 +1,16 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=70";
-import { AuthError, api } from "./api.js?v=70";
-import { ico, keyFor, tint } from "./icons.js?v=70";
-import { loadValues, reload } from "./load.js?v=70";
-import { ordered, render } from "./inventory.js?v=70";
-import { photoOf, titleOf, val } from "./data.js?v=70";
-import { renderHistory, renderSummary } from "./summary.js?v=70";
-import { sameSet, setOf } from "./sets.js?v=70";
-import { showMsg } from "./msg.js?v=70";
-import { state } from "./state.js?v=70";
-import { thumbs } from "./photos.js?v=70";
-import { cartIds, removeFromCart } from "./cart.js?v=70";
+import { $, el, itemCount, low } from "./util.js?v=71";
+import { AuthError, api } from "./api.js?v=71";
+import { ico, keyFor, tint } from "./icons.js?v=71";
+import { loadValues, reload } from "./load.js?v=71";
+import { ordered, render } from "./inventory.js?v=71";
+import { photoOf, titleOf, val } from "./data.js?v=71";
+import { renderHistory, renderSummary } from "./summary.js?v=71";
+import { sameSet, setOf } from "./sets.js?v=71";
+import { showMsg } from "./msg.js?v=71";
+import { state } from "./state.js?v=71";
+import { thumbs } from "./photos.js?v=71";
+import { cartIds, removeFromCart } from "./cart.js?v=71";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
