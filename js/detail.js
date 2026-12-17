@@ -1,13 +1,13 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=47";
-import { AuthError, api } from "./api.js?v=47";
-import { acceptOne, incoming, nameOf } from "./handover.js?v=47";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=47";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=47";
-import { loadValues } from "./load.js?v=47";
-import { setList, setOf, setTag } from "./sets.js?v=47";
-import { showMsg } from "./msg.js?v=47";
-import { state } from "./state.js?v=47";
+import { $, el } from "./util.js?v=49";
+import { AuthError, api } from "./api.js?v=49";
+import { acceptOne, incoming, nameOf } from "./handover.js?v=49";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=49";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=49";
+import { loadValues } from "./load.js?v=49";
+import { setList, setOf, setTag } from "./sets.js?v=49";
+import { showMsg } from "./msg.js?v=49";
+import { state } from "./state.js?v=49";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null

@@ -1,8 +1,8 @@
 // "Swipe" view: one big card at a time. Swipe (or drag) it right for the next item, left for the
 // previous one; the card flies off that side and the next one rises from behind.
-import { el } from "./util.js?v=47";
-import { state } from "./state.js?v=47";
-import { ico, keyFor } from "./icons.js?v=47";
+import { el } from "./util.js?v=49";
+import { state } from "./state.js?v=49";
+import { ico, keyFor } from "./icons.js?v=49";
 
 let idx = 0, cleanup = null;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -34,18 +34,33 @@ export function deck(items, mkCard) {
     if (rise) { top.style.transition = "none"; top.style.transform = "scale(.93) translateY(10px)"; top.getBoundingClientRect(); top.style.transition = ""; top.style.transform = ""; }
     attach(top);
   }
-  function fly(dir, then) {
-    const top = stage.querySelector(".top");
-    if (!top) return then();
-    busy = true;
-    top.style.transition = "transform .32s cubic-bezier(.3,.7,.4,1), opacity .32s ease";
-    top.style.transform = `translateX(${dir * 130}vw) translateY(40px) rotate(${dir * 28}deg)`;
-    top.style.opacity = "0";
-    setTimeout(() => { busy = false; then(); }, 300);
-  }
+  // The card flies off while the one behind it rises into place at the same time (no pause);
+  // afterwards that same card simply becomes the top one, so nothing is rebuilt or flickers.
   function go(dir) { // dir 1 = next (card flies off right), -1 = previous (flies off left)
     if (busy || n < 2) return;
-    fly(dir, () => { idx = mod(idx + dir, n); build(true); });
+    const top = stage.querySelector(":scope > .top"), up = stage.querySelector(dir > 0 ? ".nxt" : ".prv") || stage.querySelector(".nxt");
+    if (!top || !up) return;
+    busy = true;
+    idx = mod(idx + dir, n);
+    count.textContent = `${idx + 1} / ${n}`;
+    top.style.transition = "transform .3s cubic-bezier(.2,.75,.4,1), opacity .22s ease .08s";
+    top.style.transform = `translateX(${dir * 125}vw) translateY(40px) rotate(${dir * 26}deg)`;
+    top.style.opacity = "0";
+    up.style.transition = "transform .3s cubic-bezier(.2,.75,.4,1), opacity .1s";
+    up.style.opacity = "1"; up.style.transform = "scale(1) translateY(0)";
+    setTimeout(() => {
+      top.remove();
+      stage.querySelectorAll(".nxt, .prv").forEach(c => { if (c !== up) c.remove(); });
+      up.classList.remove("nxt", "prv"); up.classList.add("top");
+      up.removeAttribute("style"); up.removeAttribute("aria-hidden"); up.setAttribute("role", "button"); up.tabIndex = 0;
+      const layers = [];
+      if (n > 1) layers.push(layer(idx + 1, "nxt"));
+      if (n > 2) layers.push(layer(idx - 1, "prv"));
+      stage.prepend(...layers);
+      stage.classList.remove("toprev");
+      attach(up);
+      busy = false;
+    }, 300);
   }
   function attach(top) {
     let x0 = 0, y0 = 0, dx = 0, drag = false, moved = false, id = null, t0 = 0;
@@ -72,10 +87,8 @@ export function deck(items, mkCard) {
       drag = false;
       if (!moved) return;
       const fast = Math.abs(dx) / Math.max(Date.now() - t0, 1) > 0.5;
-      const u = under(); if (u) { u.style.transition = ""; u.style.transform = ""; }
-      if (!(n > 1 && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30)))) stage.classList.remove("toprev");
       if (n > 1 && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30))) go(dx > 0 ? 1 : -1);
-      else { top.style.transition = "transform .25s cubic-bezier(.3,.9,.4,1.2)"; top.style.transform = ""; }
+      else { const u = under(); if (u) { u.style.transition = ""; u.style.transform = ""; } stage.classList.remove("toprev"); top.style.transition = "transform .25s cubic-bezier(.3,.9,.4,1.2)"; top.style.transform = ""; }
     };
     top.addEventListener("pointerup", end);
     top.addEventListener("pointercancel", end);

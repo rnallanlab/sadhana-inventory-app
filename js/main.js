@@ -1,16 +1,16 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=47";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=47";
-import { SS_TOKEN, cfg, state } from "./state.js?v=47";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=47";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=47";
-import { initGis, setToken, signOut } from "./auth.js?v=47";
-import { openAddUser, openSend } from "./handover.js?v=47";
-import { openDetail } from "./detail.js?v=47";
-import { openHistory } from "./summary.js?v=47";
-import { openSettings } from "./settings.js?v=47";
-import { reload, start } from "./load.js?v=47";
-import { swipeToClose } from "./swipe.js?v=47";
+import { $ } from "./util.js?v=49";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=49";
+import { SS_TOKEN, cfg, state } from "./state.js?v=49";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=49";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=49";
+import { initGis, setToken, signOut } from "./auth.js?v=49";
+import { openAddUser, openSend } from "./handover.js?v=49";
+import { openDetail } from "./detail.js?v=49";
+import { openHistory } from "./summary.js?v=49";
+import { openSettings } from "./settings.js?v=49";
+import { reload, start } from "./load.js?v=49";
+import { swipeToClose } from "./swipe.js?v=49";
 
 
 // ---------- Wire up ----------
