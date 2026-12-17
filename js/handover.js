@@ -1,16 +1,16 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=72";
-import { AuthError, api } from "./api.js?v=72";
-import { ico, keyFor, tint } from "./icons.js?v=72";
-import { loadValues, reload } from "./load.js?v=72";
-import { ordered, render } from "./inventory.js?v=72";
-import { photoOf, titleOf, val } from "./data.js?v=72";
-import { renderHistory, renderSummary } from "./summary.js?v=72";
-import { sameSet, setOf } from "./sets.js?v=72";
-import { showMsg } from "./msg.js?v=72";
-import { state } from "./state.js?v=72";
-import { thumbs } from "./photos.js?v=72";
-import { cartIds, removeFromCart } from "./cart.js?v=72";
+import { $, el, itemCount, low } from "./util.js?v=75";
+import { AuthError, api } from "./api.js?v=75";
+import { ico, keyFor, tint } from "./icons.js?v=75";
+import { loadValues, reload } from "./load.js?v=75";
+import { ordered, render } from "./inventory.js?v=75";
+import { photoOf, titleOf, val } from "./data.js?v=75";
+import { renderHistory, renderSummary } from "./summary.js?v=75";
+import { sameSet, setOf } from "./sets.js?v=75";
+import { showMsg } from "./msg.js?v=75";
+import { state } from "./state.js?v=75";
+import { thumbs } from "./photos.js?v=75";
+import { cartIds, removeFromCart } from "./cart.js?v=75";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -53,13 +53,15 @@ export const holding = r => sendingTo(r) ? `${holderOf(r) ? nameOf(holderOf(r)) 
   : holderOf(r) ? `With ${nameOf(holderOf(r))}` : "";
 export const canSend = r => !!state.people.length && !!val(r, "id") && !sendingTo(r) && (holderOf(r) === state.me || (!holderOf(r) && state.canEdit));
 export const sendable = () => state.rows.filter(canSend);
+// The cart is for editors, and only for items they hold (or that nobody holds yet).
+export const canCart = r => state.canEdit && canSend(r);
 export const itemById = id => state.rows.find(r => val(r, "id") === id);
-export const cartList = () => cartIds(canSend, itemById);
+export const cartList = () => cartIds(canCart, itemById);
 // The number of items in the cart, shown on the menu's Hand over entry.
 export function paintCart() {
   const n = cartList().length;
   for (const id of ["cartN", "cartTop"]) { const b = $(id); b.textContent = String(n); b.hidden = !n; }
-  $("cartBtn").hidden = !sendable().length;
+  $("cartBtn").hidden = !(state.canEdit && sendable().length);
   const have = new Set(cartList());
   document.querySelectorAll(".card[data-id]").forEach(c => c.classList.toggle("incart", have.has(c.dataset.id)));
 }
@@ -268,7 +270,7 @@ export function openCart() {
       el("div", { class: "hitem" }, hthumb(r), el("span", {}, titleOf(r), el("small", {}, val(r, "id")))),
       el("button", { type: "button", class: "btn small", "aria-label": "Take " + titleOf(r) + " out of the cart",
         onclick: () => { removeFromCart([val(r, "id")]); paintCart(); openCart(); } }, "Remove"))))]
-    : [el("p", { class: "fine" }, "Nothing in the cart yet. Open an item and tap Add to cart.")];
+    : [el("p", {}, "There is nothing in the cart."), el("p", { class: "fine" }, "To hand an item over to another person, open the item by tapping its card, then press Add to cart. Add as many items as you like, then come back here to hand them over together.")];
   handDialog("Hand-over cart", body, [closeBtn("Close"),
     list.length ? el("button", { type: "button", class: "btn primary", onclick: () => openSend() }, "Hand over " + itemCount(list.length)) : null]);
 }

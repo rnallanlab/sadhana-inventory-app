@@ -1,14 +1,14 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=72";
-import { AuthError, api } from "./api.js?v=72";
-import { acceptOne, canSend, incoming, nameOf, paintCart } from "./handover.js?v=72";
-import { CART_ICON, CART_ON, inCart, toggleCart } from "./cart.js?v=72";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=72";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=72";
-import { loadValues } from "./load.js?v=72";
-import { setList, setOf, setTag } from "./sets.js?v=72";
-import { showMsg } from "./msg.js?v=72";
-import { state } from "./state.js?v=72";
+import { $, el } from "./util.js?v=75";
+import { AuthError, api } from "./api.js?v=75";
+import { acceptOne, canCart, incoming, nameOf, paintCart } from "./handover.js?v=75";
+import { CART_ICON, CART_MINUS, inCart, toggleCart } from "./cart.js?v=75";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=75";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=75";
+import { loadValues } from "./load.js?v=75";
+import { setList, setOf, setTag } from "./sets.js?v=75";
+import { showMsg } from "./msg.js?v=75";
+import { state } from "./state.js?v=75";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
@@ -30,7 +30,7 @@ export function openDetail(r, mode = "view", keepPhoto = false) {
     foot.replaceChildren(
       incoming(r) ? el("button", { type: "button", class: "btn primary", onclick: e => acceptOne(r, e.target, false) }, "I received this") : "",
       incoming(r) ? el("button", { type: "button", class: "btn", onclick: e => acceptOne(r, e.target, true) }, "Received, damaged") : "",
-      canSend(r) ? cartButton(val(r, "id")) : "",
+      canCart(r) ? cartButton(val(r, "id")) : "",
       state.canEdit ? el("button", { type: "button", class: "btn", onclick: () => openDetail(r, "edit") }, "Edit") : "",
       el("button", { type: "button", class: "btn", onclick: () => $("detail").close() }, "Close"));
   } else {
@@ -184,9 +184,9 @@ function cartButton(id) {
   const paint = () => {
     const on = inCart(id);
     b.setAttribute("aria-pressed", String(on));
-    b.title = on ? "In the hand-over cart (tap to remove)" : "Add to the hand-over cart";
-    b.innerHTML = on ? CART_ON : CART_ICON;
-    b.append(on ? "In cart" : "Add to cart");
+    b.title = on ? "Take out of the hand-over cart" : "Add to the hand-over cart";
+    b.innerHTML = on ? CART_MINUS : CART_ICON;
+    b.append(on ? "Remove" : "Add to cart");
   };
   b.addEventListener("click", () => { toggleCart(id); paint(); paintCart(); });
   paint();

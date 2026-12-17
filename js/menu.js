@@ -1,6 +1,6 @@
 // Menu, profile and filter popovers, and the search box.
-import { $ } from "./util.js?v=72";
-import { state } from "./state.js?v=72";
+import { $ } from "./util.js?v=75";
+import { state } from "./state.js?v=75";
 
 // Phone menu: the three lines at the top right.
 // The profile icon opens a second small panel the same way, on every screen size.

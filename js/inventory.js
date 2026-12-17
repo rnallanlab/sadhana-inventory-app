@@ -1,17 +1,17 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=72";
-import { AuthError } from "./api.js?v=72";
-import { state } from "./state.js?v=72";
-import { acceptOne, canSend, holding, incoming } from "./handover.js?v=72";
-import { CART_ON, inCart } from "./cart.js?v=72";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=72";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=72";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=72";
-import { loadValues } from "./load.js?v=72";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=72";
-import { openDetail, sendPhoto } from "./detail.js?v=72";
-import { showMsg } from "./msg.js?v=72";
-import { deck, restartDeck } from "./deck.js?v=72";
+import { $, el, svg } from "./util.js?v=75";
+import { AuthError } from "./api.js?v=75";
+import { state } from "./state.js?v=75";
+import { acceptOne, canCart, holding, incoming } from "./handover.js?v=75";
+import { CART_ON, inCart } from "./cart.js?v=75";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=75";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=75";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=75";
+import { loadValues } from "./load.js?v=75";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=75";
+import { openDetail, sendPhoto } from "./detail.js?v=75";
+import { showMsg } from "./msg.js?v=75";
+import { deck, restartDeck } from "./deck.js?v=75";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -107,7 +107,7 @@ export function card(r) {
   state.headers.forEach((h, i) => { if (!known.has(i) && r.v[i].trim() && meta.length < 12) meta.push(el("dt", {}, label(h, i)), el("dd", {}, r.v[i])); });
   const open = () => openDetail(r);
   const badge = el("span", { class: "cartmark", title: "In your hand-over cart" }); badge.innerHTML = CART_ON;
-  return el("article", { class: "card" + (state.roles.status != null && sc !== "ok" ? " dim" : "") + (canSend(r) && inCart(val(r, "id")) ? " incart" : ""), "data-id": val(r, "id"), tabindex: "0", role: "button",
+  return el("article", { class: "card" + (state.roles.status != null && sc !== "ok" ? " dim" : "") + (canCart(r) && inCart(val(r, "id")) ? " incart" : ""), "data-id": val(r, "id"), tabindex: "0", role: "button",
     "aria-label": (val(r, "name") || val(r, "id")) + ", open details",
     onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
     cardPic(r),
