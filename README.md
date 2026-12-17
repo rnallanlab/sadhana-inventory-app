@@ -45,7 +45,7 @@ The page's code is split into small ES modules in `js/`, with no build step:
 | `data.js`, `icons.js` | Reading columns and item fields, category icons |
 | `inventory.js` | Filters, Grid and List views, item cards |
 | `handover.js`, `summary.js` | Hand over, accept, holders; Summary and History pages |
-| `detail.js`, `photos.js`, `sets.js` | The item dialog, photos, items that belong together |
+| `detail.js`, `photos.js`, `sets.js`, `swipe.js` | The item dialog, photos, items that belong together, swipe to close |
 | `wiring.js`, `menu.js`, `settings.js` | Diagrams, menu and search, the setup dialog |
 
 ## Configuration (`config.js`)

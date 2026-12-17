@@ -1,15 +1,16 @@
 // Starts the app: connects buttons to the code above and restores the sign-in.
-import { $ } from "./util.js?v=43";
-import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=43";
-import { SS_TOKEN, cfg, state } from "./state.js?v=43";
-import { buildFilters, render, setView, showTab } from "./inventory.js?v=43";
-import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=43";
-import { initGis, setToken, signOut } from "./auth.js?v=43";
-import { openAddUser, openSend } from "./handover.js?v=43";
-import { openDetail } from "./detail.js?v=43";
-import { openHistory } from "./summary.js?v=43";
-import { openSettings } from "./settings.js?v=43";
-import { reload, start } from "./load.js?v=43";
+import { $ } from "./util.js?v=44";
+import { POPS, showSearch, toggleMenu, togglePop } from "./menu.js?v=44";
+import { SS_TOKEN, cfg, state } from "./state.js?v=44";
+import { buildFilters, render, setView, showTab } from "./inventory.js?v=44";
+import { buildHotspots, openZoom, showDiagram } from "./wiring.js?v=44";
+import { initGis, setToken, signOut } from "./auth.js?v=44";
+import { openAddUser, openSend } from "./handover.js?v=44";
+import { openDetail } from "./detail.js?v=44";
+import { openHistory } from "./summary.js?v=44";
+import { openSettings } from "./settings.js?v=44";
+import { reload, start } from "./load.js?v=44";
+import { swipeToClose } from "./swipe.js?v=44";
 
 
 // ---------- Wire up ----------
@@ -33,6 +34,7 @@ document.querySelectorAll("[data-zoom]").forEach(b => {
   b.addEventListener("click", e => { if (!e.target.closest(".hot button")) openZoom(b.dataset.zoom); });
   b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === b) { e.preventDefault(); openZoom(b.dataset.zoom); } });
 });
+["detail", "photoDlg", "partDlg"].forEach(id => swipeToClose($(id)));
 $("partDlg").addEventListener("click", e => { if (e.target === $("partDlg")) $("partDlg").close(); }); // tap outside to close
 $("q").addEventListener("input", () => { if (state.tab !== "inv") showTab("inv"); render(); });
 $("menuBtn").addEventListener("click", () => toggleMenu($("menu").hidden));

@@ -1,12 +1,12 @@
 // Items that belong together (the Set column).
-import { $, el, svg } from "./util.js?v=43";
-import { api } from "./api.js?v=43";
-import { buildFilters, render } from "./inventory.js?v=43";
-import { ico, keyFor, tint } from "./icons.js?v=43";
-import { openDetail } from "./detail.js?v=43";
-import { paintThumbs, thumbs } from "./photos.js?v=43";
-import { photoOf, statusClass, titleOf, val } from "./data.js?v=43";
-import { state } from "./state.js?v=43";
+import { $, el, svg } from "./util.js?v=44";
+import { api } from "./api.js?v=44";
+import { buildFilters, render } from "./inventory.js?v=44";
+import { ico, keyFor, tint } from "./icons.js?v=44";
+import { openDetail } from "./detail.js?v=44";
+import { paintThumbs, thumbs } from "./photos.js?v=44";
+import { photoOf, statusClass, titleOf, val } from "./data.js?v=44";
+import { state } from "./state.js?v=44";
 
 // ---------- Sets ----------
 // Items with the same value in the "Set" column belong together (e.g. a PA and its cover).
