@@ -175,7 +175,7 @@ Everyone on the Access list can see events. **Editors** also get a **+** button 
 
 ## Updates
 
-An open app checks for a newer version when it comes back to the foreground, and every 15 minutes while it is in use (`js/update.js`). If `./release.sh` has bumped the version since the page loaded, a small "A new version is ready. Update" bar appears. It never reloads on its own, so nobody loses a half-finished hand over.
+An open app checks for a newer version when it comes back to the foreground, and every 5 minutes while it is in use (`js/update.js`). If `./release.sh` has bumped the version since the page loaded, a small "A new version is ready. Update" bar appears. It never reloads on its own, so nobody loses a half-finished hand over.
 
 ## Training
 
