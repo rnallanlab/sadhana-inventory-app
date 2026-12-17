@@ -1,8 +1,8 @@
-// "Swipe" view: one big card at a time. Swipe (or drag) right for the next item, left for the
+// "Swipe" view: one big card at a time. Swipe (or drag) left for the next item, right for the
 // previous one; the card slides out and the new one slides in from the other side.
-import { el } from "./util.js?v=62";
-import { state } from "./state.js?v=62";
-import { ico, keyFor } from "./icons.js?v=62";
+import { el } from "./util.js?v=63";
+import { state } from "./state.js?v=63";
+import { ico, keyFor } from "./icons.js?v=63";
 
 let idx = 0, cleanup = null;
 export const restartDeck = () => { idx = 0; };
@@ -34,8 +34,8 @@ export function deck(items, mkCard) {
     stage.dataset.n = String(n);
     attach(top);
   }
-  // Like turning pages: the card slides out one side while the next one slides in from the other
-  // (swipe right: next comes in from the left; swipe left: previous comes in from the right).
+  // Like turning pages: the card slides out one side while the new one slides in from the other
+  // (swipe left, or Next: the next card comes in from the right; swipe right, or Previous: the previous one from the left).
   // Afterwards that same incoming card simply becomes the top one, so nothing is rebuilt.
   const W = () => stage.clientWidth + 24;
   const incoming = dir => stage.querySelector(dir > 0 ? ".nxt" : ".prv") || stage.querySelector(".nxt");
@@ -45,10 +45,10 @@ export function deck(items, mkCard) {
     const top = stage.querySelector(":scope > .top"), up = incoming(dir);
     if (!top || !up) return;
     busy = true;
-    if (!dragged) { up.style.transition = "none"; up.style.visibility = "visible"; up.style.transform = `translateX(${-dir * W()}px)`; up.getBoundingClientRect(); }
+    if (!dragged) { up.style.transition = "none"; up.style.visibility = "visible"; up.style.transform = `translateX(${dir * W()}px)`; up.getBoundingClientRect(); }
     idx = mod(idx + dir, n);
     count.textContent = `${idx + 1} / ${n}`;
-    top.style.transition = EASE; top.style.transform = `translateX(${dir * W()}px)`;
+    top.style.transition = EASE; top.style.transform = `translateX(${-dir * W()}px)`;
     up.style.transition = EASE; up.style.transform = "translateX(0)";
     setTimeout(() => {
       top.remove();
@@ -80,19 +80,19 @@ export function deck(items, mkCard) {
         moved = true; top.setPointerCapture?.(id); top.style.transition = "none";
       }
       top.style.transform = `translateX(${dx}px)`;
-      const dir = dx > 0 ? 1 : -1, u = incoming(dir);
+      const dir = dx < 0 ? 1 : -1, u = incoming(dir); // dragging left shows the next card
       stage.querySelectorAll(".nxt, .prv").forEach(c => { if (c !== u) { c.style.visibility = ""; c.style.transform = ""; } });
-      if (u) { u.style.transition = "none"; u.style.visibility = "visible"; u.style.transform = `translateX(${dx - dir * W()}px)`; }
+      if (u) { u.style.transition = "none"; u.style.visibility = "visible"; u.style.transform = `translateX(${dx + dir * W()}px)`; }
     });
     const end = e => {
       if (!drag || e.pointerId !== id) return;
       drag = false;
       if (!moved) return;
       const fast = Math.abs(dx) / Math.max(Date.now() - t0, 1) > 0.5;
-      if (n > 1 && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30))) go(dx > 0 ? 1 : -1, true);
+      if (n > 1 && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30))) go(dx < 0 ? 1 : -1, true);
       else {
         top.style.transition = "transform .25s cubic-bezier(.3,.9,.4,1.2)"; top.style.transform = "";
-        const u = incoming(dx > 0 ? 1 : -1);
+        const u = incoming(dx < 0 ? 1 : -1);
         if (u) { u.style.transition = "transform .25s ease"; u.style.transform = `translateX(${(dx > 0 ? -1 : 1) * W()}px)`; setTimeout(rest, 260); }
       }
     };

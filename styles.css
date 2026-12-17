@@ -341,8 +341,8 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 .deckstage .dk:hover{transform:none}
 .deckstage>.top{z-index:3;touch-action:pan-y}
 .deckstage .nxt,.deckstage .prv{z-index:1;pointer-events:none;visibility:hidden}
-.deckstage .nxt{transform:translateX(-115%)}
-.deckstage .prv{transform:translateX(115%)}
+.deckstage .nxt{transform:translateX(115%)}
+.deckstage .prv{transform:translateX(-115%)}
 .deckstage[data-n="1"] .nxt,.deckstage[data-n="1"] .prv{display:none}
 .deckstage .dk .ic,.deckstage .dk .ic.pic{height:auto;flex:1;min-height:0}
 .deckstage .dk .ic .bigico{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
