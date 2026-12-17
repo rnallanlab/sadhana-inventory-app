@@ -378,7 +378,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 }
 
 /* Buttons: a slight lift and a mild tone, so they read as buttons */
-:root{--btn:light-dark(#f1f6f4,#262a2d);--btn-hover:light-dark(#e6f0ed,#2d3336);--btn-edge:light-dark(#c3d0cc,#3b4247);
+:root{--btn:light-dark(#d9ebe6,#2b3b39);--btn-hover:light-dark(#cbe2db,#334644);--btn-edge:light-dark(#a3c3ba,#43605c);
   --btn-shadow:0 1px 2px light-dark(#0f2a2530,#00000066),0 2px 5px light-dark(#0f2a2514,#00000040),inset 0 1px 0 light-dark(#ffffffcc,#ffffff12)}
 main .btn:not(.primary):not(:disabled),dialog .btn:not(.primary):not(:disabled),.bar .btn:not(.primary):not(:disabled),.deck .btn:not(.primary):not(:disabled){background:var(--btn);border-color:var(--btn-edge);box-shadow:var(--btn-shadow)}
 .btn.primary:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc));box-shadow:0 1px 2px #0f2a2540,0 2px 6px #0f2a2526,inset 0 1px 0 #ffffff40}
@@ -391,3 +391,10 @@ main .btn:hover:not(.primary):not(:disabled),dialog .btn:hover:not(.primary):not
 .btn:active:not(:disabled){transform:translateY(1px);box-shadow:0 0 1px #0f2a2540,inset 0 1px 3px #0f2a2530}
 .btn,.seg button{transition:background .12s,box-shadow .12s,transform .08s}
 .cartbtn[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card))!important;border-color:var(--acc)!important}
+
+/* "In cart" mark on a card */
+.card{position:relative}
+.cartmark{display:none;position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);place-items:center;box-shadow:0 1px 4px #0004;pointer-events:none}
+.cartmark svg{width:24px;height:24px}
+.card.incart .cartmark{display:grid}
+@media(max-width:700px){.cartmark{width:28px;height:28px;top:6px;right:6px}.cartmark svg{width:20px;height:20px}}

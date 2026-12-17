@@ -1,16 +1,17 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=67";
-import { AuthError } from "./api.js?v=67";
-import { state } from "./state.js?v=67";
-import { acceptOne, holding, incoming } from "./handover.js?v=67";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=67";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=67";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=67";
-import { loadValues } from "./load.js?v=67";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=67";
-import { openDetail, sendPhoto } from "./detail.js?v=67";
-import { showMsg } from "./msg.js?v=67";
-import { deck, restartDeck } from "./deck.js?v=67";
+import { $, el, svg } from "./util.js?v=69";
+import { AuthError } from "./api.js?v=69";
+import { state } from "./state.js?v=69";
+import { acceptOne, canSend, holding, incoming } from "./handover.js?v=69";
+import { CART_ON, inCart } from "./cart.js?v=69";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=69";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=69";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=69";
+import { loadValues } from "./load.js?v=69";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=69";
+import { openDetail, sendPhoto } from "./detail.js?v=69";
+import { showMsg } from "./msg.js?v=69";
+import { deck, restartDeck } from "./deck.js?v=69";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -105,10 +106,11 @@ export function card(r) {
   // Extra columns the card doesn't know about: show non-empty ones, capped so cards stay short.
   state.headers.forEach((h, i) => { if (!known.has(i) && r.v[i].trim() && meta.length < 12) meta.push(el("dt", {}, label(h, i)), el("dd", {}, r.v[i])); });
   const open = () => openDetail(r);
-  return el("article", { class: "card" + (state.roles.status != null && sc !== "ok" ? " dim" : ""), tabindex: "0", role: "button",
+  const badge = el("span", { class: "cartmark", title: "In your hand-over cart" }); badge.innerHTML = CART_ON;
+  return el("article", { class: "card" + (state.roles.status != null && sc !== "ok" ? " dim" : "") + (canSend(r) && inCart(val(r, "id")) ? " incart" : ""), "data-id": val(r, "id"), tabindex: "0", role: "button",
     "aria-label": (val(r, "name") || val(r, "id")) + ", open details",
     onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-    cardPic(r),
+    cardPic(r), badge,
     el("div", { class: "body" },
       el("div", { class: "top" }, el("span", { class: "id" }, val(r, "id")),
         state.roles.cat != null && val(r, "cat") ? el("span", { class: "ctag", title: val(r, "cat") }, ico(catKey(val(r, "cat"))), short(val(r, "cat"))) : null),
