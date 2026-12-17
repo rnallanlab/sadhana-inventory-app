@@ -16,7 +16,7 @@
  *  - The script reads and writes the sheet as its owner. App users don't need to be
  *    shared on the sheet, and never give the app access to their own Drive.
  *  - The page never receives the Access tab itself, only the names of the people on it.
- *    Editors can add a person, change someone's role or remove them from the page ("Add / Remove user").
+ *    Editors can add a person, change someone's role or remove them from the page ("User management").
  *
  * Photos: one per item. Editors upload from the page; the script saves them in a
  * private Drive folder ("Sadhana Inventory Photos") and puts the photo's Drive link
@@ -86,7 +86,7 @@ function doPost(e) {
     if (!role) fail_("forbidden", "You do not have permission to view this inventory. Ask the inventory owner to add " + user.email + " to the app's access list.");
 
     switch (req.action) {
-      case "load":   return json_(Object.assign({ ok: true, email: user.email, role: role, people: people_(), handovers: handovers_() }, load_()));
+      case "load":   return json_(Object.assign({ ok: true, email: user.email, role: role, people: people_(role === "editor"), handovers: handovers_() }, load_()));
       case "handover": return json_(handover_(req, user, role));
       case "accept": return json_(accept_(req, user));
       case "cancel": return json_(cancel_(req, user, role));
@@ -450,12 +450,13 @@ function findCol_(headers, names) {
 }
 
 // Everyone on the Access tab, with the name from its optional "Name" column.
-function people_() {
+// Roles are included only when asked for (for editors, who manage users).
+function people_(withRole) {
   const vals = ss_().getSheetByName(ACCESS_SHEET).getDataRange().getDisplayValues();
   const nc = (vals[0] || []).map(h => String(h).trim().toLowerCase()).indexOf("name");
   const acl = readAcl_(), names = {}, c = aclCols_(vals);
   if (nc >= 0) for (let i = 1; i < vals.length; i++) names[String(vals[i][c.email] || "").trim().toLowerCase()] = String(vals[i][nc] || "").trim();
-  return Object.keys(acl).map(email => ({ email: email, name: names[email] || email.split("@")[0] }));
+  return Object.keys(acl).map(email => Object.assign({ email: email, name: names[email] || email.split("@")[0] }, withRole ? { role: acl[email] } : {}));
 }
 
 // req: { email, role: "editor"|"viewer", name }. A new email is added to the Access tab; an

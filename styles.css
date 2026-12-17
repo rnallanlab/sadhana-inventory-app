@@ -476,3 +476,8 @@ body[data-section=events] :is(footer,#tabs,#hand,#inv,#wiring,#historyPg,#summar
 .evstep .btn{min-height:44px;padding:0 16px}
 .evstep .btn:disabled{opacity:.5;background:var(--card);box-shadow:none}
 .evcount{font-weight:600;color:var(--mute)}
+/* User management: people by role */
+.ugroup h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:14px 0 4px}
+.ugroup ul{list-style:none;margin:0;padding:0}
+.ugroup li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ugroup li small{color:var(--mute)}

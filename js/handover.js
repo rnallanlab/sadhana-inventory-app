@@ -1,16 +1,16 @@
 // Handing items over, accepting them, and who holds what.
-import { $, el, itemCount, low } from "./util.js?v=99";
-import { AuthError, api } from "./api.js?v=99";
-import { ico, keyFor, tint } from "./icons.js?v=99";
-import { loadValues, reload } from "./load.js?v=99";
-import { ordered, render } from "./inventory.js?v=99";
-import { photoOf, titleOf, val } from "./data.js?v=99";
-import { renderHistory, renderSummary } from "./summary.js?v=99";
-import { sameSet, setOf } from "./sets.js?v=99";
-import { showMsg } from "./msg.js?v=99";
-import { state } from "./state.js?v=99";
-import { thumbs } from "./photos.js?v=99";
-import { cartIds, clearCart, removeFromCart } from "./cart.js?v=99";
+import { $, el, itemCount, low } from "./util.js?v=100";
+import { AuthError, api } from "./api.js?v=100";
+import { ico, keyFor, tint } from "./icons.js?v=100";
+import { loadValues, reload } from "./load.js?v=100";
+import { ordered, render } from "./inventory.js?v=100";
+import { photoOf, titleOf, val } from "./data.js?v=100";
+import { renderHistory, renderSummary } from "./summary.js?v=100";
+import { sameSet, setOf } from "./sets.js?v=100";
+import { showMsg } from "./msg.js?v=100";
+import { state } from "./state.js?v=100";
+import { thumbs } from "./photos.js?v=100";
+import { cartIds, clearCart, removeFromCart } from "./cart.js?v=100";
 
 // ---------- Handovers ----------
 // Whoever has items sends them to someone on the Access tab, who then accepts. The
@@ -231,10 +231,11 @@ export function openAccept(h) {
   paint();
 }
 
-// Editors add people to the Access tab as Editor or Viewer (or change an existing person's role), or remove them.
-export function openAddUser(mode = "add") {
-  const seg = el("div", { class: "seg hpick", role: "group", "aria-label": "Add or remove" },
-    ...[["add", "Add"], ["remove", "Remove"]].map(([m, t]) => el("button", { type: "button", "aria-pressed": String(m === mode), onclick: () => m !== mode && openAddUser(m) }, t)));
+// User management (editors): list people by role, add them (or change a role), or remove them.
+export function openUsers(mode = "list") {
+  const seg = el("div", { class: "seg hpick", role: "group", "aria-label": "What to do" },
+    ...[["list", "List"], ["add", "Add"], ["remove", "Remove"]].map(([m, t]) => el("button", { type: "button", "aria-pressed": String(m === mode), onclick: () => m !== mode && openUsers(m) }, t)));
+  if (mode === "list") return openUserList(seg);
   if (mode === "remove") return openRemoveUser(seg);
   const email = el("input", { id: "uEmail", type: "email", inputmode: "email", autocomplete: "off", autocapitalize: "off", placeholder: "their Google email" });
   const name = el("input", { id: "uName", maxlength: "60", autocomplete: "off", placeholder: "Name shown in the app (optional)" });
@@ -249,7 +250,7 @@ export function openAddUser(mode = "add") {
       showMsg(`${who} ${res.added ? "added" : "updated"} as ${r}.`, "ok");
     });
   });
-  handDialog("Add / Remove user", [seg,
+  handDialog("User management", [seg,
     el("p", { class: "fine" }, "They must sign in with this Google account. People already listed get the new role."),
     el("label", { class: "fld" }, el("span", {}, "Email"), email),
     el("label", { class: "fld" }, el("span", {}, "Name"), name),
@@ -257,6 +258,20 @@ export function openAddUser(mode = "add") {
     [closeBtn("Cancel"), add]);
   paint();
   email.focus();
+}
+
+// Everyone on the Access tab, grouped by role.
+function openUserList(seg) {
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const group = (role, title) => {
+    const list = state.people.filter(p => p.role === role).sort(byName);
+    return list.length ? el("div", { class: "ugroup" }, el("h3", {}, `${title} (${list.length})`),
+      el("ul", {}, list.map(p => el("li", {}, el("b", {}, p.name + (p.email === state.me ? " (you)" : "")), el("small", {}, p.email))))) : null;
+  };
+  // An older Apps Script sends no roles.
+  const body = state.people.some(p => p.role) ? [group("editor", "Editors"), group("viewer", "Viewers")]
+    : [el("p", {}, "Roles aren't available yet. Redeploy the Apps Script (New version), then reload.")];
+  handDialog("User management", [seg, ...body], [closeBtn("Close")]);
 }
 
 // Takes someone off the Access tab. You can't remove yourself, so an editor is always left.
@@ -278,7 +293,7 @@ function openRemoveUser(seg) {
     if (!window.confirm(`Remove ${label}? They will no longer be able to sign in to this page.`)) return;
     handAction(rm, "removeUser", { email: e }, () => { $("handDlg").close(); showMsg(`${label} removed.`, "ok"); });
   });
-  handDialog("Add / Remove user", [seg,
+  handDialog("User management", [seg,
     el("p", { class: "fine" }, others.length ? "The person is taken off the Access tab and can no longer sign in. You can add them again later." : "There is nobody else to remove."),
     el("label", { class: "fld" }, el("span", {}, "Person"), pick), warn],
     [closeBtn("Cancel"), rm]);
