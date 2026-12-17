@@ -1,17 +1,17 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=89";
-import { AuthError } from "./api.js?v=89";
-import { state } from "./state.js?v=89";
-import { acceptOne, canCart, holding, incoming } from "./handover.js?v=89";
-import { CART_ON, inCart } from "./cart.js?v=89";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=89";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=89";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=89";
-import { loadValues } from "./load.js?v=89";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=89";
-import { openDetail, sendPhoto } from "./detail.js?v=89";
-import { showMsg } from "./msg.js?v=89";
-import { deck, restartDeck } from "./deck.js?v=89";
+import { $, el, svg } from "./util.js?v=91";
+import { AuthError } from "./api.js?v=91";
+import { state } from "./state.js?v=91";
+import { acceptOne, canCart, holding, incoming } from "./handover.js?v=91";
+import { CART_ON, inCart } from "./cart.js?v=91";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=91";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=91";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=91";
+import { loadValues } from "./load.js?v=91";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=91";
+import { openDetail, sendPhoto } from "./detail.js?v=91";
+import { showMsg } from "./msg.js?v=91";
+import { deck, restartDeck } from "./deck.js?v=91";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];

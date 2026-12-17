@@ -1,8 +1,8 @@
 // Events: a month calendar with the chosen event's details above it. Read-only for now:
 // events come from an "Events" tab in the Google Sheet (see README).
-import { $, el } from "./util.js?v=89";
-import { api } from "./api.js?v=89";
-import { state } from "./state.js?v=89";
+import { $, el } from "./util.js?v=91";
+import { api } from "./api.js?v=91";
+import { state } from "./state.js?v=91";
 
 const pad = n => String(n).padStart(2, "0");
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
