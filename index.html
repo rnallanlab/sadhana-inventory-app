@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 </head>
 <body>
 
@@ -27,13 +27,13 @@
     <nav class="menu" id="menu" aria-label="Menu" hidden>
       <button type="button" class="phoneonly" data-tab="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8l8.5-4.500L20.500 8v8.500L12 21 3.500 16.500z"/><path d="M3.500 8L12 12.500 20.500 8M12 12.500V21"/></svg>Inventory</button>
       <button type="button" class="phoneonly" data-tab="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Summary</button>
-      <button type="button" class="phoneonly" data-tab="wiring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.200"/><circle cx="19" cy="6" r="2.200"/><circle cx="12" cy="18" r="2.200"/><path d="M7 6.500l10 0M6 8l5 8M18 8l-5 8"/></svg>Connection diagrams</button>
+      <button type="button" class="phoneonly" data-tab="wiring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.200"/><circle cx="19" cy="6" r="2.200"/><circle cx="12" cy="18" r="2.200"/><path d="M7 6.500l10 0M6 8l5 8M18 8l-5 8"/></svg>Audio Setup</button>
       <button type="button" class="phoneonly" data-run="attnBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.500v.1"/></svg>Needs attention</button>
-      <button type="button" id="addMenu" data-run="addBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add item</button>
       <button type="button" id="handBtn" hidden><svg class="baton" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.200"/><path d="M1.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><circle cx="19" cy="8" r="2.200"/><path d="M15.500 19c0-3.200 1.500-5.200 3.500-5.200s3.500 2 3.500 5.200"/><rect x="8.500" y="9.500" width="7" height="3" rx="1.500" fill="currentColor"/><path d="M9.500 5h5M12.500 3l2 2-2 2"/></svg>Hand over</button>
       <button type="button" id="histBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.500-6M3.500 4v4.500H8"/><path d="M12 8v4.500l3 2"/></svg>Handover history</button>
       <button type="button" id="userBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.500" cy="8" r="3.500"/><path d="M2.500 20c0-3.800 3-6 7-6s7 2.200 7 6M19 8v6M16 11h6"/></svg>Add user</button>
       <button type="button" id="reloadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500"/></svg>Reload</button>
+      <button type="button" id="addMenu" data-run="addBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add item</button>
     </nav>
     <div class="account" id="account" hidden>
       <input id="q" type="search" placeholder="Search the inventory" aria-label="Search inventory">
@@ -63,7 +63,7 @@
   <div class="wrap">
     <button type="button" data-tab="inv" aria-controls="inv">Inventory</button>
     <button type="button" data-tab="sum" aria-controls="summaryPg">Summary</button>
-    <button type="button" data-tab="wiring" aria-controls="wiring">Connection diagrams</button>
+    <button type="button" data-tab="wiring" aria-controls="wiring">Audio Setup</button>
     <button type="button" class="attn" id="attnBtn" aria-pressed="false" hidden>Needs attention <b id="sBad">0</b></button>
   </div>
 </nav>
@@ -197,8 +197,8 @@
 
 <footer><div class="wrap">Data comes live from a private Google Sheet. The inventory owner decides who can view or edit.</div></footer>
 
-<script src="config.js?v=57"></script>
-<script type="module" src="js/main.js?v=57"></script>
+<script src="config.js?v=58"></script>
+<script type="module" src="js/main.js?v=58"></script>
 <script src="https://accounts.google.com/gsi/client" async onload="window.onGisLoad&&window.onGisLoad()"></script>
 </body>
 </html>
