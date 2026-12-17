@@ -179,4 +179,4 @@ An open app checks for a newer version when it comes back to the foreground, and
 
 ## Training
 
-The third section in the bottom bar, **Training**, lists short narrated videos, one per task, and links to the [user guide](docs/user-guide.md). The videos are in `docs/videos/` (getting started, handing over items, events, adding and removing users). A video is only downloaded when someone presses play. To replace one, overwrite its mp4 and push. To add one, add the mp4 and a poster image, and one more `trainitem` block in `index.html`.
+The third section in the bottom bar, **Training**, lists short narrated videos, one per task, and links to the [user guide](docs/user-guide.md). The videos are in `docs/videos/` (getting started, handing over items, summary, handover history, events, adding and removing users). A video is only downloaded when someone presses play. To replace one, overwrite its mp4 and push. To add one, add the mp4 and a poster image, and one more `trainitem` block in `index.html`.

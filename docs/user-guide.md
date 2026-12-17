@@ -2,7 +2,7 @@
 
 For people new to the app. It works best on a phone, and also on a computer. The screenshots use made-up sample data.
 
-**Prefer to watch?** Open the **Training** tab in the app, which has a short narrated video for each task: [getting started](videos/01-getting-started.mp4), [handing over items](videos/02-hand-over-items.mp4), [events](videos/03-events.mp4) and [adding and removing users](videos/04-add-remove-users.mp4).
+**Prefer to watch?** Open the **Training** tab in the app, which has a short narrated video for each task: [getting started](videos/01-getting-started.mp4), [handing over items](videos/02-hand-over-items.mp4), [summary](videos/03-summary.mp4), [handover history](videos/04-handover-history.mp4), [events](videos/05-events.mp4) and [adding and removing users](videos/06-add-remove-users.mp4).
 
 ## What it is
 
