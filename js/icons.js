@@ -1,6 +1,6 @@
 // Category icons and colours.
-import { svg } from "./util.js?v=39";
-import { val } from "./data.js?v=39";
+import { svg } from "./util.js?v=41";
+import { val } from "./data.js?v=41";
 
 export const P = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
 export const T = 'fill="currentColor" fill-opacity=".2"', F = 'fill="currentColor" stroke="none"';

@@ -1,15 +1,15 @@
 // The inventory itself: filters, grid and list.
-import { $, el, svg } from "./util.js?v=39";
-import { AuthError } from "./api.js?v=39";
-import { LS_VIEW, state } from "./state.js?v=39";
-import { acceptOne, holding, incoming } from "./handover.js?v=39";
-import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=39";
-import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=39";
-import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=39";
-import { loadValues } from "./load.js?v=39";
-import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=39";
-import { openDetail, sendPhoto } from "./detail.js?v=39";
-import { showMsg } from "./msg.js?v=39";
+import { $, el, svg } from "./util.js?v=41";
+import { AuthError } from "./api.js?v=41";
+import { LS_VIEW, state } from "./state.js?v=41";
+import { acceptOne, holding, incoming } from "./handover.js?v=41";
+import { catKey, catOf, ico, keyFor, short, tint } from "./icons.js?v=41";
+import { label, needsWork, photoOf, statusClass, titleOf, val } from "./data.js?v=41";
+import { loadThumbs, photoLink, prepPhoto, thumbs } from "./photos.js?v=41";
+import { loadValues } from "./load.js?v=41";
+import { members, sameSet, setBar, setOf, setTag } from "./sets.js?v=41";
+import { openDetail, sendPhoto } from "./detail.js?v=41";
+import { showMsg } from "./msg.js?v=41";
 
 export function buildFilters() {
   const cats = [...new Set(state.rows.map(catOf))];
@@ -114,7 +114,6 @@ export function card(r) {
       el("div", { class: "mrow" }, meta.length ? el("dl", { class: "meta" }, meta) : el("span"),
         el("span", { class: "cicon", style: tint(keyFor(r)), "aria-hidden": "true" }, ico(keyFor(r)))),
       setOf(r) ? el("div", {}, setTag(setOf(r))) : null,
-      val(r, "notes") ? el("p", { class: "notes" }, val(r, "notes")) : null,
       incoming(r) ? el("button", { type: "button", class: "btn primary recv", onclick: e => { e.stopPropagation(); acceptOne(r, e.currentTarget, false); } }, "I received this") : null));
 }
 

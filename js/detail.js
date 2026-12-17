@@ -1,13 +1,13 @@
 // The item dialog: view, edit and add.
-import { $, el } from "./util.js?v=39";
-import { AuthError, api } from "./api.js?v=39";
-import { acceptOne, incoming } from "./handover.js?v=39";
-import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=39";
-import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=39";
-import { loadValues } from "./load.js?v=39";
-import { setList, setOf, setTag } from "./sets.js?v=39";
-import { showMsg } from "./msg.js?v=39";
-import { state } from "./state.js?v=39";
+import { $, el } from "./util.js?v=41";
+import { AuthError, api } from "./api.js?v=41";
+import { acceptOne, incoming, nameOf } from "./handover.js?v=41";
+import { fullPhoto, fulls, prepPhoto, thumbs } from "./photos.js?v=41";
+import { label, photoIdOf, photoOf, statusClass, titleOf, val } from "./data.js?v=41";
+import { loadValues } from "./load.js?v=41";
+import { setList, setOf, setTag } from "./sets.js?v=41";
+import { showMsg } from "./msg.js?v=41";
+import { state } from "./state.js?v=41";
 
 // ---------- Detail / edit / add ----------
 let dRow = null, dMode = "view", pending = null; // pending photo: { full, thumb } | "remove" | null
@@ -25,7 +25,7 @@ export function openDetail(r, mode = "view", keepPhoto = false) {
     body.replaceChildren(pid ? viewPic(r, pid) : "", el("dl", { class: "kv" }, state.headers.flatMap((h, i) => i === state.roles.photo ? [] : [el("dt", {}, label(h, i)),
       el("dd", {}, i === state.roles.set && setOf(r) ? setTag(setOf(r))
         : i === state.roles.status && r.v[i] ? el("span", { class: "pill " + statusClass(r.v[i]) }, r.v[i])
-        : (i === state.roles.with || i === state.roles.to) && r.v[i] ? r.v[i].trim() : (r.v[i] || "—"))])), setList(r));
+        : (i === state.roles.with || i === state.roles.to) && r.v[i] ? nameOf(r.v[i]) : (r.v[i] || "—"))])), setList(r));
     foot.replaceChildren(
       incoming(r) ? el("button", { type: "button", class: "btn primary", onclick: e => acceptOne(r, e.target, false) }, "I received this") : "",
       incoming(r) ? el("button", { type: "button", class: "btn", onclick: e => acceptOne(r, e.target, true) }, "Received, damaged") : "",
