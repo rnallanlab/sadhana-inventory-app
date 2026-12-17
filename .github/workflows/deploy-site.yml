@@ -1,0 +1,48 @@
+# Publishes the site to GitHub Pages on every push to main.
+# It also stamps the ?v= number onto index.html and js/*.js (the job release.sh used to do by hand),
+# so phones never mix an old cached file with a new page and open apps can notice the new version.
+name: deploy-site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version number counts commits
+
+      - name: Stamp the version number
+        run: |
+          v=$((1000 + $(git rev-list --count HEAD)))
+          sed -i -E "s/\?v=[0-9]+/?v=$v/g" index.html js/*.js
+          grep -q "main.js?v=$v" index.html || { echo "version stamp failed"; exit 1; }
+          echo "Version $v"
+
+      - name: Collect the site files
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

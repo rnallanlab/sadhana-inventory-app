@@ -33,7 +33,7 @@ No inventory data is stored in this repo.
 ```
 index.html  styles.css  config.js  js/   ← the page (GitHub Pages)
 apps-script/Code.gs  apps-script/appsscript.json   ← the backend (paste into the sheet's Apps Script)
-release.sh                                          ← bumps the ?v= number before a push
+.github/workflows/deploy-site.yml                  ← publishes the site on every push and stamps the ?v= number
 ```
 
 The page's code is split into small ES modules in `js/`, with no build step:
@@ -149,14 +149,16 @@ This needs the current `apps-script/Code.gs`: paste it into the script editor, t
 
 ## Releasing changes
 
-Before every push that changes the page, run:
+Just push to `main`. The `deploy-site` GitHub Action publishes the site and stamps the same new `?v=`
+number onto `index.html` and every file in `js/` (1000 plus the number of commits), so a phone with an
+old cached file never mixes it with a new page. There is nothing to run by hand. The `?v=` numbers you
+see in the repo are only placeholders; the live site gets the real ones.
 
-```
-./release.sh
-```
+The Apps Script (`Code.gs`) is not part of this: changes to it still need pasting into the script
+editor and a **New version** deploy.
 
-It gives `index.html` and every file in `js/` the same new `?v=` number, so a phone with an old
-cached file never mixes it with a new page. Changing `styles.css` or `config.js` needs it too.
+Pages must be set to **GitHub Actions** as its source (Settings → Pages → Build and deployment). If a
+deploy ever fails, the previous version of the site stays live, and the Actions tab shows why.
 
 ## Handover emails
 
@@ -175,7 +177,7 @@ Everyone on the Access list can see events. **Editors** also get a **+** button 
 
 ## Updates
 
-An open app checks for a newer version when it comes back to the foreground, and every 5 minutes while it is in use (`js/update.js`). If `./release.sh` has bumped the version since the page loaded, a small "A new version is ready. Update" bar appears. It never reloads on its own, so nobody loses a half-finished hand over.
+An open app checks for a newer version when it comes back to the foreground, and every 5 minutes while it is in use (`js/update.js`). If a newer version has been published since the page loaded, a small "A new version is ready. Update" bar appears. It never reloads on its own, so nobody loses a half-finished hand over.
 
 ## Training
 
