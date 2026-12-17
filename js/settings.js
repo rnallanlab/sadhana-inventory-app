@@ -1,6 +1,6 @@
 // The setup dialog (Google client ID and API URL).
-import { $ } from "./util.js?v=58";
-import { KEYS, LS_CFG, cfg } from "./state.js?v=58";
+import { $ } from "./util.js?v=59";
+import { KEYS, LS_CFG, cfg } from "./state.js?v=59";
 
 // ---------- Settings ----------
 export function openSettings() {

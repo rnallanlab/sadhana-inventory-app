@@ -4,7 +4,7 @@
 // through the Apps Script API (API_URL), which checks the sign-in against the
 // sheet's Access tab and reads/writes the sheet as its owner.
 export const KEYS = ["CLIENT_ID", "API_URL"];
-export const LS_CFG = "inv.config", LS_VIEW = "inv.view", SS_TOKEN = "inv.idtoken";
+export const LS_CFG = "inv.config", SS_TOKEN = "inv.idtoken";
 
 export function loadConfig() {
   const base = window.APP_CONFIG || {};
@@ -30,7 +30,7 @@ export const state = {
   roles: {},
   canEdit: false,
   cur: new Set(),
-  view: location.hash === "#table" ? "table" : location.hash === "#cards" ? "cards" : location.hash === "#deck" ? "deck" : (localStorage.getItem(LS_VIEW) || "cards"),
+  view: "deck", // the app always opens on Swipe; Grid and List last only for the visit
   curSet: "",
   attnOnly: false,
   tab: "inv",
