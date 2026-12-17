@@ -337,12 +337,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 /* Swipe view: one big card at a time */
 .deck{max-width:420px;margin:0 auto}
 .deckstage{position:relative;height:clamp(360px,calc(100dvh - 400px),620px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.deckstage .dk{position:absolute;inset:0;margin:0;will-change:transform;transform-origin:50% 90%;transition:transform .3s ease;box-shadow:0 10px 30px #0002}
+.deckstage .dk{position:absolute;inset:0;margin:0;will-change:transform;transition:none;box-shadow:0 10px 30px #0002}
 .deckstage .dk:hover{transform:none}
 .deckstage>.top{z-index:3;touch-action:pan-y}
-.deckstage .nxt,.deckstage .prv{z-index:1;transform:scale(.93) translateY(10px);pointer-events:none;opacity:0;transition:opacity .15s,transform .3s}
-.deckstage:not(.toprev) .nxt{opacity:1}
-.deckstage.toprev .prv{opacity:1}
+.deckstage .nxt,.deckstage .prv{z-index:1;pointer-events:none;visibility:hidden}
+.deckstage .nxt{transform:translateX(-115%)}
+.deckstage .prv{transform:translateX(115%)}
 .deckstage[data-n="1"] .nxt,.deckstage[data-n="1"] .prv{display:none}
 .deckstage .dk .ic,.deckstage .dk .ic.pic{height:auto;flex:1;min-height:0}
 .deckstage .dk .ic .bigico{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}

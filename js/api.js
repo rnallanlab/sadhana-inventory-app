@@ -1,6 +1,6 @@
 // Calls to the Apps Script web app.
-import { cfg, state } from "./state.js?v=60";
-import { expired } from "./auth.js?v=60";
+import { cfg, state } from "./state.js?v=62";
+import { expired } from "./auth.js?v=62";
 
 // ---------- API (Apps Script web app) ----------
 export class AuthError extends Error {}
